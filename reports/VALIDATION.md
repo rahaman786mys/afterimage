@@ -1,7 +1,7 @@
 # Validation report — final local release candidate
 
 Validated: 2026-12-14 (public release)  
-Tree: public `main` at/after `6f85ba6`; functional candidate `ddeaf69` plus docs commits
+Tree: public `main` at/after `a41e3e8`; QNX QEMU release candidate
 
 ## Environment
 
@@ -70,7 +70,17 @@ Toolchain: `qcc` 12.2.0, target `gcc_ntox86_64`. Target: QNX 8.0 x86_64 under QE
 
 ## Clean-clone validation
 
-A fresh clone of the final QNX-evidence commit is pending; the working tree passed 25 unit tests, 15 browser tests, 6 native tests, typecheck and build.
+A fresh clone of `a41e3e8` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean3` passed; the docs-only commit after it changes no code.
+
+- `npm ci`
+- `npm run native:build` and `npm run native:test` (6/6)
+- `npm test` (25/25)
+- `npm run typecheck`
+- `npm run build`
+- `npm run e2e` (15/15)
+- `npm run analyze -- evidence/qnx/qemu-sync.ndjson evidence/qnx/qemu-queued.ndjson`
+- `npm run verify:trace -- --input evidence/qnx/qemu-queued.ndjson --policy policies/strict-qnx.json`
+- Production video SHA-256 matched `web/public/afterimage-demo.mp4`
 
 ## Known unverified
 

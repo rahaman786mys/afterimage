@@ -29,7 +29,7 @@ Status: **PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 
 ## Requires user action
 
-- [x] Public GitHub repository `rahaman786mys/afterimage` at/after public HEAD `6f85ba6`.
+- [x] Public GitHub repository `rahaman786mys/afterimage` at/after public HEAD `a41e3e8`.
 - [x] Confirm GitHub About shows Apache-2.0 (detected).
 - [x] Push the release candidate; Pages deployed; live tour/lab/policy/video verified.
 - [x] Upload the final video publicly to YouTube: https://youtu.be/BjAB0ckYWlw

@@ -154,12 +154,13 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 
 ## Public state
 
-- Public `main`: release candidate at/after `6f85ba6` (functional candidate `ddeaf69` plus docs commits).
+- Public `main`: release candidate at/after `a41e3e8` (QNX QEMU release candidate).
 - CI and Pages: **green**.
-- Public site, Studio, guided tour, Policy Builder, Interactive Failure Lab and deployed video were verified live.
+- Public site, Studio, guided tour, Policy Builder, Interactive Failure Lab, `qnxqemu01` fixture and deployed video were verified live.
+- Live QNX checks: provenance `QNX · QEMU`, all seven independent checks PASS, queued strict-QNX policy PASS, zero console errors.
 - Public video SHA-256 matches local: `F280588E7C7AB325AE0E4DC19AE1AB155A504E7487EAF755C444992B9898D225`.
 - Public YouTube demo: https://youtu.be/BjAB0ckYWlw (2:45).
-- A clean clone of the final QNX-evidence commit is pending; the working tree has passed 25 unit, 15 browser and 6 native tests.
+- A clean clone of `a41e3e8` passed `npm ci`, native 6/6, 25/25 unit tests, typecheck, production build, 15/15 Playwright tests, QNX analysis and strict-QNX policy; the built video hash matched.
 - YouTube is public; Devpost submission remains an owner action.
 
 ## Not run

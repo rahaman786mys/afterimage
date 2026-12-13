@@ -7,9 +7,9 @@ Updated: 2026-12-14 (public release)
 **PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 
 - Public repository: https://github.com/rahaman786mys/afterimage
-- Public `main`: release candidate at/after `6f85ba6` (functional candidate `ddeaf69` plus docs commits).
+- Public `main`: release candidate at/after `a41e3e8` (QNX QEMU release candidate).
 - Public site: https://rahaman786mys.github.io/afterimage/
-- Pages deployment: **success**; live video, tour, lab and policy views verified.
+- Pages deployment: **success**; live QNX fixture, QNX checks, video, tour, lab and policy views verified.
 - QNX SDP 8.0.6 installed at `C:\Users\rhmna\qnx800`; `qcc` 12.2.0 cross-compiles the native engine.
 - QNX 8.0 x86_64 executed under QEMU 11.1.0; raw `QNX_QEMU` traces are in `evidence/qnx/`.
 - QNX hardware and BSP-specific timing are not tested.

@@ -6,7 +6,7 @@ Updated: 2026-12-14 (public release)
 
 - Path: `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage`
 - Branch: `main`
-- Public HEAD: `main` at/after `6f85ba6` (functional candidate `ddeaf69` plus docs commits).
+- Public HEAD: `main` at/after `a41e3e8` (QNX QEMU release candidate).
 - Public site and Studio: deployed and verified; CI and Pages green.
 - Clean clone of `ddeaf69` passed the complete host verification suite.
 - Do not reset, clean, or overwrite unrelated work.
@@ -34,7 +34,7 @@ Updated: 2026-12-14 (public release)
 
 ## Clean-clone validation
 
-A fresh clone of the final QNX-evidence commit is pending; the working tree passes 25 unit tests, 15 browser tests and 6 native tests. Evidence: `evidence/qnx/`.
+A fresh clone of `a41e3e8` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean3` passed `npm ci`, native build/test 6/6, 25 unit tests, typecheck, production build, 15 Playwright tests, QNX analysis, strict-QNX policy and video hash verification. The docs-only commit after it does not change code.
 
 ## Packaging
 

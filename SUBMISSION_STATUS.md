@@ -5,11 +5,12 @@ Status: **PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 ## Public state
 
 - Public repository: https://github.com/rahaman786mys/afterimage
-- Public `main`: release candidate at/after `6f85ba6` (functional candidate `ddeaf69` plus docs commits).
+- Public `main`: release candidate at/after `a41e3e8` (QNX QEMU release candidate).
 - Public site: https://rahaman786mys.github.io/afterimage/
 - Public Studio: https://rahaman786mys.github.io/afterimage/#/studio
 - CI and Pages: **green**.
-- Public site now includes the guided tour, Interactive Failure Lab, Policy Builder, incident classes and current 2.05 ms metrics.
+- Public site now includes the guided tour, Interactive Failure Lab, Policy Builder, incident classes, the `qnxqemu01` QNX fixture and current 4.77/3.86 ms QNX metrics.
+- QNX fixture live checks: provenance `QNX · QEMU`, all seven independent checks PASS, queued strict-QNX policy PASS, zero console errors.
 - Public video SHA-256: `F280588E7C7AB325AE0E4DC19AE1AB155A504E7487EAF755C444992B9898D225` (matches local).
 - Public YouTube demo: https://youtu.be/BjAB0ckYWlw (2:45, public).
 - QNX 8.0.6 cross-compile and QNX 8.0 x86_64 QEMU execution: raw `QNX_QEMU` traces, ELF header, build log and serial capture in `evidence/qnx/`.
