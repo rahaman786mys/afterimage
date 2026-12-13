@@ -14,6 +14,10 @@ function escapeCsv(value: string): string {
 
 export function buildCsv(trace: Trace): string {
   const header = [
+    'source',
+    'backend',
+    'target',
+    'run_id',
     'job_id',
     'planned_release_ns',
     'actual_start_ns',
@@ -30,6 +34,10 @@ export function buildCsv(trace: Trace): string {
   ];
   const rows = trace.jobs.map((job) =>
     [
+      trace.run.source,
+      trace.run.backend,
+      trace.run.target,
+      trace.run.run_id,
       String(job.job_id),
       String(job.planned_release_ns),
       String(job.actual_start_ns),
@@ -68,6 +76,9 @@ export function buildJsonEvidence(pair: FixturePair, sync: Trace, queued: Trace)
         sync: sync.run.source,
         queued: queued.run.source,
         environment: sync.run.environment,
+        backend: sync.run.backend,
+        target: sync.run.target,
+        target_source: sync.run.target_source,
         qnx_version: sync.run.qnx_version,
         note:
           sync.run.source === 'SYNTHETIC'
@@ -140,10 +151,13 @@ Both runs use the same periodic workload, relative deadline, service delay trigg
 |---|---:|---:|---:|
 | Scheduled | ${a.scheduled} | ${b.scheduled} | — |
 | Measured | ${a.measured} | ${b.measured} | — |
+| Executed | ${a.executed} | ${b.executed} | — |
 | On time | ${a.onTime} | ${b.onTime} | — |
 | Late | ${a.late} | ${b.late} | — |
 | Skipped releases | ${a.skipped} | ${b.skipped} | — |
-| Failure rate | ${formatPercent(a.failureRate)} | ${formatPercent(b.failureRate)} | — |
+| Executed lateness | ${formatPercent(a.executedLatenessRate)} | ${formatPercent(b.executedLatenessRate)} | — |
+| Scheduled affected | ${formatPercent(a.scheduledAffectedRate)} | ${formatPercent(b.scheduledAffectedRate)} | — |
+| Preview drop rate | ${formatPercent(a.previewDropRate)} | ${formatPercent(b.previewDropRate)} | — |
 | Median response | ${formatNs(a.response.median)} | ${formatNs(b.response.median)} | — |
 | P95 response | ${formatNs(a.response.p95)} | ${formatNs(b.response.p95)} | — |
 | Worst slack | ${formatNs(a.worstSlack)} | ${formatNs(b.worstSlack)} | — |
@@ -164,7 +178,7 @@ ${jobLine(selectedQueued)}
 
 Observed: the synchronous run records ${a.late} late job(s) and ${a.skipped} skipped release(s); the queued run records ${b.late} late job(s), ${b.previewDrops} preview drop(s) and a maximum queue depth of ${b.maxQueueDepth}.
 
-Calculated: the synchronous failure rate is ${formatPercent(a.failureRate)} of measured jobs; the queued failure rate is ${formatPercent(b.failureRate)}. The queued architecture moves the cost from worker deadlines to preview freshness and drops.
+Calculated: synchronous executed-job lateness is ${formatPercent(a.executedLatenessRate)} (${a.late} late / ${a.executed} executed); skipped releases affect ${formatPercent(a.scheduledAffectedRate)} of scheduled releases (${a.late + a.skipped} / ${a.scheduled}). Queued executed-job lateness is ${formatPercent(b.executedLatenessRate)}; its preview drop rate is ${formatPercent(b.previewDropRate)} (${b.previewDrops} / ${b.previewRequests}). These denominators are not interchangeable.
 
 Possible interpretation: bounded decoupling can protect a periodic worker from an optional service stall, but the queue and drop policy become part of the real-time design. This report does not establish causation beyond the configured experiment.
 

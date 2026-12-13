@@ -23,6 +23,9 @@ Timestamps are integer nanoseconds relative to the first planned release. They a
   "source": "SYNTHETIC",
   "environment": "portable-simulator",
   "qnx_version": null,
+  "backend": "portable",
+  "target": "unknown",
+  "target_source": "unknown",
   "toolchain": "C11 portable simulator",
   "platform": "Windows",
   "clock": "monotonic-ns",
@@ -37,6 +40,7 @@ Timestamps are integer nanoseconds relative to the first planned release. They a
     "queue_capacity": 4,
     "work_ns": 2000000,
     "service_ns": 1000000,
+    "handoff_ns": 50000,
     "warmup": 0
   },
   "scheduling": {
@@ -49,7 +53,7 @@ Timestamps are integer nanoseconds relative to the first planned release. They a
 }
 ```
 
-`source` is one of `SYNTHETIC`, `PORTABLE_HOST`, `QNX_QEMU`, `QNX_HARDWARE`.
+`source` is one of `SYNTHETIC`, `PORTABLE_HOST`, `QNX_QEMU`, `QNX_HARDWARE`, `QNX_UNKNOWN`. `backend` is `auto`, `portable` or `qnx`; `target` is `unknown`, `qemu` or `hardware`; `target_source` is `user-declared`, `detected` or `unknown`. A QNX source with an unknown target is intentionally not promoted to QEMU or hardware.
 
 ## job
 
@@ -72,6 +76,7 @@ Timestamps are integer nanoseconds relative to the first planned release. They a
   "status": "late",
   "queue_status": "not_applicable",
   "ipc_status": "ok",
+  "error_code": 0,
   "measured": true
 }
 ```
@@ -110,7 +115,7 @@ Optional convenience record emitted by the native engine. The Studio recomputes 
 ## Validation rules enforced by the importer
 
 - schema must be exactly `afterimage.trace/v1`
-- max 250,000 lines
+- max 1,000,000 lines
 - exactly one run header
 - exactly `config.jobs` job records; unique ids in range
 - non-negative timestamps; finish ≥ start when finish exists

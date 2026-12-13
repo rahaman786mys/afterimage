@@ -1,5 +1,7 @@
 import { FileJson, FileSpreadsheet, FileText, Printer } from 'lucide-react';
 import { computeMetrics, formatNs, formatPercent } from '../analysis/metrics';
+import { runChecks } from '../analysis/checks';
+import { PolicyBuilder } from './PolicyBuilder';
 import { buildCsv, buildJsonEvidence, buildMarkdownReport, downloadFile } from '../analysis/report';
 import type { Trace } from '../analysis/types';
 import { Provenance, StatusPill } from '../components/ui';
@@ -15,6 +17,7 @@ interface Props {
 export function EvidenceReport({ pair, sync, queued, selectedJob }: Props) {
   const a = computeMetrics(sync);
   const b = computeMetrics(queued);
+  const checks = runChecks(sync, queued);
   const syncJob = selectedJob !== null ? sync.jobs[selectedJob] : undefined;
   const queuedJob = selectedJob !== null ? queued.jobs[selectedJob] : undefined;
   const markdown = buildMarkdownReport(pair, sync, queued, syncJob, queuedJob);
@@ -64,6 +67,7 @@ export function EvidenceReport({ pair, sync, queued, selectedJob }: Props) {
             <div><dt>Source</dt><dd>{sync.run.source} / {queued.run.source}</dd></div>
             <div><dt>Environment</dt><dd>{sync.run.environment}</dd></div>
             <div><dt>QNX version</dt><dd>{sync.run.qnx_version ?? 'not recorded'}</dd></div>
+            <div><dt>Target</dt><dd>{sync.run.target} ({sync.run.target_source})</dd></div>
             <div><dt>Toolchain</dt><dd>{sync.run.toolchain}</dd></div>
             <div><dt>Platform</dt><dd>{sync.run.platform}</dd></div>
             <div><dt>Clock</dt><dd>{sync.run.clock}</dd></div>
@@ -103,7 +107,10 @@ export function EvidenceReport({ pair, sync, queued, selectedJob }: Props) {
             <tbody>
               <tr><th>Late jobs</th><td>{a.late}</td><td>{b.late}</td></tr>
               <tr><th>Skipped releases</th><td>{a.skipped}</td><td>{b.skipped}</td></tr>
-              <tr><th>Failure rate</th><td>{formatPercent(a.failureRate)}</td><td>{formatPercent(b.failureRate)}</td></tr>
+              <tr><th>Executed jobs</th><td>{a.executed}</td><td>{b.executed}</td></tr>
+              <tr><th>Executed lateness</th><td>{formatPercent(a.executedLatenessRate)}</td><td>{formatPercent(b.executedLatenessRate)}</td></tr>
+              <tr><th>Scheduled affected</th><td>{formatPercent(a.scheduledAffectedRate)}</td><td>{formatPercent(b.scheduledAffectedRate)}</td></tr>
+              <tr><th>Preview drop rate</th><td>{formatPercent(a.previewDropRate)}</td><td>{formatPercent(b.previewDropRate)}</td></tr>
               <tr><th>Median response</th><td>{formatNs(a.response.median)}</td><td>{formatNs(b.response.median)}</td></tr>
               <tr><th>P95 response</th><td>{formatNs(a.response.p95)}</td><td>{formatNs(b.response.p95)}</td></tr>
               <tr><th>P99 response</th><td>{formatNs(a.response.p99)}</td><td>{formatNs(b.response.p99)}</td></tr>
@@ -117,7 +124,27 @@ export function EvidenceReport({ pair, sync, queued, selectedJob }: Props) {
         </section>
 
         <section className="report-section">
-          <h3>04 / Selected job</h3>
+          <h3>04 / Independent trace checks</h3>
+          <table className="report-table checks-table">
+            <thead><tr><th>Check</th><th>Status</th><th>Detail</th><th>Evidence</th></tr></thead>
+            <tbody>
+              {checks.map((check) => (
+                <tr key={check.id}>
+                  <th>{check.label}</th>
+                  <td><StatusPill status={check.status} /></td>
+                  <td className="checks-table__detail">{check.detail}</td>
+                  <td className="mono">{check.evidence.length > 0 ? check.evidence.map((id) => `job ${id}`).join(', ') : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="report-footnote">These checks validate the trace, not the system. A PASS is not a proof of schedulability; INCONCLUSIVE means the evidence is insufficient.</p>
+        </section>
+
+        <PolicyBuilder sync={sync} queued={queued} />
+
+        <section className="report-section">
+          <h3>06 / Selected job</h3>
           {syncJob && queuedJob ? (
             <div className="report-job">
               <div>
@@ -137,15 +164,18 @@ export function EvidenceReport({ pair, sync, queued, selectedJob }: Props) {
         </section>
 
         <section className="report-section">
-          <h3>05 / Interpretation and limits</h3>
+          <h3>07 / Interpretation and limits</h3>
           <p>
             <strong>Observed.</strong> The synchronous run records {a.late} late job(s) and {a.skipped} skipped
             release(s); the queued run records {b.late} late job(s) and {b.previewDrops} preview drop(s).
           </p>
           <p>
-            <strong>Calculated.</strong> The synchronous failure rate is {formatPercent(a.failureRate)} of measured
-            jobs; the queued failure rate is {formatPercent(b.failureRate)}. The queued architecture moves the cost to
-            preview freshness and drops.
+            <strong>Calculated.</strong> Synchronous executed-job lateness is{' '}
+            {formatPercent(a.executedLatenessRate)} ({a.late} late / {a.executed} executed); skipped releases affect{' '}
+            {formatPercent(a.scheduledAffectedRate)} of scheduled releases ({a.late + a.skipped} affected / {a.scheduled}).
+            Queued executed-job lateness is {formatPercent(b.executedLatenessRate)}; its preview drop rate is{' '}
+            {formatPercent(b.previewDropRate)} ({b.previewDrops} drops / {b.previewRequests} preview requests). These
+            denominators describe different populations and are not interchangeable.
           </p>
           <p>
             <strong>Possible interpretation.</strong> Bounded decoupling can protect a periodic worker from an optional
@@ -161,7 +191,7 @@ export function EvidenceReport({ pair, sync, queued, selectedJob }: Props) {
         </section>
 
         <section className="report-section">
-          <h3>06 / Reproduction</h3>
+          <h3>08 / Reproduction</h3>
           <pre className="report-code">{`./afterimage-run --mode sync   --pair-id ${pair.id} --stall-ms 80 --out sync.ndjson
 ./afterimage-run --mode queued --pair-id ${pair.id} --stall-ms 80 --out queued.ndjson`}</pre>
           <p className="report-footnote">

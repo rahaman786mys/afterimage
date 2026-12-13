@@ -77,25 +77,28 @@ int ai_write_trace(const ai_config* config, const ai_job* jobs, size_t job_count
                 ? "qnx-native"
                 : "portable-simulator");
     fputs("\"qnx_version\":", out);
-    if (source == AI_SOURCE_QNX_HARDWARE || source == AI_SOURCE_QNX_QEMU) {
+    if (source == AI_SOURCE_QNX_HARDWARE || source == AI_SOURCE_QNX_QEMU || source == AI_SOURCE_QNX_UNKNOWN) {
         json_string(out, "QNX 8.0");
     } else {
         fputs("null", out);
     }
-    fprintf(out, ",\"toolchain\":\"%s\",\"platform\":\"%s\",\"clock\":\"monotonic-ns\",",
-            source == AI_SOURCE_QNX_HARDWARE || source == AI_SOURCE_QNX_QEMU
+    fprintf(out, ",\"backend\":\"%s\",\"target\":\"%s\",\"target_source\":\"%s\",",
+            ai_backend_name(config->backend), ai_target_name(config->target),
+            config->target_declared ? "user-declared" : "unknown");
+    fprintf(out, "\"toolchain\":\"%s\",\"platform\":\"%s\",\"clock\":\"monotonic-ns\",",
+            source == AI_SOURCE_QNX_HARDWARE || source == AI_SOURCE_QNX_QEMU || source == AI_SOURCE_QNX_UNKNOWN
                 ? "qcc / QNX SDP 8.0"
                 : "C11 portable simulator",
             platform_name());
     fprintf(out,
             "\"seed\":%llu,\"config\":{\"period_ns\":%llu,\"deadline_ns\":%llu,"
             "\"jobs\":%u,\"stall_job\":%u,\"stall_ns\":%llu,\"timeout_ns\":%llu,"
-            "\"queue_capacity\":%u,\"work_ns\":%llu,\"service_ns\":%llu,\"warmup\":%u},",
+            "\"queue_capacity\":%u,\"work_ns\":%llu,\"service_ns\":%llu,\"handoff_ns\":%llu,\"warmup\":%u},",
             (unsigned long long)config->seed, (unsigned long long)config->period_ns,
             (unsigned long long)config->deadline_ns, config->jobs, config->stall_job,
             (unsigned long long)config->stall_ns, (unsigned long long)config->timeout_ns,
             config->queue_capacity, (unsigned long long)config->work_ns,
-            (unsigned long long)config->service_ns, config->warmup);
+            (unsigned long long)config->service_ns, (unsigned long long)config->handoff_ns, config->warmup);
     fputs("\"scheduling\":{\"requested\":\"fixed-priority\",\"observed\":", out);
     json_string(out, summary->scheduling_policy[0] ? summary->scheduling_policy : "unknown");
     fprintf(out, ",\"priority\":%d,\"note\":", summary->scheduling_priority);
@@ -111,7 +114,7 @@ int ai_write_trace(const ai_config* config, const ai_job* jobs, size_t job_count
                 "\"ipc_return_ns\":%llu,\"preview_complete_ns\":%llu,"
                 "\"preview_age_ns\":%llu,\"queue_depth\":%d,\"request_id\":%d,"
                 "\"status\":\"%s\",\"queue_status\":\"%s\",\"ipc_status\":\"%s\","
-                "\"measured\":%s}\n",
+                "\"error_code\":%d,\"measured\":%s}\n",
                 job->job_id, (unsigned long long)job->planned_release_ns,
                 (unsigned long long)job->actual_start_ns, (unsigned long long)job->finish_ns,
                 (unsigned long long)job->deadline_abs_ns, (long long)job->response_ns,
@@ -120,7 +123,7 @@ int ai_write_trace(const ai_config* config, const ai_job* jobs, size_t job_count
                 (unsigned long long)job->preview_complete_ns,
                 (unsigned long long)job->preview_age_ns, job->queue_depth, job->request_id,
                 ai_job_status_name(job->status), ai_queue_status_name(job->queue_status),
-                ai_ipc_status_name(job->ipc_status), job->measured ? "true" : "false");
+                ai_ipc_status_name(job->ipc_status), job->error_code, job->measured ? "true" : "false");
     }
 
     for (size_t i = 0; i < service_count; ++i) {

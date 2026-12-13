@@ -1,6 +1,6 @@
 export const SCHEMA = 'afterimage.trace/v1';
 
-export type Source = 'SYNTHETIC' | 'PORTABLE_HOST' | 'QNX_QEMU' | 'QNX_HARDWARE';
+export type Source = 'SYNTHETIC' | 'PORTABLE_HOST' | 'QNX_QEMU' | 'QNX_HARDWARE' | 'QNX_UNKNOWN';
 export type Mode = 'sync' | 'queued';
 export type JobStatus = 'on_time' | 'late' | 'skipped' | 'unknown' | 'error';
 export type QueueStatus = 'not_applicable' | 'accepted' | 'dropped';
@@ -16,6 +16,7 @@ export interface RunConfig {
   queue_capacity: number;
   work_ns: number;
   service_ns: number;
+  handoff_ns: number;
   warmup: number;
 }
 
@@ -28,6 +29,9 @@ export interface RunRecord {
   source: Source;
   environment: string;
   qnx_version: string | null;
+  backend: 'auto' | 'portable' | 'qnx' | 'unknown';
+  target: 'unknown' | 'qemu' | 'hardware';
+  target_source: 'user-declared' | 'detected' | 'unknown';
   toolchain: string;
   platform: string;
   clock: string;
@@ -60,6 +64,7 @@ export interface JobRecord {
   status: JobStatus;
   queue_status: QueueStatus;
   ipc_status: IpcStatus;
+  error_code: number;
   measured: boolean;
 }
 
@@ -119,14 +124,20 @@ export interface RunMetrics {
   scheduled: number;
   measured: number;
   completed: number;
+  executed: number;
+  executedLatenessRate: number | null;
+  scheduledAffectedRate: number | null;
   onTime: number;
   late: number;
   skipped: number;
   unknown: number;
   timeouts: number;
+  previewRequests: number;
   previewDrops: number;
+  previewDropRate: number | null;
   maxQueueDepth: number;
-  failureRate: number;
+  /** Executed-job lateness. Kept as a compatibility alias for older reports. */
+  failureRate: number | null;
   response: Distribution;
   previewAge: Distribution;
   ipcWait: Distribution;

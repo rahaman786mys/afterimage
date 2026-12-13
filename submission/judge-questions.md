@@ -14,7 +14,7 @@ Yes for the synthetic fixture: `./afterimage-run` with the documented parameters
 
 ### Are the timing calculations correct?
 
-Response = finish − planned release. Slack = planned release + relative deadline − finish. Missed means slack < 0; equality is on time. Failure rate = late / measured; skipped and unknown are excluded. Percentiles are nearest rank `ceil(p × n)`. The tests include hand-calculated values. The Studio recomputes metrics from the job records rather than trusting the summary.
+Response = finish − planned release. Slack = planned release + relative deadline − finish. Missed means slack < 0; equality is on time. Executed lateness = late / executed jobs; skipped and unknown are excluded. Scheduled affected = (late + skipped) / scheduled releases. Preview drop rate uses preview requests as its denominator. Percentiles are nearest rank `ceil(p × n)`. The tests include hand-calculated values. The Studio recomputes metrics from the job records rather than trusting the summary.
 
 ### Why is a skipped release separate from a late job?
 

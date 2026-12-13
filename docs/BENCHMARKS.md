@@ -1,4 +1,4 @@
-# BENCHMARKS
+﻿# BENCHMARKS
 
 All numbers below were measured on this development host on 2026-12-13. They describe the **portable simulator and web build**, not QNX. No QNX timing is claimed.
 
@@ -30,6 +30,18 @@ Method: 30 sequential runs, each measured with PowerShell `Measure-Command`, inc
 
 This is not a per-event QNX overhead measurement. Process startup dominates; the simulator itself is small.
 
+## Large-trace validation
+
+Measured on the host with the portable engine and the current parser. Browser import includes file read, parse, metrics and initial render in the Studio.
+
+| Jobs | Native generation (pair) | Queued trace size | CLI analysis | Browser import | Visible segments |
+|---:|---:|---:|---:|---:|---:|
+| 10,000 | 75.5 ms | 5.4 MB | 692 ms | 384 ms | 2,400 |
+| 50,000 | 289.8 ms | 27.5 MB | 774 ms | 716 ms | 2,400 |
+| 200,000 | 1.12 s | 111.4 MB | 1.34 s | 2.06 s | 2,400 |
+
+Native generation is wall time for both the sync and queued traces on this host. CLI analysis includes `tsx` startup. Browser import includes file read, parse, metrics and initial render in the Studio. The 200,000-job browser import used two 111–120 MB traces under the 128 MB per-file cap; 2,400 visible segments are the 1,200-per-architecture downsampling. Search for job 199,999 and table selection were verified. The parser cap is 1,000,000 lines.
+
 ## Analysis CLI
 
 Command:
@@ -55,9 +67,9 @@ The browser reuses the same analysis module without process startup.
 
 | Asset | Size |
 |---|---:|
-| JavaScript | 341,459 B |
-| CSS | 43,100 B |
-| Total `web/dist` (includes fonts, fixtures, source maps) | ~3.3 MB |
+| JavaScript | 376,070 B |
+| CSS | 47,440 B |
+| Total `web/dist` (includes video, fonts, fixtures, source maps) | 8.84 MB |
 
 ## Native C tests
 
@@ -71,3 +83,4 @@ The browser reuses the same analysis module without process startup.
 - Browser frame profiling.
 
 The native engine writes `capture_stats` with wall time and event count; once a QNX run exists, those fields are the starting point for a target benchmark. Do not extrapolate the host numbers to QNX.
+

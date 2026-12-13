@@ -38,7 +38,11 @@ It records per-job timing, IPC windows, queue status/depth and preview outcomes.
 - a synchronized timeline, inspector and raw NDJSON record when a gap is clicked;
 - a comparison of response, slack, drops, queue depth and preview age;
 - a print-ready evidence report with method, provenance and limitations;
-- an Experiment Lab that generates the exact native command and imports captured pairs.
+- an **Interactive Failure Lab** that runs the same deterministic model in the browser with presets, export, and “open in Studio”;
+- an Experiment Lab that generates the exact native command and imports captured pairs;
+- a **timing-policy builder** that uses the same evaluator as the `verify:trace` CLI;
+- an **incident evidence view** with observed/configured/inferred/unknown/recommended classes and copy/export;
+- a **60-second guided tour** that drives the real Studio.
 
 The bundled demo (`demo01`) produces **1 late job and 8 skipped releases** in synchronous mode, and **0 late jobs with 4 preview drops and queue depth 4** in queued mode. Those are synthetic portable-simulator results, not QNX hardware measurements.
 
@@ -61,15 +65,15 @@ This is the product’s memorable moment: an engineering failure becomes a visib
 - **Native engine:** C11. `native/qnx/qnx_engine.c` implements a service thread (`ChannelCreate(0)`, `MsgReceive`, `MsgReply`), a periodic worker, and — in queued mode — a sender thread. It uses absolute releases, an explicit skip-on-overrun policy, and `TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, NULL, &timeout, NULL)` immediately before `MsgSend`. Actual scheduling is read with `SchedGet`.
 - **Bounded handoff:** `native/src/spsc.c` is a fixed-capacity single-producer/single-consumer ring with acquire/release indices. No unbounded allocation on the measured path.
 - **Portable backend:** a deterministic C11 discrete-event simulator with the same CLI and NDJSON contract. This is what runs in the demo on a host without a QNX SDP; every record is labelled `SYNTHETIC`.
-- **Studio:** React 19 + TypeScript strict + Vite. Custom SVG stroke/timeline; no chart or UI framework dependency. 8 analysis/stroke/CSV tests, 6 native C tests, 9 browser/accessibility tests, viewport checks 320–1920.
-- **Data:** versioned NDJSON (`afterimage.trace/v1`), JSON Schema, strict import validation, SHA-256 of imported files, CSV formula protection.
+- **Studio:** React 19 + TypeScript strict + Vite. Custom SVG stroke/timeline; no chart or UI framework dependency. 22 analysis/policy/simulation/incident tests, 6 native C tests, 15 browser/accessibility tests, viewport checks 320–1920. Large traces are verified to 200,000 jobs; above 1,200 segments the stroke aggregates ranges instead of dropping failures.
+- **Data:** versioned NDJSON (`afterimage.trace/v1`), JSON Schema, strict import validation, SHA-256 of imported files, CSV formula protection, explicit backend/target provenance.
 - **Docs:** architecture, QNX integration, schema, method, benchmarks, limitations, and a standalone codelab.
 
 ## Why QNX
 
 The experiment is about synchronous IPC and the shape of a periodic worker. That is native QNX territory: `MsgSend`/`MsgReceive`/`MsgReply`, blocking states, kernel timeouts, and the decision to insert a bounded handoff. The product is designed to consume QNX captures and keep the QNX provenance visible.
 
-The native engine is source-complete in `native/qnx/`. It records the actual scheduling policy/priority and uses documented QNX APIs. It has **not** been compiled or run on QNX in this environment because no QNX SDP, target or QNX QEMU is installed. The submission does not claim otherwise.
+The native engine is source-complete in `native/qnx/`. It records the actual scheduling policy/priority and uses documented QNX APIs. Backend selection is explicit: `auto` chooses native only in a QNX build, `portable` is always synthetic, and explicit QNX never silently falls back. `--target qemu|hardware|unknown` prevents a native run from being mislabelled QEMU. It has **not** been compiled or run on QNX in this environment because no QNX SDP, target or QNX QEMU is installed. The submission does not claim otherwise.
 
 ## QNX evidence map
 
@@ -92,11 +96,11 @@ The native engine is source-complete in `native/qnx/`. It records the actual sch
 
 ## Accomplishments
 
-- A complete, working host product: paired experiment, stroke, timeline, inspector, comparison, import, evidence report, experiment lab.
+- A complete, working host product: paired experiment, stroke, timeline, inspector, comparison, import, evidence report, interactive failure lab, experiment command generator.
 - A native QNX source path with documented timeout semantics covering both `SEND` and `REPLY`.
 - A deterministic demo that runs from `npm install` and does not require QNX.
 - Explicit provenance on every screen; synthetic data can never silently become QNX evidence.
-- 8 analysis tests, 6 C tests, 9 Playwright tests, production build, viewport checks 320/390/768/1024/1366/1920.
+- 22 analysis/policy/simulation/incident tests, 6 C tests, 15 Playwright tests, production build, 200,000-job traces, viewport checks 320/390/768/1024/1366/1920.
 
 ## What we learned
 
@@ -106,8 +110,8 @@ The interesting real-time bug is usually not in the work; it is in the relations
 
 - Compile and run the native engine on QNX 8.0 hardware and QEMU; attach the raw `.ndjson` traces and measured scheduling.
 - Import native QNX kernel traces and show verified thread states.
-- Add trace-property verdicts (deadline, ordering, queue bounds) with explicit assumptions.
-- Add multi-pair baseline diffing and a proper benchmark suite.
+- Add multi-pair baseline diffing and a repeatable benchmark suite.
+- Extend the independent checks with workload-specific schedulability assumptions once QNX evidence exists.
 
 ## Built with
 
@@ -118,7 +122,7 @@ C11, QNX 8.0 APIs, CMake, React 19, TypeScript, Vite, SVG, Node.js, Vitest, Play
 - Repository: https://github.com/rahaman786mys/afterimage
 - Live site: https://rahaman786mys.github.io/afterimage/
 - Studio: https://rahaman786mys.github.io/afterimage/#/studio
-- Demo video (temporary repo copy): https://github.com/rahaman786mys/afterimage/blob/main/afterimage-demo.mp4
+- Demo video (release candidate): `afterimage-demo.mp4` — 2:45, 1920×1080, screen-recorded in the Studio.
 - YouTube: TBD (public upload required before Devpost submission)
 - Codelab: https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md
 

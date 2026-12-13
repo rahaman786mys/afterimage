@@ -31,9 +31,13 @@ void ai_config_defaults(ai_config* config) {
     config->queue_capacity = 4;
     config->work_ns = 2ULL * 1000ULL * 1000ULL;
     config->service_ns = 1ULL * 1000ULL * 1000ULL;
+    config->handoff_ns = 50ULL * 1000ULL;
     config->warmup = 0;
     config->seed = 1;
     config->source = AI_SOURCE_SYNTHETIC;
+    config->backend = AI_BACKEND_AUTO;
+    config->target = AI_TARGET_UNKNOWN;
+    config->target_declared = 0;
     snprintf(config->pair_id, sizeof(config->pair_id), "demo01");
     snprintf(config->out_path, sizeof(config->out_path), "run.ndjson");
 }
@@ -47,7 +51,24 @@ const char* ai_source_name(ai_source source) {
         case AI_SOURCE_PORTABLE_HOST: return "PORTABLE_HOST";
         case AI_SOURCE_QNX_QEMU: return "QNX_QEMU";
         case AI_SOURCE_QNX_HARDWARE: return "QNX_HARDWARE";
+        case AI_SOURCE_QNX_UNKNOWN: return "QNX_UNKNOWN";
         default: return "SYNTHETIC";
+    }
+}
+
+const char* ai_backend_name(ai_backend backend) {
+    switch (backend) {
+        case AI_BACKEND_PORTABLE: return "portable";
+        case AI_BACKEND_QNX: return "qnx";
+        default: return "auto";
+    }
+}
+
+const char* ai_target_name(ai_target target) {
+    switch (target) {
+        case AI_TARGET_QEMU: return "qemu";
+        case AI_TARGET_HARDWARE: return "hardware";
+        default: return "unknown";
     }
 }
 
@@ -110,12 +131,35 @@ int ai_config_parse(ai_config* config, int argc, char** argv, char* error, size_
 
         if (strcmp(key, "--backend") == 0) {
             if (!value) return set_error(error, error_size, "--backend requires auto, portable or qnx"), 0;
-            if (strcmp(value, "auto") == 0 || strcmp(value, "portable") == 0) {
+            if (strcmp(value, "auto") == 0) {
+                config->backend = AI_BACKEND_AUTO;
+                config->source = AI_SOURCE_SYNTHETIC;
+            } else if (strcmp(value, "portable") == 0) {
+                config->backend = AI_BACKEND_PORTABLE;
                 config->source = AI_SOURCE_SYNTHETIC;
             } else if (strcmp(value, "qnx") == 0) {
-                config->source = AI_SOURCE_QNX_QEMU;
+                config->backend = AI_BACKEND_QNX;
+                config->source = AI_SOURCE_QNX_UNKNOWN;
             } else {
                 return set_error(error, error_size, "--backend must be auto, portable or qnx"), 0;
+            }
+            ++i;
+            continue;
+        }
+
+        if (strcmp(key, "--target") == 0) {
+            if (!value) return set_error(error, error_size, "--target requires qemu, hardware or unknown"), 0;
+            if (strcmp(value, "qemu") == 0) {
+                config->target = AI_TARGET_QEMU;
+                config->target_declared = 1;
+            } else if (strcmp(value, "hardware") == 0) {
+                config->target = AI_TARGET_HARDWARE;
+                config->target_declared = 1;
+            } else if (strcmp(value, "unknown") == 0) {
+                config->target = AI_TARGET_UNKNOWN;
+                config->target_declared = 0;
+            } else {
+                return set_error(error, error_size, "--target must be qemu, hardware or unknown"), 0;
             }
             ++i;
             continue;
@@ -176,6 +220,12 @@ int ai_config_parse(ai_config* config, int argc, char** argv, char* error, size_
             ++i;
             continue;
         }
+        if (strcmp(key, "--handoff-us") == 0) {
+            if (!parse_u64(value, &parsed)) return set_error(error, error_size, "invalid --handoff-us"), 0;
+            config->handoff_ns = parsed * 1000ULL;
+            ++i;
+            continue;
+        }
         if (strcmp(key, "--warmup") == 0) {
             if (!parse_u64(value, &parsed) || parsed > 200000ULL) return set_error(error, error_size, "invalid --warmup"), 0;
             config->warmup = (uint32_t)parsed;
@@ -204,6 +254,20 @@ int ai_config_parse(ai_config* config, int argc, char** argv, char* error, size_
     if (config->service_ns >= config->period_ns) {
         set_error(error, error_size, "service must be shorter than the period");
         return 0;
+    }
+    if (config->handoff_ns >= config->period_ns) {
+        set_error(error, error_size, "handoff must be shorter than the period");
+        return 0;
+    }
+    if (config->backend == AI_BACKEND_PORTABLE && config->target_declared) {
+        set_error(error, error_size, "--target is only valid with a QNX backend");
+        return 0;
+    }
+    if (config->backend == AI_BACKEND_QNX) {
+        config->source = config->target == AI_TARGET_QEMU
+                             ? AI_SOURCE_QNX_QEMU
+                             : config->target == AI_TARGET_HARDWARE ? AI_SOURCE_QNX_HARDWARE
+                                                                    : AI_SOURCE_QNX_UNKNOWN;
     }
     if (config->stall_ns > 0 && config->stall_job >= config->jobs) {
         set_error(error, error_size, "stall-job must be inside the scheduled job range");
@@ -243,6 +307,8 @@ void ai_print_help(const char* program) {
         "  --seed N                 Deterministic seed recorded in the trace (1)\n"
         "  --pair-id ID             Pairs the sync and queued runs (demo01)\n"
         "  --backend auto|portable|qnx  auto = qnx when built for QNX (auto)\n"
+        "  --target qemu|hardware|unknown  target for explicit QNX execution (unknown)\n"
+        "  --handoff-us N           Simulated SPSC handoff cost, portable mode (50)\n"
         "  --out PATH               NDJSON output path (run.ndjson)\n"
         "  --help                   Show this help\n"
         "  --version                Show the version\n\n"

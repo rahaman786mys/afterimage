@@ -27,6 +27,7 @@ const SOURCE_LABEL: Record<Source, string> = {
   PORTABLE_HOST: 'PORTABLE HOST',
   QNX_QEMU: 'QNX · QEMU',
   QNX_HARDWARE: 'QNX · HARDWARE',
+  QNX_UNKNOWN: 'QNX · TARGET UNKNOWN',
 };
 
 export function Provenance({ source, compact = false }: { source: Source; compact?: boolean }) {
@@ -67,12 +68,21 @@ export function Metric({
 }
 
 export function StatusPill({ status }: { status: string }) {
+  const normalized = status.toLowerCase();
   const tone =
-    status === 'on_time' || status === 'ok' || status === 'complete'
+    normalized === 'on_time' ||
+    normalized === 'ok' ||
+    normalized === 'complete' ||
+    normalized === 'pass'
       ? 'good'
-      : status === 'late' || status === 'timeout' || status === 'error'
+      : normalized === 'late' ||
+          normalized === 'timeout' ||
+          normalized === 'error' ||
+          normalized === 'fail'
         ? 'bad'
-        : status === 'skipped' || status === 'dropped'
+        : normalized === 'skipped' ||
+            normalized === 'dropped' ||
+            normalized === 'inconclusive'
           ? 'warn'
           : 'neutral';
   return <span className={`status status--${tone}`}>{status.replaceAll('_', ' ')}</span>;

@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit --pretty false",
     "analyze": "tsx ../tools/analyze.ts",
+    "verify:trace": "tsx ../tools/verify-trace.ts",
     "e2e": "playwright test"
   },
   "dependencies": {

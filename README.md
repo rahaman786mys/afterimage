@@ -5,7 +5,8 @@
 AFTERIMAGE is an interactive real-time engineering observatory for QNX 8.0. It runs a controlled paired experiment between a synchronous preview dependency and a bounded decoupled handoff, records what actually happened, and renders every missed deadline as a real gap in a continuous drawing.
 
 **Live site:** https://rahaman786mys.github.io/afterimage/  
-**Studio:** https://rahaman786mys.github.io/afterimage/#/studio
+**Studio:** https://rahaman786mys.github.io/afterimage/#/studio  
+**Guided tour:** https://rahaman786mys.github.io/afterimage/#/studio?tour=1
 
 ![AFTERIMAGE Studio](assets/screenshots/studio-overview-1440.png)
 
@@ -34,7 +35,10 @@ Bundled result (`demo01`, 400 jobs, 10 ms period, 8 ms deadline, 80 ms stall at 
 | Skipped releases | **8** | **0** |
 | Preview drops | 0 | **4** |
 | Max queue depth | 0 | **4** |
-| Median response | 3.02 ms | 2.00 ms |
+| Executed lateness | 1 / 392 (0.26%) | 0 / 400 (0%) |
+| Scheduled affected | 9 / 400 (2.25%) | 0 / 400 (0%) |
+| Preview drop rate | — | 4 / 400 (1%) |
+| Median response | 3.02 ms | 2.05 ms |
 
 These numbers are synthetic. They demonstrate the product; they are not a QNX benchmark.
 
@@ -82,7 +86,7 @@ qcc -Vgcc_ntox86_64 -std=c11 -O2 -I native/include \
   -o afterimage-run
 ```
 
-The native engine uses `ChannelCreate`, `ConnectAttach`, `MsgReceive`, `MsgReply`, `MsgSend`, and `TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, …)`. See [`docs/QNX_INTEGRATION.md`](docs/QNX_INTEGRATION.md) for the full evidence map and timeout semantics.
+The native engine uses `ChannelCreate`, `ConnectAttach`, `MsgReceive`, `MsgReply`, `MsgSend`, and `TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, …)`. See [`docs/QNX_INTEGRATION.md`](docs/QNX_INTEGRATION.md) for the full evidence map and timeout semantics. If the SDP is not installed, see [`docs/QNX-SETUP-REQUIRED.md`](docs/QNX-SETUP-REQUIRED.md); common failures are covered in [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
 
 ## Understand the results
 
@@ -91,10 +95,30 @@ All timestamps are integer nanoseconds relative to the first planned release.
 - response = finish − planned release
 - slack = planned release + deadline − finish
 - missed = slack < 0; equality is on time
-- failure rate = late / measured jobs (skipped and unknown excluded)
+- executed lateness = late / executed jobs (skipped and unknown excluded)
+- scheduled affected = (late + skipped) / scheduled jobs
+- preview drop rate = dropped previews / scheduled preview requests
 - percentiles = nearest rank `ceil(p × n)`, 1-based
 
 Read [`docs/EVENT_SCHEMA.md`](docs/EVENT_SCHEMA.md) and [`docs/METHOD.md`](docs/METHOD.md).
+
+## Interactive Failure Lab
+
+Open Studio → Experiment. Change period, deadline, workload, stall, queue capacity, handoff cost and timeout, then run the deterministic browser simulation. The model is differentially tested against the portable C fixtures. It is labelled `SYNTHETIC`, capped at 20,000 jobs for browser responsiveness, and can export both traces or open them directly in the Studio.
+
+For larger traces, each imported file may be up to 128 MB and the parser accepts up to 1,000,000 lines. The event table renders at most 500 rows at once; search and filters still address the full trace.
+
+## Timing regression
+
+Use the non-interactive policy checker in CI:
+
+```bash
+npm run verify:trace -- \
+  --input fixtures/synthetic/queued.ndjson \
+  --policy policies/realtime.json
+```
+
+Exit `0` = pass, `1` = policy violation, `2` = invalid/inconclusive evidence. See [`docs/REGRESSION.md`](docs/REGRESSION.md) for the policy schema and example output.
 
 ## Import
 
@@ -107,8 +131,8 @@ native/        C11 engine, portable simulator, QNX path, C tests
 web/           React 19 + TypeScript Studio and website
 schema/        versioned NDJSON contract
 fixtures/      labelled synthetic example traces
-tools/         analysis CLI
-docs/          research, method, QNX integration, codelab, limits
+tools/         analysis CLI + timing-policy checker
+docs/          research, method, QNX integration, codelab, regression, limits
 presentation/  16:9 deck (HTML/PDF)
 submission/    Devpost copy, evidence map, checklist
 ```
@@ -116,10 +140,11 @@ submission/    Devpost copy, evidence map, checklist
 ## Testing
 
 ```bash
-npm test                 # 8 analysis/stroke/CSV tests
+npm test                 # 22 analysis/policy/simulation/incident tests
 npm run typecheck
 npm run build
 npm run native:test      # 6 C tests (if CMake build exists)
+npm run e2e              # 15 Chromium/accessibility tests
 ```
 
 See [`TEST_RESULTS.md`](TEST_RESULTS.md) for the actual run log.

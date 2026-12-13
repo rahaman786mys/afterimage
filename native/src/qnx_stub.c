@@ -2,6 +2,8 @@
 
 #include <stdio.h>
 
+int qnx_backend_available(void) { return 0; }
+
 int ai_run_qnx(const ai_config* config, ai_job* jobs, size_t jobs_capacity,
                ai_service* services, size_t services_capacity,
                ai_summary* summary, char* error, size_t error_size) {

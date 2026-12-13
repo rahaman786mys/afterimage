@@ -28,6 +28,7 @@ function job(partial: Partial<JobRecord> & Pick<JobRecord, 'job_id'>): JobRecord
     status: 'on_time',
     queue_status: 'not_applicable',
     ipc_status: 'not_applicable',
+    error_code: 0,
     measured: true,
     ...partial,
   };
@@ -44,6 +45,9 @@ function traceWith(jobs: JobRecord[]): Trace {
       source: 'SYNTHETIC',
       environment: 'test',
       qnx_version: null,
+      backend: 'portable',
+      target: 'unknown',
+      target_source: 'unknown',
       toolchain: 'test',
       platform: 'test',
       clock: 'monotonic',
@@ -58,6 +62,7 @@ function traceWith(jobs: JobRecord[]): Trace {
         queue_capacity: 4,
         work_ns: 2_000_000,
         service_ns: 1_000_000,
+        handoff_ns: 50_000,
         warmup: 0,
       },
       scheduling: { requested: 'fixed', observed: 'modeled', priority: -1, note: 'test' },
@@ -120,9 +125,26 @@ describe('metrics', () => {
     const b = computeMetrics(queued);
     expect(a.late).toBe(1);
     expect(a.skipped).toBe(8);
+    expect(a.executed).toBe(392);
+    expect(a.executedLatenessRate).toBeCloseTo(1 / 392, 8);
+    expect(a.scheduledAffectedRate).toBeCloseTo(9 / 400, 8);
+    expect(a.previewDropRate).toBeNull();
     expect(b.late).toBe(0);
     expect(b.previewDrops).toBe(4);
+    expect(b.previewRequests).toBe(400);
+    expect(b.previewDropRate).toBeCloseTo(4 / 400, 8);
     expect(b.maxQueueDepth).toBe(4);
+  });
+
+  it('returns unavailable rates for an empty trace', () => {
+    const empty = traceWith([]);
+    empty.run.config.jobs = 0;
+    const metrics = computeMetrics(empty);
+    expect(metrics.scheduled).toBe(0);
+    expect(metrics.executedLatenessRate).toBeNull();
+    expect(metrics.scheduledAffectedRate).toBeNull();
+    expect(metrics.previewDropRate).toBeNull();
+    expect(metrics.worstSlack).toBe(0);
   });
 
   it('does not count skipped releases as measured failures', () => {
@@ -153,4 +175,7 @@ describe('csv safety', () => {
     expect(protectCsvValue('normal')).toBe('normal');
   });
 });
+
+
+
 

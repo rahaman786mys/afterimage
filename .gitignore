@@ -12,5 +12,8 @@ bench/*.ndjson
 
 media/scenes/
 media/check/
+media/check2/
+media/tour/
+media/videoframes/
+media/large*.ndjson
 media/narration.wav
-

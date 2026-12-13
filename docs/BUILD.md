@@ -33,7 +33,7 @@ On Windows with MinGW, the binary is statically linked to avoid missing runtime 
 
 ## Native QNX engine
 
-On a QNX 8.0 host:
+On a QNX 8.0 host (`--backend auto` selects native there; explicit `--backend qnx --target qemu|hardware` is recommended for evidence):
 
 ```bash
 source /path/to/qnx800/qnxsdp-env.sh
@@ -57,13 +57,29 @@ sh native/build-qnx.sh x86_64
 |---|---|
 | `npm run dev` | Studio + website |
 | `npm run build` | production static build |
-| `npm test` | analysis, parser, stroke, CSV tests |
+| `npm test` | analysis, parser, policy, simulation, incident tests |
+| `npm run e2e` | Chromium functional + accessibility tests |
 | `npm run native:build` | CMake native build |
 | `npm run native:test` | C tests |
 | `npm run analyze -- sync.ndjson queued.ndjson` | CLI summary using the same TS analysis |
+| `npm run verify:trace -- --input trace.ndjson --policy policies/realtime.json` | timing-policy verdict |
+
+## Media
+
+With the dev server running on port 5173:
+
+```bash
+node media/capture-final.mjs      # current screenshots at 1440/1024/768/390
+node media/record-tour.mjs        # raw 165 s screen tour in media/tour/
+node scripts/render-presentation.mjs  # deck PNGs + PDF
+```
+
+The narration and final encode use `media/tts.py`, `media/narration.wav` and `media/concat.txt`; those steps are not automated.
 
 ## Troubleshooting
 
+- **`qcc: command not found`** — source the QNX SDP 8.0 environment; see [`QNX-SETUP-REQUIRED.md`](QNX-SETUP-REQUIRED.md).
+- **Other failures** — see [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md).
 - **`vite: command not found`** — run `npm install` at the repository root (workspaces hoist Vite).
 - **MinGW executable fails with STATUS_ENTRYPOINT_NOT_FOUND** — rebuild with `-static`; the CMake target already does this.
 - **Fixture fetch 404** — ensure `web/public/fixtures/*.ndjson` exists; `npm run build` copies them to `web/dist/fixtures`.

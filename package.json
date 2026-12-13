@@ -14,8 +14,9 @@
     "native:build": "cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build native/build",
     "native:test": "node scripts/test-native.mjs",
     "fixtures": "node scripts/generate-fixtures.mjs",
-    "analyze": "npm --workspace web run analyze --",
-    "e2e": "npm --workspace web run e2e"
+    "analyze": "tsx tools/analyze.ts",
+    "e2e": "npm --workspace web run e2e",
+    "verify:trace": "tsx tools/verify-trace.ts"
   }
 }
 

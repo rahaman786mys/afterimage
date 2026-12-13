@@ -31,13 +31,17 @@ export function computeMetrics(trace: Trace): RunMetrics {
   const skipped = jobs.filter((job) => job.status === 'skipped').length;
   const unknown = jobs.filter((job) => job.status === 'unknown').length;
   const measured = jobs.filter((job) => job.measured && job.status !== 'skipped' && job.status !== 'unknown').length;
+  const executed = jobs.filter((job) => job.finish_ns > 0 && job.status !== 'skipped' && job.status !== 'unknown').length;
+  const previewRequests = jobs.filter((job) => job.queue_status === 'accepted' || job.queue_status === 'dropped').length;
+  const executedLatenessRate = executed > 0 ? late / executed : null;
+  const scheduledAffectedRate = jobs.length > 0 ? (late + skipped) / jobs.length : null;
   const timeouts = jobs.filter((job) => job.ipc_status === 'timeout').length;
   const previewDrops = jobs.filter((job) => job.queue_status === 'dropped').length;
-  const maxQueueDepth = Math.max(
-    summary?.max_queue_depth ?? 0,
-    ...jobs.map((job) => job.queue_depth),
-    0,
-  );
+  const previewDropRate = previewRequests > 0 ? previewDrops / previewRequests : null;
+  let maxQueueDepth = summary?.max_queue_depth ?? 0;
+  for (const job of jobs) {
+    if (job.queue_depth > maxQueueDepth) maxQueueDepth = job.queue_depth;
+  }
 
   const responses = jobs.map(responseOf).filter((value): value is number => value !== null);
   const serviceByJob = new Map(services.map((service) => [service.job_id, service]));
@@ -70,26 +74,36 @@ export function computeMetrics(trace: Trace): RunMetrics {
 
   const stallTriggered =
     summary?.stall_triggered ?? services.some((service) => service.delay_start_ns > 0);
-  const slacks = jobs
-    .filter((job) => job.measured && (job.status === 'on_time' || job.status === 'late' || job.status === 'error'))
-    .map((job) => job.slack_ns);
+  let worstSlack = 0;
+  let hasSlack = false;
+  for (const job of jobs) {
+    if (!job.measured) continue;
+    if (job.status !== 'on_time' && job.status !== 'late' && job.status !== 'error') continue;
+    if (!hasSlack || job.slack_ns < worstSlack) worstSlack = job.slack_ns;
+    hasSlack = true;
+  }
 
   return {
     scheduled: jobs.length,
     measured,
+    executed,
     completed: onTime + late,
     onTime,
     late,
     skipped,
     unknown,
     timeouts,
+    previewRequests,
     previewDrops,
+    previewDropRate,
     maxQueueDepth,
-    failureRate: measured > 0 ? late / measured : 0,
+    executedLatenessRate,
+    scheduledAffectedRate,
+    failureRate: executedLatenessRate,
     response: distribution(responses),
     previewAge: distribution(previewAges),
     ipcWait: distribution(ipcWaits),
-    worstSlack: slacks.length > 0 ? Math.min(...slacks) : 0,
+    worstSlack,
     longestFailureRun,
     stallTriggered,
     experimentStatus:
@@ -107,8 +121,8 @@ export function formatNs(ns: number): string {
   return `${sign}${(value / 1_000_000_000).toFixed(3)} s`;
 }
 
-export function formatPercent(value: number, digits = 2): string {
-  if (!Number.isFinite(value)) return '—';
+export function formatPercent(value: number | null, digits = 2): string {
+  if (value === null || !Number.isFinite(value)) return '—';
   return `${(value * 100).toFixed(digits)}%`;
 }
 

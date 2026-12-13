@@ -70,7 +70,7 @@ export function EventTable({ sync, queued, selectedJob, onSelect }: Props) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((job: JobRecord) => {
+            {rows.slice(0, 500).map((job: JobRecord) => {
               const queuedJob = queued.jobs[job.job_id];
               return (
                 <tr
@@ -99,6 +99,7 @@ export function EventTable({ sync, queued, selectedJob, onSelect }: Props) {
           </tbody>
         </table>
         {rows.length === 0 && <p className="table-panel__empty">No records match this filter.</p>}
+        {rows.length > 500 && <p className="table-panel__empty">Showing the first 500 of {rows.length.toLocaleString()} matching records. Narrow the filter to inspect the rest.</p>}
       </div>
     </section>
   );

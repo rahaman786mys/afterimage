@@ -28,6 +28,8 @@
 #include <time.h>
 #include <unistd.h>
 
+int qnx_backend_available(void) { return 1; }
+
 typedef struct {
     uint32_t job_id;
 } ai_request;
@@ -129,17 +131,29 @@ static int timed_send(ai_engine* engine, uint32_t job_id, ai_service* service,
     ai_reply reply;
     memset(&reply, 0, sizeof(reply));
 
+    service->job_id = job_id;
+    service->request_id = (int32_t)job_id;
+    job->ipc_start_ns = monotonic_ns() - engine->origin_ns;
+
     uint64_t timeout = engine->config->timeout_ns;
-    TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, NULL,
-                 &timeout, NULL);
-    const uint64_t start_ns = monotonic_ns() - engine->origin_ns;
+    if (TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY,
+                     NULL, &timeout, NULL) == -1) {
+        const int error = errno;
+        job->error_code = error;
+        job->ipc_status = AI_IPC_ERROR;
+        job->ipc_return_ns = monotonic_ns() - engine->origin_ns;
+        service->outcome = AI_IPC_ERROR;
+        return 0;
+    }
+
     const int rc = MsgSend(engine->coid, &request, sizeof(request), &reply, sizeof(reply));
+    const int send_error = rc == -1 ? errno : 0;
     const uint64_t end_ns = monotonic_ns() - engine->origin_ns;
 
-    job->ipc_start_ns = start_ns;
     job->ipc_return_ns = end_ns;
     if (rc == -1) {
-        if (errno == ETIMEDOUT) {
+        job->error_code = send_error;
+        if (send_error == ETIMEDOUT) {
             job->ipc_status = AI_IPC_TIMEOUT;
             service->outcome = AI_IPC_TIMEOUT;
         } else {
@@ -150,8 +164,6 @@ static int timed_send(ai_engine* engine, uint32_t job_id, ai_service* service,
     }
 
     job->ipc_status = AI_IPC_OK;
-    service->job_id = job_id;
-    service->request_id = (int32_t)job_id;
     service->received_ns = reply.received_ns;
     service->delay_start_ns = reply.delay_start_ns;
     service->delay_end_ns = reply.delay_end_ns;
@@ -218,7 +230,6 @@ static void *sync_worker(void* argument) {
         timed_send(engine, i, &service, job);
         engine->services[i] = service;
         job->finish_ns = monotonic_ns() - engine->origin_ns;
-        job->ipc_return_ns = job->finish_ns;
         record_job_status(engine, job);
         last_finish_ns = job->finish_ns;
     }
@@ -243,6 +254,7 @@ static void *queued_worker(void* argument) {
     }
 
     engine->origin_ns = monotonic_ns();
+    uint64_t last_finish_ns = 0;
     for (uint32_t i = 0; i < engine->config->jobs; ++i) {
         const uint64_t planned = (uint64_t)i * engine->config->period_ns;
         ai_job* job = &engine->jobs[i];
@@ -253,14 +265,22 @@ static void *queued_worker(void* argument) {
         job->request_id = (int32_t)i;
         job->measured = i >= engine->config->warmup;
 
+        if (planned < last_finish_ns) {
+            job->status = AI_JOB_SKIPPED;
+            job->measured = 0;
+            continue;
+        }
+
         const uint64_t target = engine->origin_ns + planned;
         if (monotonic_ns() < target) sleep_until_ns(target);
         job->actual_start_ns = monotonic_ns() - engine->origin_ns;
         busy_work_ns(engine->config->work_ns);
-        job->finish_ns = monotonic_ns() - engine->origin_ns;
         job->queue_depth = (int32_t)ai_spsc_depth(&engine->queue);
         job->queue_status = ai_spsc_push(&engine->queue, i) ? AI_QUEUE_ACCEPTED
                                                             : AI_QUEUE_DROPPED;
+        /* The worker's completion boundary includes the bounded handoff. */
+        job->finish_ns = monotonic_ns() - engine->origin_ns;
+        last_finish_ns = job->finish_ns;
         if (job->queue_status == AI_QUEUE_DROPPED) {
             atomic_fetch_add(&engine->queue_drops, 1);
         } else {
@@ -392,4 +412,5 @@ int ai_run_qnx(const ai_config* config, ai_job* jobs, size_t jobs_capacity,
              (config->stall_ns > 0 && !summary->stall_triggered) ? "inconclusive" : "complete");
     return 1;
 }
+
 

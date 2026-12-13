@@ -1,4 +1,4 @@
-# AFTERIMAGE — engineering report
+﻿# AFTERIMAGE — engineering report
 
 **Date:** 2026-12-13  
 **Status:** **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**  
@@ -19,13 +19,15 @@ Bundled synthetic pair (`demo01`): 400 jobs, 10 ms period, 8 ms deadline, 80 ms 
 |---|---:|---:|
 | Late jobs | 1 | 0 |
 | Skipped releases | 8 | 0 |
-| Failure rate | 0.26% | 0.00% |
-| Median response | 3.02 ms | 2.00 ms |
-| P95 response | 3.02 ms | 2.00 ms |
-| Worst slack | −75.02 ms | 6.00 ms |
+| Executed lateness | 0.26% (1 / 392) | 0.00% (0 / 400) |
+| Scheduled affected | 2.25% (9 / 400) | 0.00% (0 / 400) |
+| Preview drop rate | — | 1.00% (4 / 400) |
+| Median response | 3.02 ms | 2.05 ms |
+| P95 response | 3.02 ms | 2.05 ms |
+| Worst slack | −75.02 ms | 5.95 ms |
 | Preview drops | 0 | 4 |
 | Max queue depth | 0 | 4 |
-| Worst preview age | 83.02 ms | 83.02 ms |
+| Worst preview age | 83.02 ms | 83.07 ms |
 
 The queued architecture protects the worker deadline in this workload; it does not eliminate the cost. Four previews are dropped and queue capacity becomes part of the real-time design.
 
@@ -35,8 +37,9 @@ The queued architecture protects the worker deadline in this workload; it does n
 - **Bounded handoff:** `native/src/spsc.c`.
 - **Trace contract:** `schema/afterimage-trace.schema.json`, `afterimage.trace/v1`.
 - **Analysis:** `web/src/analysis/metrics.ts`; CLI reuses the same module in `tools/analyze.ts`.
-- **Signature:** `web/src/visualization/StrokePair.tsx`; 400 equal arc-length segments per run.
-- **Docs:** `docs/QNX_INTEGRATION.md`, `docs/EVENT_SCHEMA.md`, `docs/METHOD.md`, `docs/CODELAB.md`, `docs/LIMITATIONS.md`.
+- **Signature:** `web/src/visualization/StrokePair.tsx`; 400 equal arc-length segments per bundled run; above 1,200 segments the browser aggregates ranges while preserving at least one failure per marked range.
+- **Large traces:** 200,000 jobs verified end-to-end; 1,000,000-line parser cap; 128 MB per-file browser cap; 500-row event-table window.
+- **Docs:** `docs/QNX_INTEGRATION.md`, `docs/EVENT_SCHEMA.md`, `docs/METHOD.md`, `docs/CODELAB.md`, `docs/REGRESSION.md`, `docs/QNX-SETUP-REQUIRED.md`, `docs/TROUBLESHOOTING.md`, `docs/LIMITATIONS.md`.
 
 ## Verification
 
@@ -45,10 +48,11 @@ The queued architecture protects the worker deadline in this workload; it does n
 | Native portable build | Pass |
 | C tests | 6 / 6 pass |
 | TypeScript strict | Pass |
-| Analysis tests | 8 / 8 pass |
+| Unit tests (Vitest) | 22 / 22 pass |
 | Production build | Pass |
-| Browser + accessibility tests | 9 / 9 pass |
+| Browser + accessibility tests | 15 / 15 pass |
 | No overflow 320–1920 | Pass |
+| 200,000-job import | Pass |
 | QNX compile/target | **Not run** |
 | QNX performance | **Not claimed** |
 
@@ -72,3 +76,4 @@ The queued architecture protects the worker deadline in this workload; it does n
 ## Next
 
 Compile `native/qnx/qnx_engine.c` with `qcc`, run the paired commands on QNX 8.0 hardware or QEMU, attach `QNX_QEMU`/`QNX_HARDWARE` traces, and repeat benchmarks with order alternation. Do not publish a QNX claim until that evidence exists.
+

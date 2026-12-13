@@ -40,6 +40,7 @@ add_executable(afterimage-tests
     src/portable.c
     src/spsc.c
     src/telemetry.c
+    src/qnx_stub.c
 )
 target_include_directories(afterimage-tests PRIVATE include)
 if(MSVC)

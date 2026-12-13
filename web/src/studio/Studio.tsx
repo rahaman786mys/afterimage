@@ -24,6 +24,7 @@ import { JobInspector } from '../studio/JobInspector';
 import { FIXTURE_PAIRS, loadPair, readableError, type FixturePair } from '../services/traces';
 import { StrokePair } from '../visualization/StrokePair';
 import { Timeline } from '../visualization/Timeline';
+import { TOUR_STEPS, Tour } from './Tour';
 
 type View = 'overview' | 'experiment' | 'explorer' | 'comparison' | 'evidence';
 
@@ -35,7 +36,7 @@ const NAV: Array<{ id: View; label: string; icon: typeof Gauge }> = [
   { id: 'evidence', label: 'Evidence', icon: FileText },
 ];
 
-function parseStudioState(): { view: View; pairId: string | null; job: number | null } {
+function parseStudioState(): { view: View; pairId: string | null; job: number | null; tour: boolean } {
   const query = window.location.hash.split('?')[1] ?? '';
   const params = new URLSearchParams(query);
   const view = params.get('view');
@@ -45,7 +46,12 @@ function parseStudioState(): { view: View; pairId: string | null; job: number | 
     view: allowed.includes(view as View) ? (view as View) : selected ? 'explorer' : 'overview',
     pairId: params.get('pair'),
     job: selected !== null && Number.isSafeInteger(Number(selected)) ? Number(selected) : 160,
+    tour: params.get('tour') === '1',
   };
+}
+
+function isStudioHash(hash: string): boolean {
+  return /^#\/?studio(\?|$)/.test(hash);
 }
 
 function importedPair(sync: Trace, queued: Trace): FixturePair {
@@ -73,6 +79,7 @@ export function Studio() {
   const [sync, setSync] = useState<Trace | null>(null);
   const [queued, setQueued] = useState<Trace | null>(null);
   const [selectedJob, setSelectedJob] = useState<number | null>(initial.job);
+  const [tourStep, setTourStep] = useState<number | null>(initial.tour ? 0 : null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -83,12 +90,33 @@ export function Studio() {
 
   useEffect(() => {
     if (!sync) return;
+    if (!isStudioHash(window.location.hash)) return;
     const params = new URLSearchParams();
     params.set('pair', pair.id);
     params.set('view', view);
     if (selectedJob !== null) params.set('job', String(selectedJob));
+    if (tourStep !== null) params.set('tour', '1');
     window.history.replaceState(null, '', `#/studio?${params.toString()}`);
-  }, [pair.id, selectedJob, sync, view]);
+  }, [pair.id, selectedJob, sync, tourStep, view]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (!isStudioHash(window.location.hash)) return;
+      const next = parseStudioState();
+      setView(next.view);
+      setSelectedJob(next.job);
+      setTourStep(next.tour ? 0 : null);
+      if (next.pairId && next.pairId !== pair.id) {
+        const fixture = FIXTURE_PAIRS.find((item) => item.id === next.pairId);
+        if (fixture) {
+          importedRef.current = false;
+          setPair(fixture);
+        }
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [pair.id]);
 
   useEffect(() => {
     if (importedRef.current) {
@@ -137,6 +165,14 @@ export function Studio() {
   const selectJob = (job: number) => {
     setSelectedJob(job);
     setCursor((current) => Math.max(current, job + 1));
+  };
+
+  const goTour = (step: number) => {
+    const next = TOUR_STEPS[step];
+    if (!next) return;
+    setTourStep(step);
+    setView(next.view);
+    if (next.job !== null) selectJob(next.job);
   };
 
   const replay = () => {
@@ -348,6 +384,9 @@ export function Studio() {
           )}
         </main>
       </div>
+      {tourStep !== null && (
+        <Tour step={tourStep} onStep={goTour} onClose={() => setTourStep(null)} />
+      )}
     </div>
   );
 }
@@ -401,7 +440,7 @@ function Overview({
 
       <div className="metric-row">
         <Metric label="Scheduled jobs" value={a.scheduled} detail="absolute releases" />
-        <Metric label="Sync late" value={a.late} detail={`${formatPercent(a.failureRate)} of measured`} tone="bad" />
+        <Metric label="Sync late" value={a.late} detail={`${formatPercent(a.executedLatenessRate)} executed lateness`} tone="bad" />
         <Metric label="Sync skipped" value={a.skipped} detail="overrun policy" tone="warn" />
         <Metric label="Queued late" value={b.late} detail={`${b.previewDrops} previews dropped`} tone="good" />
         <Metric label="Queue ceiling" value={b.maxQueueDepth} detail={`capacity ${sync.run.config.queue_capacity}`} />
@@ -477,18 +516,23 @@ function Comparison({
   a: ReturnType<typeof computeMetrics>;
   b: ReturnType<typeof computeMetrics>;
 }) {
-  const rows = [
-    { label: 'Late jobs', a: a.late, b: b.late, format: (v: number) => String(v) },
-    { label: 'Skipped releases', a: a.skipped, b: b.skipped, format: (v: number) => String(v) },
-    { label: 'Failure rate', a: a.failureRate, b: b.failureRate, format: (v: number) => formatPercent(v) },
-    { label: 'Median response', a: a.response.median, b: b.response.median, format: formatNs },
-    { label: 'P95 response', a: a.response.p95, b: b.response.p95, format: formatNs },
-    { label: 'P99 response', a: a.response.p99, b: b.response.p99, format: formatNs },
-    { label: 'Worst slack', a: a.worstSlack, b: b.worstSlack, format: formatNs },
-    { label: 'Preview drops', a: a.previewDrops, b: b.previewDrops, format: (v: number) => String(v) },
-    { label: 'Max queue depth', a: a.maxQueueDepth, b: b.maxQueueDepth, format: (v: number) => String(v) },
-    { label: 'Worst preview age', a: a.previewAge.max, b: b.previewAge.max, format: formatNs },
-    { label: 'Timeouts', a: a.timeouts, b: b.timeouts, format: (v: number) => String(v) },
+  const pct = (v: number | null) => formatPercent(v);
+  const num = (v: number | null) => (v === null ? '—' : String(v));
+  const ms = (v: number | null) => (v === null ? '—' : formatNs(v));
+  const rows: Array<{ label: string; a: number | null; b: number | null; format: (v: number | null) => string }> = [
+    { label: 'Late jobs', a: a.late, b: b.late, format: num },
+    { label: 'Skipped releases', a: a.skipped, b: b.skipped, format: num },
+    { label: 'Executed lateness', a: a.executedLatenessRate, b: b.executedLatenessRate, format: pct },
+    { label: 'Scheduled affected', a: a.scheduledAffectedRate, b: b.scheduledAffectedRate, format: pct },
+    { label: 'Preview drop rate', a: a.previewDropRate, b: b.previewDropRate, format: pct },
+    { label: 'Median response', a: a.response.median, b: b.response.median, format: ms },
+    { label: 'P95 response', a: a.response.p95, b: b.response.p95, format: ms },
+    { label: 'P99 response', a: a.response.p99, b: b.response.p99, format: ms },
+    { label: 'Worst slack', a: a.worstSlack, b: b.worstSlack, format: ms },
+    { label: 'Preview drops', a: a.previewDrops, b: b.previewDrops, format: num },
+    { label: 'Max queue depth', a: a.maxQueueDepth, b: b.maxQueueDepth, format: num },
+    { label: 'Worst preview age', a: a.previewAge.max, b: b.previewAge.max, format: ms },
+    { label: 'Timeouts', a: a.timeouts, b: b.timeouts, format: num },
   ];
   const maxResponse = Math.max(a.response.p95, b.response.p95, 1);
   const maxDrops = Math.max(a.previewDrops, b.previewDrops, 1);
@@ -508,11 +552,14 @@ function Comparison({
             <thead><tr><th>Metric</th><th>Synchronous</th><th>Queued</th></tr></thead>
             <tbody>
               {rows.map((row) => {
-                const isCountFailure = row.label === 'Late jobs' || row.label === 'Failure rate' || row.label === 'Skipped releases' || row.label === 'Timeouts';
-                const isDrop = row.label === 'Preview drops';
+                const isCountFailure = row.label === 'Late jobs' || row.label === 'Skipped releases' || row.label === 'Timeouts';
+                const isRateFailure = row.label === 'Executed lateness' || row.label === 'Scheduled affected';
+                const isDrop = row.label === 'Preview drops' || row.label === 'Preview drop rate';
                 const isSlack = row.label === 'Worst slack';
-                const toneA = isSlack ? (row.a < 0 ? 'text-bad' : '') : isDrop ? (row.a > 0 ? 'text-warn' : '') : isCountFailure && row.a > 0 ? 'text-bad' : '';
-                const toneB = isSlack ? (row.b < 0 ? 'text-bad' : '') : isDrop ? (row.b > 0 ? 'text-warn' : '') : isCountFailure ? (row.b > 0 ? 'text-bad' : row.a > 0 ? 'text-good' : '') : '';
+                const negative = (value: number | null) => value !== null && value < 0;
+                const positive = (value: number | null) => value !== null && value > 0;
+                const toneA = isSlack ? (negative(row.a) ? 'text-bad' : '') : isDrop ? (positive(row.a) ? 'text-warn' : '') : isRateFailure ? (positive(row.a) ? 'text-bad' : '') : isCountFailure && positive(row.a) ? 'text-bad' : '';
+                const toneB = isSlack ? (negative(row.b) ? 'text-bad' : '') : isDrop ? (positive(row.b) ? 'text-warn' : '') : isRateFailure ? (positive(row.b) ? 'text-bad' : positive(row.a) ? 'text-good' : '') : isCountFailure ? (positive(row.b) ? 'text-bad' : positive(row.a) ? 'text-good' : '') : '';
                 return (
                   <tr key={row.label}>
                     <th>{row.label}</th>

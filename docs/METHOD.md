@@ -13,7 +13,9 @@ All timestamps are integer nanoseconds relative to the first planned release.
 - **slack** = planned release + relative deadline − finish
 - **missed deadline** = slack < 0. Equality is on time.
 - **preview age** = preview completion − planned release
-- **failure rate** = late jobs / measured jobs. Skipped and unknown records are excluded from the denominator.
+- **executed-job lateness** = late / executed jobs. Skipped and unknown records are excluded from this denominator.
+- **scheduled affected** = (late + skipped) / scheduled releases. This measures work that was late or never ran.
+- **preview drop rate** = dropped preview requests / preview requests. The denominator is requests, not scheduled releases.
 - **percentile** = nearest rank: rank = ceil(p × n), 1-based, on sorted finite values.
 
 The Studio recomputes every metric from the imported job records. The CLI (`tools/analyze.ts`) imports the same module. The native summary is a cross-check, not a separate definition.
@@ -30,17 +32,20 @@ The worker performs the same work and pushes the job id into a fixed-capacity ri
 
 The portable model uses nanosecond integer timestamps but its events are generated at microsecond-scale boundaries (work, transit, service). It does not claim kernel-level timestamp resolution. The native engine uses `CLOCK_MONOTONIC` in nanoseconds.
 
-## What a PASS means
+## Denominators
+
+Do not conflate executed lateness with scheduled affected. A job can be skipped (never executed) or late (executed after its deadline); they describe different failure modes. Preview drops use the request population, while deadline metrics use the released-job population. The Studio, CLI and evidence report use the same `computeMetrics` implementation.
 
 A `PASS` property means "no violation was found in this trace under the stated assumptions". It is not a proof that the system is correct for all executions.
 
 ## What the signature drawing encodes
 
-- Each of 400 equal arc-length segments maps to one scheduled job index.
+- For the bundled 400-job pair, each of 400 equal arc-length segments maps to one scheduled job index.
+- Above 1,200 segments, the browser aggregates consecutive jobs into ranges. A marked range contains at least one real failure; clicking selects the first affected job. The event table and raw records remain unaggregated.
 - A late job removes the segment and draws a deadline marker.
 - A skipped release uses a dashed amber segment.
 - Unknown/error uses a neutral mark.
-- No segment is omitted for visual effect; the omissions are the record statuses.
+- No segment is omitted for visual effect; omissions and aggregation both reflect record statuses.
 
 ## Reproducibility
 

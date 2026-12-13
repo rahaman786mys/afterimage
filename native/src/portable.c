@@ -154,6 +154,7 @@ static int simulate_queued(const ai_config* config, ai_job* jobs, ai_service* se
     if (!ring) return 0;
     uint32_t ring_head = 0;
     uint32_t ring_len = 0;
+    uint64_t last_finish_ns = 0;
     uint32_t in_flight = UINT32_MAX;
     uint32_t max_depth = 0;
     uint32_t drops = 0;
@@ -163,14 +164,20 @@ static int simulate_queued(const ai_config* config, ai_job* jobs, ai_service* se
 
     for (uint32_t i = 0; i < config->jobs; ++i) {
         const uint64_t planned = (uint64_t)i * config->period_ns;
-        const uint64_t enqueue_ns = planned + config->work_ns;
+        const uint64_t enqueue_ns = planned + config->work_ns + config->handoff_ns;
         ai_job* job = &jobs[i];
         init_job(job, i, planned, config);
         job->measured = (i >= config->warmup) ? 1 : 0;
+        if (planned < last_finish_ns) {
+            job->status = AI_JOB_SKIPPED;
+            job->measured = 0;
+            continue;
+        }
         job->actual_start_ns = planned;
         job->finish_ns = enqueue_ns;
         job->status = job->finish_ns <= job->deadline_abs_ns ? AI_JOB_ON_TIME : AI_JOB_LATE;
         fill_timing(job);
+        last_finish_ns = job->finish_ns;
 
         while (heap.size > 0 && heap.data[0].when_ns <= enqueue_ns) {
             ai_completion done;

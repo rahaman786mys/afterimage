@@ -17,8 +17,21 @@ typedef enum {
     AI_SOURCE_SYNTHETIC = 0,
     AI_SOURCE_PORTABLE_HOST = 1,
     AI_SOURCE_QNX_QEMU = 2,
-    AI_SOURCE_QNX_HARDWARE = 3
+    AI_SOURCE_QNX_HARDWARE = 3,
+    AI_SOURCE_QNX_UNKNOWN = 4
 } ai_source;
+
+typedef enum {
+    AI_BACKEND_AUTO = 0,
+    AI_BACKEND_PORTABLE = 1,
+    AI_BACKEND_QNX = 2
+} ai_backend;
+
+typedef enum {
+    AI_TARGET_UNKNOWN = 0,
+    AI_TARGET_QEMU = 1,
+    AI_TARGET_HARDWARE = 2
+} ai_target;
 
 typedef enum {
     AI_JOB_UNKNOWN = 0,
@@ -52,11 +65,15 @@ typedef struct {
     uint32_t queue_capacity;
     uint64_t work_ns;
     uint64_t service_ns;
+    uint64_t handoff_ns;
     uint32_t warmup;
     uint64_t seed;
     char pair_id[64];
     char out_path[1024];
     ai_source source;
+    ai_backend backend;
+    ai_target target;
+    int target_declared;
 } ai_config;
 
 typedef struct {
@@ -76,6 +93,7 @@ typedef struct {
     ai_job_status status;
     ai_queue_status queue_status;
     ai_ipc_status ipc_status;
+    int32_t error_code;
     uint8_t measured;
 } ai_job;
 
@@ -117,6 +135,8 @@ int ai_config_parse(ai_config* config, int argc, char** argv, char* error, size_
 void ai_print_help(const char* program);
 const char* ai_mode_name(ai_mode mode);
 const char* ai_source_name(ai_source source);
+const char* ai_backend_name(ai_backend backend);
+const char* ai_target_name(ai_target target);
 const char* ai_job_status_name(ai_job_status status);
 const char* ai_queue_status_name(ai_queue_status status);
 const char* ai_ipc_status_name(ai_ipc_status status);
@@ -126,6 +146,8 @@ uint64_t ai_now_ns(void);
 int ai_run_portable(const ai_config* config, ai_job* jobs, size_t jobs_capacity,
                     ai_service* services, size_t services_capacity,
                     ai_summary* summary, char* error, size_t error_size);
+
+int qnx_backend_available(void);
 
 int ai_run_qnx(const ai_config* config, ai_job* jobs, size_t jobs_capacity,
                ai_service* services, size_t services_capacity,

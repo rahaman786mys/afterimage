@@ -1,7 +1,11 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
-import { Copy, Upload } from 'lucide-react';
+import { Activity, Copy, RotateCcw, Upload } from 'lucide-react';
 import type { RunConfig, Trace } from '../analysis/types';
 import { CopyButton } from '../components/ui';
+import { computeMetrics, formatNs, formatPercent } from '../analysis/metrics';
+import { downloadFile } from '../analysis/report';
+import { simulatePair, traceToNdjson } from '../analysis/simulation';
+import { StrokePair } from '../visualization/StrokePair';
 import { FIXTURE_PAIRS, loadTraceText, readableError, type FixturePair } from '../services/traces';
 
 interface Props {
@@ -21,6 +25,7 @@ interface FormState {
   queueCapacity: number;
   workUs: number;
   serviceUs: number;
+  handoffUs: number;
 }
 
 const PRESETS = [
@@ -65,6 +70,7 @@ function fromConfig(config: RunConfig): FormState {
     queueCapacity: config.queue_capacity,
     workUs: config.work_ns / 1000,
     serviceUs: config.service_ns / 1000,
+    handoffUs: config.handoff_ns / 1000,
   };
 }
 
@@ -82,6 +88,7 @@ function command(form: FormState, mode: 'sync' | 'queued', pairId: string, out: 
     `  --queue-capacity ${form.queueCapacity}`,
     `  --work-us ${form.workUs}`,
     `  --service-us ${form.serviceUs}`,
+    `  --handoff-us ${form.handoffUs}`,
     `  --out ${out}`,
   ].join(' \\\n');
 }
@@ -96,6 +103,7 @@ function validate(form: FormState): string | null {
   if (form.queueCapacity < 1 || form.queueCapacity > 1_000_000) return 'Queue capacity must be between 1 and 1,000,000.';
   if (form.workUs <= 0 || form.workUs >= form.periodUs) return 'Work must be positive and shorter than the period.';
   if (form.serviceUs <= 0 || form.serviceUs >= form.periodUs) return 'Service must be positive and shorter than the period.';
+  if (form.handoffUs < 0 || form.handoffUs >= form.periodUs) return 'Handoff must be non-negative and shorter than the period.';
   return null;
 }
 
@@ -106,12 +114,15 @@ export function ExperimentLab({ pair, config, onLoadPair, onImported }: Props) {
   const [busy, setBusy] = useState(false);
   const [syncFile, setSyncFile] = useState<File | null>(null);
   const [queuedFile, setQueuedFile] = useState<File | null>(null);
+  const [simulation, setSimulation] = useState<ReturnType<typeof simulatePair> | null>(null);
+  const [simSelected, setSimSelected] = useState<number | null>(null);
 
   useEffect(() => {
     setForm(fromConfig(config));
   }, [config]);
 
   const validation = validate(form);
+  const simulationMetrics = useMemo(() => (simulation ? { sync: computeMetrics(simulation.sync), queued: computeMetrics(simulation.queued) } : null), [simulation]);
   const syncCommand = useMemo(() => command(form, 'sync', 'lab01', 'sync.ndjson'), [form]);
   const queuedCommand = useMemo(() => command(form, 'queued', 'lab01', 'queued.ndjson'), [form]);
 
@@ -121,6 +132,40 @@ export function ExperimentLab({ pair, config, onLoadPair, onImported }: Props) {
     setMessage(`Preset loaded: ${preset.name}. Generate a command or load the matching synthetic fixture.`);
   };
 
+  const runSimulation = () => {
+    setError(null);
+    setMessage(null);
+    if (validation) {
+      setError(validation);
+      return;
+    }
+    if (form.jobs > 20000) {
+      setError('The interactive browser lab is capped at 20,000 jobs for responsiveness. Use the generated command for larger native experiments.');
+      return;
+    }
+    try {
+      const result = simulatePair({
+        ...form,
+        pairId: 'lab01',
+        seed: 1,
+      });
+      setSimulation(result);
+      const syncFailure = result.sync.jobs.find((job) => job.status === 'late' || job.status === 'skipped');
+      const queuedDrop = result.queued.jobs.find((job) => job.queue_status === 'dropped');
+      setSimSelected(syncFailure?.job_id ?? queuedDrop?.job_id ?? 160);
+      setMessage('Interactive simulation complete. All results are SYNTHETIC and use the same model as the portable engine.');
+    } catch (reason) {
+      setError(readableError(reason));
+    }
+  };
+
+  const firstIncident = () => {
+    if (!simulation) return;
+    const syncFailure = simulation.sync.jobs.find((job) => job.status === 'late' || job.status === 'skipped');
+    const queuedDrop = simulation.queued.jobs.find((job) => job.queue_status === 'dropped');
+    setSimSelected(syncFailure?.job_id ?? queuedDrop?.job_id ?? 160);
+  };
+
   const importFiles = async () => {
     setError(null);
     setMessage(null);
@@ -128,8 +173,8 @@ export function ExperimentLab({ pair, config, onLoadPair, onImported }: Props) {
       setError('Select both NDJSON files: one synchronous run and one queued run.');
       return;
     }
-    if (syncFile.size > 20 * 1024 * 1024 || queuedFile.size > 20 * 1024 * 1024) {
-      setError('Each file must be under 20 MB.');
+    if (syncFile.size > 128 * 1024 * 1024 || queuedFile.size > 128 * 1024 * 1024) {
+      setError('Each trace file must be under 128 MB. Use the CLI for larger captures.');
       return;
     }
     setBusy(true);
@@ -179,6 +224,7 @@ export function ExperimentLab({ pair, config, onLoadPair, onImported }: Props) {
             <label><span>Queue capacity</span><input type="number" min="1" value={form.queueCapacity} onChange={(e) => setForm({ ...form, queueCapacity: Number(e.target.value) })} /></label>
             <label><span>Worker work (us)</span><input type="number" min="1" value={form.workUs} onChange={(e) => setForm({ ...form, workUs: Number(e.target.value) })} /></label>
             <label><span>Service work (us)</span><input type="number" min="1" value={form.serviceUs} onChange={(e) => setForm({ ...form, serviceUs: Number(e.target.value) })} /></label>
+            <label><span>Handoff cost (us)</span><input type="number" min="0" value={form.handoffUs} onChange={(e) => setForm({ ...form, handoffUs: Number(e.target.value) })} /></label>
           </div>
 
           {validation && <p className="form-error">{validation}</p>}
@@ -216,6 +262,61 @@ export function ExperimentLab({ pair, config, onLoadPair, onImported }: Props) {
           </p>
         </section>
       </div>
+
+      <section className="panel lab-simulation">
+        <header className="panel__head">
+          <div>
+            <span className="eyebrow">Interactive Failure Lab</span>
+            <h2>Change the condition. See the consequence.</h2>
+          </div>
+          <span className="provenance provenance--synthetic"><span className="provenance__dot" />SYNTHETIC MODEL</span>
+        </header>
+        <p className="lab-simulation__intro">
+          This browser model follows the same deterministic semantics as the portable C engine and is verified against its fixtures.
+          The cap is 20,000 jobs; use the generated command for larger native experiments.
+        </p>
+        <div className="lab-simulation__actions">
+          <button type="button" className="button button--primary" onClick={runSimulation} disabled={Boolean(validation)}>
+            <Activity size={14} /> Run simulation
+          </button>
+          <button type="button" className="button button--quiet" onClick={() => { setSimulation(null); setSimSelected(null); setForm(fromConfig(config)); }}>
+            <RotateCcw size={14} /> Reset
+          </button>
+          {simulation && (
+            <>
+              <button type="button" className="button button--quiet" onClick={firstIncident}>Inspect first incident</button>
+              <button type="button" className="button button--quiet" onClick={() => onImported(simulation.sync, simulation.queued)}>Open in Studio</button>
+            </>
+          )}
+        </div>
+        {validation && <p className="form-error">{validation}</p>}
+        {simulation && simulationMetrics && (
+          <div className="lab-simulation__result">
+            <div className="lab-sim-banner">SYNTHETIC — INTERACTIVE SIMULATION · NOT QNX EVIDENCE</div>
+            <StrokePair
+              sync={simulation.sync}
+              queued={simulation.queued}
+              selectedJob={simSelected}
+              onSelect={setSimSelected}
+              compact
+            />
+            <div className="lab-sim-metrics">
+              <div><span>Sync late</span><strong className="text-bad">{simulationMetrics.sync.late}</strong></div>
+              <div><span>Sync skipped</span><strong>{simulationMetrics.sync.skipped}</strong></div>
+              <div><span>Queued drops</span><strong className="text-warn">{simulationMetrics.queued.previewDrops}</strong></div>
+              <div><span>Worst slack</span><strong className={simulationMetrics.sync.worstSlack < 0 ? 'text-bad' : ''}>{formatNs(simulationMetrics.sync.worstSlack)}</strong></div>
+              <div><span>Sync median</span><strong>{formatNs(simulationMetrics.sync.response.median)}</strong></div>
+              <div><span>Queued median</span><strong>{formatNs(simulationMetrics.queued.response.median)}</strong></div>
+              <div><span>Sync lateness</span><strong>{formatPercent(simulationMetrics.sync.executedLatenessRate)}</strong></div>
+              <div><span>Preview drop rate</span><strong>{formatPercent(simulationMetrics.queued.previewDropRate)}</strong></div>
+            </div>
+            <div className="lab-simulation__actions">
+              <button type="button" className="button button--quiet" onClick={() => downloadFile('lab-sync.ndjson', traceToNdjson(simulation.sync), 'application/x-ndjson')}>Export sync</button>
+              <button type="button" className="button button--quiet" onClick={() => downloadFile('lab-queued.ndjson', traceToNdjson(simulation.queued), 'application/x-ndjson')}>Export queued</button>
+            </div>
+          </div>
+        )}
+      </section>
 
       <section className="panel lab-presets">
         <header className="panel__head"><h2>Presets</h2><span className="mono">curated conditions</span></header>
@@ -260,12 +361,13 @@ export function ExperimentLab({ pair, config, onLoadPair, onImported }: Props) {
           </button>
         </div>
         <p className="lab-import__note">
-          The parser rejects unknown schemas, duplicate jobs, out-of-range timestamps, and mismatched pairs. No file is
-          uploaded.
+          The parser rejects unknown schemas, duplicate jobs, out-of-range timestamps, and mismatched pairs. Each file is
+          limited to 128 MB for browser responsiveness; the CLI can verify larger traces. No file is uploaded.
         </p>
       </section>
     </div>
   );
 }
+
 
 

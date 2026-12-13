@@ -6,14 +6,16 @@ Status: **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 
 - [x] Public product name/tagline/category selected.
 - [x] Host engine builds with CMake; 6 C tests pass.
-- [x] Web app type-checks; 8 analysis tests pass.
+- [x] Web app type-checks; 22 analysis/policy/simulation/incident tests pass.
 - [x] Production build succeeds.
-- [x] 9 Playwright tests pass (homepage, studio, late job, import, lab, deep link, 320–1920 overflow, axe).
+- [x] 15 Playwright tests pass (homepage, studio, late job, import, lab, evidence checks, policy builder, deep link, hash navigation, Studio exit links, guided tour, viewports, axe).
 - [x] Paired fixtures: sync 1 late/8 skipped; queued 0 late/4 drops.
-- [x] Signature stroke, timeline, inspector, comparison, import, evidence export, lab commands.
-- [x] Docs: README, architecture, research, QNX integration, schema, method, codelab, benchmarks, limitations.
+- [x] Signature stroke, timeline, inspector, comparison, import, evidence export, interactive lab, policy builder.
+- [x] Docs: README, architecture, research, QNX integration, schema, method, codelab, regression, benchmarks, limitations, QNX setup, troubleshooting.
 - [x] Apache-2.0 LICENSE and NOTICE.
 - [x] 16:9 HTML/PDF deck (6 slides).
+- [x] 2:45 screen-recorded demo, locally verified.
+- [x] Current screenshots and 200,000-job trace validation.
 - [x] Branding: logo, favicon, social preview.
 - [x] Submission copy, evidence map, judge Q&A.
 
@@ -26,8 +28,9 @@ Status: **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 
 ## Requires user action
 
-- [x] Create/push the public GitHub repository `rahaman786mys/afterimage` (temporary, commit `ab6a818`).
+- [x] Public GitHub repository `rahaman786mys/afterimage` exists at public HEAD `15bd3cc`.
 - [x] Confirm GitHub About shows Apache-2.0 (detected).
+- [ ] Review and push the local release candidate; deploy Pages.
 - [ ] Upload the final video publicly to YouTube (< 3 minutes).
 - [ ] Create the Devpost project and paste the submission copy.
 - [x] Codelab URL available: https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md.
@@ -37,9 +40,10 @@ Status: **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 ## Before pressing Submit
 
 - [ ] Repository public and license visible at top.
-- [x] CI `host` job runs `npm ci`, tests, typecheck and build (green).
+- [x] CI `host` job runs `npm ci`, tests, typecheck and build (green on the last public commit).
 - [ ] `native/build` is not committed; build instructions work.
-- [ ] Video shows the running Studio and clearly labels synthetic data.
+- [x] Local demo video shows the running Studio, uses current 2.05 ms values, and clearly labels synthetic data.
+- [ ] YouTube upload is public and the Devpost video field is set.
 - [ ] No QNX execution is claimed.
 - [ ] Links in README/Devpost resolve.
 - [ ] Devpost category = Developer Tooling & Host Tools.

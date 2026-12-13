@@ -25,6 +25,9 @@ static void test_defaults(void) {
     CHECK(config.stall_job == 160, "default stall job");
     CHECK(config.stall_ns == 80000000ULL, "default stall");
     CHECK(config.queue_capacity == 4, "default queue");
+    CHECK(config.handoff_ns == 50000ULL, "default handoff");
+    CHECK(config.backend == AI_BACKEND_AUTO, "default backend");
+    CHECK(config.target == AI_TARGET_UNKNOWN, "default target");
     CHECK(strcmp(config.pair_id, "demo01") == 0, "default pair id");
 }
 
@@ -41,6 +44,19 @@ static void test_parse(void) {
     CHECK(config.period_ns == 5000000ULL, "parsed period");
     CHECK(config.queue_capacity == 8, "parsed queue");
     CHECK(strcmp(config.pair_id, "t1") == 0, "parsed pair");
+
+    char* qnx[] = {(char*)"afterimage-run", (char*)"--backend", (char*)"qnx", (char*)"--target", (char*)"qemu"};
+    CHECK(ai_config_parse(&config, 5, qnx, error, sizeof(error)) == 1, "parse qnx target");
+    CHECK(config.backend == AI_BACKEND_QNX, "qnx backend");
+    CHECK(config.source == AI_SOURCE_QNX_QEMU, "qnx target source");
+
+    char* bad_target[] = {(char*)"afterimage-run", (char*)"--backend", (char*)"portable", (char*)"--target", (char*)"qemu"};
+    CHECK(ai_config_parse(&config, 5, bad_target, error, sizeof(error)) == 0, "reject target on portable");
+
+    char* handoff[] = {(char*)"afterimage-run", (char*)"--handoff-us", (char*)"200"};
+    CHECK(ai_config_parse(&config, 3, handoff, error, sizeof(error)) == 1, "parse handoff");
+    CHECK(config.handoff_ns == 200000ULL, "handoff value");
+    CHECK(qnx_backend_available() == 0, "host reports no qnx backend");
 
     char* bad[] = {(char*)"afterimage-run", (char*)"--deadline-us", (char*)"12000"};
     CHECK(ai_config_parse(&config, 3, bad, error, sizeof(error)) == 0, "reject deadline > period");

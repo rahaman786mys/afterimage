@@ -75,6 +75,9 @@ export function Site() {
                 <a className="button button--ghost" href="#/docs/qnx">
                   Run on QNX <ArrowRight size={15} />
                 </a>
+                <a className="button button--ghost" href="#/studio?tour=1">
+                  Take the 60-second tour
+                </a>
               </div>
               <a className="hero__demo" href="./afterimage-demo.mp4" target="_blank" rel="noreferrer">
                 <Play size={11} /> Watch the 2:45 product demo
@@ -119,7 +122,7 @@ export function Site() {
           <div className="hero__strip" aria-label="Experiment summary">
             <Metric label="Workload" value="400 jobs" detail="10 ms period · 8 ms deadline" />
             <Metric label="Controlled stall" value="80 ms" detail="triggered at request 160" />
-            <Metric label="Synchronous" value={a ? `${a.late} late` : '—'} detail={a ? `${formatPercent(a.failureRate)} of measured jobs` : ''} tone="bad" />
+            <Metric label="Synchronous" value={a ? `${a.late} late` : '—'} detail={a ? `${formatPercent(a.executedLatenessRate)} executed lateness` : ''} tone="bad" />
             <Metric label="Queued" value={b ? `${b.late} late` : '—'} detail={b ? `${b.previewDrops} preview drops · depth ${b.maxQueueDepth}` : ''} tone="warn" />
             <Metric label="Provenance" value="Synthetic" detail="portable simulator" />
           </div>

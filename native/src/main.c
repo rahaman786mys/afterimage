@@ -4,6 +4,37 @@
 #include <stdlib.h>
 #include <string.h>
 
+static int resolve_backend(ai_config* config, char* error, size_t error_size) {
+    const int qnx_available = qnx_backend_available();
+    if (config->backend == AI_BACKEND_AUTO) {
+        if (qnx_available) {
+            config->backend = AI_BACKEND_QNX;
+        } else {
+            if (config->target_declared) {
+                snprintf(error, error_size,
+                         "--target was supplied, but this build has no QNX backend. Build on QNX 8.0 or use --backend portable.");
+                return 0;
+            }
+            config->backend = AI_BACKEND_PORTABLE;
+        }
+    }
+    if (config->backend == AI_BACKEND_QNX && !qnx_available) {
+        snprintf(error, error_size,
+                 "QNX backend is unavailable in this build. Rebuild on QNX 8.0 with qcc, or use --backend portable for the labelled synthetic simulator.");
+        return 0;
+    }
+    if (config->backend == AI_BACKEND_PORTABLE) {
+        config->source = AI_SOURCE_SYNTHETIC;
+    } else if (config->target == AI_TARGET_QEMU) {
+        config->source = AI_SOURCE_QNX_QEMU;
+    } else if (config->target == AI_TARGET_HARDWARE) {
+        config->source = AI_SOURCE_QNX_HARDWARE;
+    } else {
+        config->source = AI_SOURCE_QNX_UNKNOWN;
+    }
+    return 1;
+}
+
 static int has_arg(int argc, char** argv, const char* flag) {
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], flag) == 0) return 1;
@@ -28,6 +59,11 @@ int main(int argc, char** argv) {
         return 2;
     }
 
+    if (!resolve_backend(&config, error, sizeof(error))) {
+        fprintf(stderr, "afterimage-run: %s\n", error);
+        return 2;
+    }
+
     ai_job* jobs = (ai_job*)calloc(config.jobs, sizeof(ai_job));
     ai_service* services = (ai_service*)calloc(config.jobs, sizeof(ai_service));
     if (!jobs || !services) {
@@ -40,7 +76,7 @@ int main(int argc, char** argv) {
     ai_summary summary;
     memset(&summary, 0, sizeof(summary));
     int ran = 0;
-    if (config.source == AI_SOURCE_QNX_QEMU || config.source == AI_SOURCE_QNX_HARDWARE) {
+    if (config.backend == AI_BACKEND_QNX) {
         ran = ai_run_qnx(&config, jobs, config.jobs, services, config.jobs, &summary, error,
                          sizeof(error));
     } else {
@@ -61,7 +97,6 @@ int main(int argc, char** argv) {
             if (services[i].reply_ns >= jobs[i].planned_release_ns) {
                 jobs[i].preview_age_ns = services[i].reply_ns - jobs[i].planned_release_ns;
             }
-            if (services[i].delay_start_ns) jobs[i].ipc_status = AI_IPC_OK;
         }
     }
 

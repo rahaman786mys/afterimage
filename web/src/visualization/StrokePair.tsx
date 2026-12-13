@@ -2,7 +2,7 @@
 import type { KeyboardEvent } from 'react';
 import { computeMetrics, formatNs } from '../analysis/metrics';
 import { sampleStroke } from '../analysis/stroke';
-import type { JobRecord, Trace } from '../analysis/types';
+import type { JobRecord, JobStatus, Trace } from '../analysis/types';
 import { Provenance } from '../components/ui';
 
 interface Props {
@@ -13,6 +13,70 @@ interface Props {
   onSelect: (jobId: number) => void;
   cursor?: number;
   compact?: boolean;
+}
+
+interface Bucket {
+  start: number;
+  end: number;
+  status: JobStatus;
+  focus: number;
+  count: number;
+  late: number;
+  skipped: number;
+  drops: number;
+}
+
+const MAX_VISUAL_SEGMENTS = 1200;
+
+function statusRank(status: JobStatus): number {
+  if (status === 'late') return 5;
+  if (status === 'error') return 4;
+  if (status === 'skipped') return 3;
+  if (status === 'unknown') return 2;
+  return 1;
+}
+
+function makeBuckets(trace: Trace): Bucket[] {
+  const jobs = trace.jobs;
+  if (jobs.length <= MAX_VISUAL_SEGMENTS) {
+    return jobs.map((job) => ({
+      start: job.job_id,
+      end: job.job_id + 1,
+      status: job.status,
+      focus: job.job_id,
+      count: 1,
+      late: job.status === 'late' ? 1 : 0,
+      skipped: job.status === 'skipped' ? 1 : 0,
+      drops: job.queue_status === 'dropped' ? 1 : 0,
+    }));
+  }
+
+  const total = MAX_VISUAL_SEGMENTS;
+  const per = jobs.length / total;
+  const buckets: Bucket[] = [];
+  for (let index = 0; index < total; index += 1) {
+    const start = Math.floor(index * per);
+    const end = Math.max(start + 1, Math.floor((index + 1) * per));
+    const slice = jobs.slice(start, end);
+    let status: JobStatus = 'on_time';
+    let focus = start;
+    let late = 0;
+    let skipped = 0;
+    let drops = 0;
+    let foundFocus = false;
+    for (const job of slice) {
+      if (statusRank(job.status) > statusRank(status)) status = job.status;
+      if (job.status === 'late') late += 1;
+      if (job.status === 'skipped') skipped += 1;
+      if (job.queue_status === 'dropped') drops += 1;
+      if (!foundFocus && (job.status === 'late' || job.status === 'error' || job.status === 'skipped')) {
+        focus = job.job_id;
+        foundFocus = true;
+      }
+    }
+    buckets.push({ start, end, status, focus, count: slice.length, late, skipped, drops });
+  }
+  return buckets;
 }
 
 function statusLabel(job: JobRecord): string {
@@ -32,11 +96,15 @@ export function StrokeCanvas({
   cursor = Number.POSITIVE_INFINITY,
   compact = false,
 }: Props) {
-  const segments = useMemo(() => sampleStroke(trace.jobs.length), [trace.jobs.length]);
+  const buckets = useMemo(() => makeBuckets(trace), [trace]);
+  const segments = useMemo(() => sampleStroke(Math.max(1, buckets.length)), [buckets.length]);
   const metrics = useMemo(() => computeMetrics(trace), [trace]);
   const [hover, setHover] = useState<number | null>(null);
   const selected = selectedJob !== null ? trace.jobs[selectedJob] : undefined;
-  const hovered = hover !== null ? trace.jobs[hover] : undefined;
+  const hoveredBucket = hover !== null ? buckets[hover] : undefined;
+  const hovered = hoveredBucket ? trace.jobs[hoveredBucket.focus] : undefined;
+  const displayed = hovered ?? selected;
+  const downsampled = buckets.length < trace.jobs.length;
 
   return (
     <figure className={`stroke stroke--${role} ${compact ? 'stroke--compact' : ''}`}>
@@ -80,31 +148,38 @@ export function StrokeCanvas({
           </g>
 
           {segments.map((segment) => {
-            const job = trace.jobs[segment.index];
+            const bucket = buckets[segment.index];
+            if (!bucket) return null;
+            const job = trace.jobs[bucket.focus];
             if (!job) return null;
-            const revealed = segment.index < cursor;
-            const isSelected = selectedJob === job.job_id;
-            const isHovered = hover === job.job_id;
+            const revealed = downsampled ? bucket.start < cursor : segment.index < cursor;
+            const isSelected = selectedJob !== null && selectedJob >= bucket.start && selectedJob < bucket.end;
+            const isHovered = hover === segment.index;
+            const focusable = bucket.status !== 'on_time';
+            const range = bucket.count === 1 ? `Job ${bucket.focus}` : `Jobs ${bucket.start}–${bucket.end - 1}`;
+            const counts =
+              bucket.count === 1
+                ? ''
+                : ` (${bucket.count} releases; ${bucket.late} late, ${bucket.skipped} skipped, ${bucket.drops} preview drops)`;
             const common = {
-              onMouseEnter: () => setHover(job.job_id),
-              onClick: () => onSelect(job.job_id),
+              onMouseEnter: () => setHover(segment.index),
+              onClick: () => onSelect(bucket.focus),
             };
-            const focusable = job.status !== 'on_time';
             const keyHandler = (event: KeyboardEvent) => {
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
-                onSelect(job.job_id);
+                onSelect(bucket.focus);
               }
             };
 
             if (!revealed) return null;
 
-            if (job.status === 'late') {
+            if (bucket.status === 'late') {
               const dx = Math.cos(segment.angle + Math.PI / 2);
               const dy = Math.sin(segment.angle + Math.PI / 2);
               return (
                 <g
-                  key={job.job_id}
+                  key={bucket.start}
                   className="segment segment--late"
                   {...common}
                   role={focusable ? 'button' : undefined}
@@ -112,8 +187,8 @@ export function StrokeCanvas({
                   onKeyDown={keyHandler}
                 >
                   <title>
-                    Job {job.job_id}: missed deadline. Response {formatNs(job.response_ns)}, slack{' '}
-                    {formatNs(job.slack_ns)}. Click to inspect.
+                    {range}: missed deadline{counts}. Response {formatNs(job.response_ns)}, slack{' '}
+                    {formatNs(job.slack_ns)}. Click to inspect the first affected job.
                   </title>
                   <circle cx={segment.mid.x} cy={segment.mid.y} r={isSelected || isHovered ? 6 : 3.2} />
                   <line
@@ -128,17 +203,17 @@ export function StrokeCanvas({
               );
             }
 
-            if (job.status === 'skipped') {
+            if (bucket.status === 'skipped') {
               return (
                 <g
-                  key={job.job_id}
+                  key={bucket.start}
                   className="segment segment--skipped"
                   {...common}
                   role={focusable ? 'button' : undefined}
                   tabIndex={focusable ? 0 : -1}
                   onKeyDown={keyHandler}
                 >
-                  <title>Job {job.job_id}: scheduled release skipped by the absolute-release policy.</title>
+                  <title>{range}: scheduled release skipped by the absolute-release policy{counts}.</title>
                   <line
                     x1={segment.start.x}
                     y1={segment.start.y}
@@ -150,17 +225,17 @@ export function StrokeCanvas({
               );
             }
 
-            if (job.status === 'unknown' || job.status === 'error') {
+            if (bucket.status === 'unknown' || bucket.status === 'error') {
               return (
                 <g
-                  key={job.job_id}
+                  key={bucket.start}
                   className="segment segment--unknown"
                   {...common}
                   role={focusable ? 'button' : undefined}
                   tabIndex={focusable ? 0 : -1}
                   onKeyDown={keyHandler}
                 >
-                  <title>Job {job.job_id}: telemetry is incomplete or the request returned an error.</title>
+                  <title>{range}: telemetry is incomplete or the request returned an error{counts}.</title>
                   <circle cx={segment.mid.x} cy={segment.mid.y} r={isSelected ? 5 : 2.4} />
                 </g>
               );
@@ -168,7 +243,7 @@ export function StrokeCanvas({
 
             return (
               <g
-                key={job.job_id}
+                key={bucket.start}
                 className={`segment segment--ok ${isSelected ? 'segment--selected' : ''}`}
                 {...common}
                 role={focusable ? 'button' : undefined}
@@ -176,8 +251,7 @@ export function StrokeCanvas({
                 onKeyDown={keyHandler}
               >
                 <title>
-                  Job {job.job_id}: on time. Response {formatNs(job.response_ns)}, slack{' '}
-                  {formatNs(job.slack_ns)}.
+                  {range}: on time. Response {formatNs(job.response_ns)}, slack {formatNs(job.slack_ns)}.
                 </title>
                 <line
                   x1={segment.start.x}
@@ -192,11 +266,11 @@ export function StrokeCanvas({
           })}
         </svg>
 
-        {(hovered || selected) && (
+        {displayed && (
           <div className="stroke__hover" aria-live="polite">
-            <span className="mono">JOB {String((hovered ?? selected)?.job_id).padStart(3, '0')}</span>
-            <strong>{statusLabel((hovered ?? selected) as JobRecord)}</strong>
-            <span>{formatNs((hovered ?? selected)?.response_ns ?? 0)} response</span>
+            <span className="mono">JOB {String(displayed.job_id).padStart(3, '0')}</span>
+            <strong>{statusLabel(displayed)}</strong>
+            <span>{formatNs(displayed.response_ns)} response</span>
           </div>
         )}
       </div>
@@ -207,6 +281,14 @@ export function StrokeCanvas({
         <span><i className="key key--skipped" /> skipped</span>
         <span><i className="key key--unknown" /> unknown</span>
       </div>
+
+      {downsampled && (
+        <p className="stroke__downsample">
+          Visual downsampling: {trace.jobs.length.toLocaleString()} jobs → {buckets.length.toLocaleString()} segments.
+          A marked range is a real failure range; click it to inspect the first affected job. Raw records remain in the
+          event table.
+        </p>
+      )}
 
       <div className="stroke__stats">
         <span><b>{metrics.late}</b> late</span>
@@ -256,4 +338,3 @@ export function StrokePair({
     </div>
   );
 }
-

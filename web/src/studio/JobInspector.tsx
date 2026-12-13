@@ -1,6 +1,8 @@
 import { ChevronLeft, ChevronRight, Link2, Terminal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { formatNs } from '../analysis/metrics';
+import { downloadFile } from '../analysis/report';
+import { classifyIncident } from '../analysis/incident';
 import type { JobRecord, ServiceRecord, Trace } from '../analysis/types';
 import { StatusPill } from '../components/ui';
 
@@ -116,12 +118,23 @@ export function JobInspector({ sync, queued, selectedJob, onSelect }: Props) {
           </dl>
 
           <div className="inspector__explain">
-            <span className="eyebrow">Engineering interpretation</span>
-            <p>{explain(syncJob, queuedJob, syncService)}</p>
+            <span className="eyebrow">Incident / {classifyIncident(syncJob, queuedJob, sync.run.config.deadline_ns)}</span>
+            <div className="inspector__classes">
+              <div><b>OBSERVED</b><p>Sync finish {formatNs(syncJob.finish_ns)}, response {formatNs(syncJob.response_ns)}, slack {formatNs(syncJob.slack_ns)}; queued status {queuedJob.status}.</p></div>
+              <div><b>CONFIGURED</b><p>Deadline {formatNs(sync.run.config.deadline_ns)}, service delay {formatNs(syncService?.delay_end_ns && syncService.delay_start_ns ? syncService.delay_end_ns - syncService.delay_start_ns : 0)}, queue capacity {sync.run.config.queue_capacity}.</p></div>
+              <div><b>INFERRED</b><p>{syncJob.status === 'late' ? 'The recorded IPC interval overlaps the configured service delay; that is a contributing condition, not a sole root cause.' : queuedJob.queue_status === 'dropped' ? 'The bounded handoff preserved worker timing by dropping this preview request.' : 'No causal claim is made beyond the recorded fields.'}</p></div>
+              <div><b>UNKNOWN</b><p>No verified kernel thread state is present in a synthetic trace. Scheduling policy is recorded as {sync.run.scheduling.observed}.</p></div>
+              <div><b>RECOMMENDED</b><p>{syncJob.status === 'late' ? 'Compare the queued run and test whether its preview loss is acceptable for this product requirement.' : 'Exercise queue capacity and preview-age requirements before adopting this configuration.'}</p></div>
+            </div>
             <p className="inspector__caveat">
               Observed and calculated values come from the records above. A possible interpretation is not proof of
               kernel causation; no kernel scheduling states are present in a synthetic trace.
             </p>
+          </div>
+
+          <div className="inspector__actions">
+            <button type="button" className="button button--quiet" onClick={() => downloadFile(`afterimage-incident-${syncJob.job_id}.json`, JSON.stringify({ job: syncJob, service: syncService ?? null, paired: queuedJob }, null, 2), 'application/json')}>Export incident</button>
+            <button type="button" className="button button--quiet" onClick={() => navigator.clipboard.writeText(explain(syncJob, queuedJob, syncService))}>Copy summary</button>
           </div>
 
           <details className="inspector__raw">

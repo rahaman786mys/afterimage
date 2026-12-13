@@ -21,7 +21,7 @@ export class TraceValidationError extends Error {
 }
 
 const MODES = new Set<Mode>(['sync', 'queued']);
-const SOURCES = new Set<Source>(['SYNTHETIC', 'PORTABLE_HOST', 'QNX_QEMU', 'QNX_HARDWARE']);
+const SOURCES = new Set<Source>(['SYNTHETIC', 'PORTABLE_HOST', 'QNX_QEMU', 'QNX_HARDWARE', 'QNX_UNKNOWN']);
 const JOB_STATUSES = new Set<JobStatus>(['on_time', 'late', 'skipped', 'unknown', 'error']);
 const QUEUE_STATUSES = new Set<QueueStatus>(['not_applicable', 'accepted', 'dropped']);
 const IPC_STATUSES = new Set<IpcStatus>(['not_applicable', 'ok', 'timeout', 'error']);
@@ -79,6 +79,7 @@ function parseConfig(value: unknown): RunConfig {
     queue_capacity: asInt(config.queue_capacity, 'config.queue_capacity'),
     work_ns: asInt(config.work_ns, 'config.work_ns'),
     service_ns: asInt(config.service_ns, 'config.service_ns'),
+    handoff_ns: asInt(config.handoff_ns ?? 0, 'config.handoff_ns'),
     warmup: asInt(config.warmup, 'config.warmup'),
   };
 }
@@ -98,6 +99,15 @@ function parseRun(value: Record<string, unknown>): RunRecord {
     source: asEnum(value.source, SOURCES, 'run.source'),
     environment: asString(value.environment, 'run.environment'),
     qnx_version: asNullableString(value.qnx_version, 'run.qnx_version'),
+    backend: (['auto', 'portable', 'qnx'].includes(asString(value.backend ?? 'unknown', 'run.backend'))
+      ? asString(value.backend ?? 'unknown', 'run.backend')
+      : 'unknown') as 'auto' | 'portable' | 'qnx' | 'unknown',
+    target: (['unknown', 'qemu', 'hardware'].includes(asString(value.target ?? 'unknown', 'run.target'))
+      ? asString(value.target ?? 'unknown', 'run.target')
+      : 'unknown') as 'unknown' | 'qemu' | 'hardware',
+    target_source: (['user-declared', 'detected'].includes(asString(value.target_source ?? 'unknown', 'run.target_source'))
+      ? asString(value.target_source ?? 'unknown', 'run.target_source')
+      : 'unknown') as 'user-declared' | 'detected' | 'unknown',
     toolchain: asString(value.toolchain, 'run.toolchain'),
     platform: asString(value.platform, 'run.platform'),
     clock: asString(value.clock, 'run.clock'),
@@ -145,6 +155,7 @@ function parseJob(value: Record<string, unknown>, line: number): JobRecord {
     status: asEnum(value.status, JOB_STATUSES, `${label}.status`),
     queue_status: asEnum(value.queue_status ?? 'not_applicable', QUEUE_STATUSES, `${label}.queue_status`),
     ipc_status: asEnum(value.ipc_status ?? 'not_applicable', IPC_STATUSES, `${label}.ipc_status`),
+    error_code: asInt(value.error_code ?? 0, `${label}.error_code`),
     measured: asBool(value.measured ?? true, `${label}.measured`),
   };
 }
@@ -189,7 +200,7 @@ function parseSummary(value: Record<string, unknown>): SummaryRecord {
 export function parseTrace(text: string, fileName: string | null = null): Trace {
   const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0);
   if (lines.length === 0) throw new TraceValidationError('The file is empty.');
-  if (lines.length > 250_000) throw new TraceValidationError('Trace exceeds the 250,000-line import limit.');
+  if (lines.length > 1_000_000) throw new TraceValidationError('Trace exceeds the 1,000,000-line import limit.');
 
   let run: RunRecord | null = null;
   const jobs: JobRecord[] = [];

@@ -57,7 +57,7 @@
   .result b{font-size:22px;font-weight:500}
   .bad{color:var(--coral)} .warn{color:var(--amber)} .ok{color:var(--cyan)}
   .table{width:100%;border-collapse:collapse;margin-top:18px;font-size:12px}
-  .table th,.table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+  .table th,.table td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:11px}
   .table th:first-child,.table td:first-child{text-align:left}
   .table thead th{font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:500}
   .table td{font-family:var(--mono)}
@@ -199,10 +199,12 @@
           <tbody>
             <tr><th>Late jobs</th><td class="bad">1</td><td class="ok">0</td></tr>
             <tr><th>Skipped releases</th><td>8</td><td>0</td></tr>
-            <tr><th>Failure rate</th><td class="bad">0.26%</td><td class="ok">0.00%</td></tr>
-            <tr><th>Median response</th><td>3.02 ms</td><td>2.00 ms</td></tr>
-            <tr><th>P95 response</th><td>3.02 ms</td><td>2.00 ms</td></tr>
-            <tr><th>Worst slack</th><td class="bad">−75.02 ms</td><td class="ok">6.00 ms</td></tr>
+            <tr><th>Executed lateness</th><td class="bad">0.26%</td><td class="ok">0.00%</td></tr>
+            <tr><th>Scheduled affected</th><td class="bad">2.25%</td><td class="ok">0.00%</td></tr>
+            <tr><th>Preview drop rate</th><td>—</td><td class="warn">1.00%</td></tr>
+            <tr><th>Median response</th><td>3.02 ms</td><td>2.05 ms</td></tr>
+            <tr><th>P95 response</th><td>3.02 ms</td><td>2.05 ms</td></tr>
+            <tr><th>Worst slack</th><td class="bad">−75.02 ms</td><td class="ok">5.95 ms</td></tr>
             <tr><th>Preview drops</th><td>0</td><td class="warn">4</td></tr>
             <tr><th>Max queue depth</th><td>0</td><td class="warn">4</td></tr>
           </tbody>

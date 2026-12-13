@@ -41,6 +41,8 @@ Sources:
 
 ## Scheduling evidence
 
+Backend selection is explicit. `auto` selects native QNX only in a QNX build and portable otherwise; explicit QNX never silently falls back. `--target qemu|hardware|unknown` controls the source label, so a native run without a declared target is recorded as `QNX_UNKNOWN`, not QEMU.
+
 The worker reads actual scheduling with:
 
 ```c
@@ -71,11 +73,11 @@ qcc -Vgcc_ntox86_64 -std=c11 -O2 -I native/include \
   native/src/telemetry.c native/src/spsc.c native/qnx/qnx_engine.c \
   -o afterimage-run
 
-./afterimage-run --mode sync --pair-id qnx01 \
+./afterimage-run --mode sync --backend qnx --target qemu --pair-id qnx01 \
   --period-us 10000 --deadline-us 8000 --jobs 400 \
   --stall-job 160 --stall-ms 80 --out sync.ndjson
 
-./afterimage-run --mode queued --pair-id qnx01 \
+./afterimage-run --mode queued --backend qnx --target qemu --pair-id qnx01 \
   --stall-job 160 --stall-ms 80 --queue-capacity 4 --out queued.ndjson
 ```
 

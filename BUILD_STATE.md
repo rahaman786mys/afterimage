@@ -1,41 +1,55 @@
 ﻿# BUILD_STATE
 
-Updated: 2026-12-13 (after host product, tests, presentation, submission pack)
+Updated: 2026-12-13 (final local release candidate)
 
 ## Status
 
-**HOST DEMO ONLY** â€” native QNX path source-complete, target-unverified.  
-**Public repo:** https://github.com/rahaman786mys/afterimage  
-**Live site / Studio:** https://rahaman786mys.github.io/afterimage/ Â· https://rahaman786mys.github.io/afterimage/#/studio  
-**CI / Pages:** both green (commit `9a6841a`, then docs updates).
+**HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
+
+- Public HEAD: `15bd3cca3f4b406d258eb56c365962162dd63d89`
+- Local release candidate: commits after `15bd3cc`, **not pushed**.
+- Public site is still the older build until the owner approves a push/deploy.
+- No QNX SDP, `qcc`, authorized target or QNX QEMU exists on this host.
 
 ## Completed
 
-- Environment audit, official rules, QNX timeout/`MsgSend` semantics.
-- C11 portable simulator + native QNX engine source.
-- 6 C tests.
-- Paired synthetic fixtures: demo, control, timeout, queue pressure.
-- React 19 + TypeScript Studio and website.
-- Strict import validation, metrics, stroke, timeline, inspector, comparison, reports, lab.
-- 8 analysis tests; 9 Playwright tests (including axe); 320â€“1920 no-overflow checks.
-- Docs: README, ARCHITECTURE, RESEARCH, BUILD, QNX_INTEGRATION, EVENT_SCHEMA, METHOD, CODELAB, BENCHMARKS, LIMITATIONS.
-- Apache-2.0 LICENSE + NOTICE + CONTRIBUTING.
-- Branding: logo, favicon, social preview, screenshots.
-- 6-slide presentation (HTML + PDF).
-- Submission copy, evidence map, checklist, video script/storyboard, judge Q&A.
+- C11 portable simulator and source-complete native QNX engine.
+- Explicit `--backend auto|portable|qnx` and `--target qemu|hardware|unknown`.
+- `QNX_UNKNOWN` provenance; explicit QNX never silently falls back.
+- Bounded handoff cost in queued completion; shared skip-on-overrun policy.
+- TimerTimeout return checked; IPC error codes and return timestamps retained.
+- Explicit metric denominators: executed lateness, scheduled affected, preview drop rate.
+- Large-array extrema fixes; 500-row event-table cap; 1,200-segment stroke downsampling.
+- 1,000,000-line parser cap and 128 MB per-file browser import cap.
+- Independent trace checks shown in Evidence (including `INCONCLUSIVE` kernel provenance).
+- Shared timing-policy evaluator: Studio Policy Builder + `verify:trace` CLI.
+- Incident evidence classes and incident export; Guided tour at `#/studio?tour=1`.
+- Interactive Failure Lab in the browser, differentially tested against the native fixtures.
+- Hash/deep-link synchronization, including leaving Studio for the site/docs.
+- Screen-recorded 2:45 demo; current screenshots; 6-slide deck and PDF.
+- 22 analysis/policy/simulation/incident tests; 15 Playwright tests; 6 C tests.
+- 200,000-job traces verified end-to-end (limit, search, selection, rendering).
 
-## Current milestone
+## Current verified state
 
-Phase 12/13 â€” packaging and final compliance review.
+| Check | Result |
+|---|---|
+| Native C tests | 6 / 6 pass |
+| TypeScript strict | Pass |
+| Unit tests (Vitest) | 22 / 22 pass |
+| Playwright (Chromium + axe) | 15 / 15 pass |
+| Production build | Pass |
+| JS / CSS | 376.07 kB / 47.44 kB |
+| 200,000-job CLI analysis | 1.41 s |
+| 200,000-job browser import | 2.20 s |
+| QNX compile/target | **Not run** |
 
 ## Remaining
 
-1. Optional: compile/run native engine on QNX 8.0/QEMU; attach real traces.
-2. Final video recording/encode (script + assets ready; terminal scene not captured).
-3. Public GitHub repo and YouTube upload (owner).
-4. Devpost project + final submission (owner).
-5. Final visual pass on 768/1024 screenshots.
-6. Update evidence map with real QNX artifacts if captured.
+1. Owner approval to commit/push/publish/deploy.
+2. Owner upload of the 2:45 video to YouTube and Devpost submission.
+3. Optional QNX SDP 8.0 / target / QEMU verification; see `docs/QNX-SETUP-REQUIRED.md`.
+4. Optional P1: multi-pair baseline diffing, a full benchmark suite.
 
 ## Commands that work
 
@@ -47,40 +61,47 @@ npm test
 npm run typecheck
 npm run native:build
 npm run native:test
+npm run e2e
 npm run analyze -- fixtures/synthetic/sync.ndjson fixtures/synthetic/queued.ndjson
+npm run verify:trace -- --input fixtures/synthetic/queued.ndjson --policy policies/realtime.json
+node scripts/generate-fixtures.mjs
 node scripts/render-presentation.mjs
-npx playwright test --config web/playwright.config.ts
 ```
 
 ## Important paths
 
-- `native/qnx/qnx_engine.c` â€” QNX path.
-- `native/src/portable.c` â€” synthetic backend.
-- `web/src/visualization/StrokePair.tsx` â€” signature.
-- `web/src/studio/Studio.tsx` â€” Studio.
+- `native/qnx/qnx_engine.c` — native QNX path.
+- `native/src/portable.c` — synthetic backend.
+- `web/src/analysis/metrics.ts` — metric denominators.
+- `web/src/analysis/policy.ts` — shared policy evaluator.
+- `web/src/analysis/simulation.ts` — browser model.
+- `web/src/visualization/StrokePair.tsx` — signature drawing.
+- `web/src/studio/Studio.tsx` — Studio views and hash synchronization.
 - `presentation/afterimage-deck.pdf`.
 - `submission/devpost.md`.
-- `fixtures/synthetic/`.
+- `docs/QNX-SETUP-REQUIRED.md`, `docs/TROUBLESHOOTING.md`.
 
 ## Failed approaches / fixes
 
-- PowerShell `Get-Content`/`Set-Content` corrupted UTF-8; fixed with a Node replacement pass and re-checked.
-- Timeline initially colored the queued row using sync status; fixed to use each trace's job.
-- Worst-slack metric initialized at 0; fixed to min over measured jobs.
-- Terminal card expanded the mobile page; fixed with `min-width:0`/overflow.
-- Feature grid left a lighter empty cell; switched to bordered cards with normal gap.
-- Removed a redundant architecture selector and a no-op â€œGenerate commandsâ€ button; replaced with a real â€œCopy both commandsâ€ action.
+- PowerShell text replacement corrupted UTF-8; fixed with a Node UTF-8 pass.
+- Timeline colored the queued row using the sync status; fixed per trace.
+- Worst-slack metric initialized at 0; fixed to the minimum over measured jobs.
+- Terminal card expanded the mobile page; fixed with overflow constraints.
+- Timeout jobs were written as `ipc_status: ok`; fixed to retain `timeout`.
+- Studio URL sync rewrote `#/` and `#/docs` back to `#/studio`; fixed and covered by an E2E test.
+- Naive full-array scans froze large imports; fixed with bounded extrema loops and table caps.
 
 ## Known limitations
 
 - No QNX SDK/target/QEMU; no native run.
 - Synthetic data is not QNX evidence.
-- Results are workload-specific.
-- Video not yet recorded.
+- Results are workload-specific; no universal architecture winner.
+- QNX timer resolution, scheduling and boot behavior are unverified.
+- Firefox/WebKit are not part of the current verification run.
 
 ## Human-only requirements
 
-- Public repo creation/push, YouTube upload, Devpost submission/terms, final approval.
+- Push/deploy approval.
+- YouTube upload.
+- Devpost submission and terms acceptance.
 - Optional QNX SDP/target access for native verification.
-
-

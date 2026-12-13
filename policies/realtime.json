@@ -1,0 +1,10 @@
+{
+  "maxLateJobs": 0,
+  "maxSkippedReleases": 0,
+  "maxPreviewDrops": 5,
+  "maxPreviewAgeMs": 100,
+  "minSlackMs": 1,
+  "maxTimeouts": 0,
+  "requireCompleteTrace": true,
+  "requireSource": "SYNTHETIC"
+}
