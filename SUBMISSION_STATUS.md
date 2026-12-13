@@ -1,18 +1,19 @@
 # SUBMISSION_STATUS
 
-Status: **LOCAL RELEASE CANDIDATE — HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
+Status: **PUBLIC RELEASE — HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 
 ## Public state
 
 - Public repository: https://github.com/rahaman786mys/afterimage
-- Public HEAD: `15bd3cca3f4b406d258eb56c365962162dd63d89`
+- Public `main`: release candidate at/after `6f85ba6` (functional candidate `ddeaf69` plus docs commits).
 - Public site: https://rahaman786mys.github.io/afterimage/
 - Public Studio: https://rahaman786mys.github.io/afterimage/#/studio
-- The local upgrade (tour, interactive lab, policy builder, incident classes, current metrics/media) is **not pushed**; the public site still shows the older build.
-- Local release candidate commit: `ddeaf69` (plus docs-only commits).
+- CI and Pages: **green**.
+- Public site now includes the guided tour, Interactive Failure Lab, Policy Builder, incident classes and current 2.05 ms metrics.
+- Public video SHA-256: `3BEECEF023BCBD34635CBD96D8BDFB743B3534C588FE5EF915BE022E5D0C8CF3` (matches local).
 - Apache-2.0 is present in the repository.
 
-## Verified locally on the final candidate
+## Verified locally and on the public site
 
 - 6 C tests pass.
 - 22 analysis/policy/simulation/incident tests pass.
@@ -25,6 +26,7 @@ Status: **LOCAL RELEASE CANDIDATE — HOST DEMO ONLY — QNX TARGET VERIFICATION
 - 2:45 screen-recorded demo (`afterimage-demo.mp4`, 165.000 s, 1920×1080, 30 fps).
 - Current screenshots and 6-slide presentation PDF.
 - QNX backend/target provenance, bounded handoff accounting, independent trace checks and regression CLI.
+- Live checks: homepage, guided tour, policy builder, interactive lab and deployed video all verified; no console errors.
 
 ## Implemented but unverified
 
@@ -35,7 +37,6 @@ Status: **LOCAL RELEASE CANDIDATE — HOST DEMO ONLY — QNX TARGET VERIFICATION
 
 ## Requires owner action
 
-- Review and approve the local commits; push and deploy Pages.
 - Upload `afterimage-demo.mp4` publicly to YouTube (< 3 minutes) and provide the URL.
 - Create the Devpost project, paste `submission/devpost.md`, choose **Developer Tooling & Host Tools**, add the codelab URL, accept the terms and submit.
 - Final legal/publication approval.
@@ -43,8 +44,6 @@ Status: **LOCAL RELEASE CANDIDATE — HOST DEMO ONLY — QNX TARGET VERIFICATION
 
 ## Not done
 
-- Push of the local candidate.
-- Pages deployment of the local candidate.
 - Public YouTube upload.
 - Devpost submission.
 - Native QNX execution.

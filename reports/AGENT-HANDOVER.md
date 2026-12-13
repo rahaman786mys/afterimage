@@ -1,13 +1,13 @@
 # AGENT HANDOVER
 
-Updated: 2026-12-13 (final local release candidate)
+Updated: 2026-12-14 (public release)
 
 ## Repository
 
 - Path: `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage`
 - Branch: `main`
-- Public HEAD: `15bd3cca3f4b406d258eb56c365962162dd63d89`
-- Local state: release candidate `ddeaf69` plus docs-only commits, **not pushed**.
+- Public HEAD: `main` at/after `6f85ba6` (functional candidate `ddeaf69` plus docs commits).
+- Public site and Studio: deployed and verified; CI and Pages green.
 - Clean clone of `ddeaf69` passed the complete host verification suite.
 - Do not reset, clean, or overwrite unrelated work.
 
@@ -68,13 +68,11 @@ npm run verify:trace -- --input fixtures/synthetic/queued.ndjson --policy polici
 
 ## Remaining
 
-1. Owner review of the local commits and diff.
-2. Owner approval to push and deploy Pages.
-3. Owner upload of `afterimage-demo.mp4` to YouTube (2:45).
-4. Owner Devpost submission and terms acceptance.
-5. Optional QNX SDP/target/QEMU verification; see `docs/QNX-SETUP-REQUIRED.md`.
+1. Owner upload of `afterimage-demo.mp4` to YouTube (2:45).
+2. Owner Devpost submission and terms acceptance.
+3. Optional QNX SDP/target/QEMU verification; see `docs/QNX-SETUP-REQUIRED.md`.
 
-Do **not** push, deploy, upload or submit without explicit owner approval.
+YouTube and Devpost remain owner-only actions. Do not overwrite the public release without review.
 
 ## Important files
 

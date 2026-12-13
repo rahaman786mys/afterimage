@@ -1,15 +1,15 @@
 # AFTERIMAGE — Grand Prize upgrade tracker
 
-Updated: 2026-12-13  
-Public HEAD: `15bd3cca3f4b406d258eb56c365962162dd63d89`  
-Local state: **release candidate `ddeaf69` plus docs-only updates, not pushed**
+Updated: 2026-12-14  
+Public HEAD: `main` at/after `6f85ba6`  
+State: **public release; host demo only; QNX target verification pending**
 
 ## Deadline
 
 Official rules: submission period ends **2026-12-15 14:00 ET / 19:00 UTC**.  
 At 2026-12-13 15:24 UTC, approximately **51.6 hours** remained.
 
-## Completed locally
+## Completed
 
 - Explicit `--backend auto|portable|qnx` and `--target qemu|hardware|unknown`.
 - Host auto is portable; QNX auto is native; explicit QNX fails if unavailable.
@@ -42,12 +42,11 @@ At 2026-12-13 15:24 UTC, approximately **51.6 hours** remained.
 
 ## Remaining
 
-### P0 — owner approval
+### P0 — owner action
 
-1. Review the local commits and diff.
-2. Approve push and Pages deployment.
-3. Upload the 2:45 video to YouTube.
-4. Submit on Devpost and accept the official terms.
+1. Upload the 2:45 video to YouTube.
+2. Submit on Devpost and accept the official terms.
+3. Final legal/publication approval.
 
 ### Blocked on environment
 

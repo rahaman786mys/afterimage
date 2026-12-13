@@ -1,6 +1,6 @@
 # Submission checklist
 
-Status: **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
+Status: **PUBLIC RELEASE — HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 
 ## Completed and verified
 
@@ -14,7 +14,7 @@ Status: **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 - [x] Docs: README, architecture, research, QNX integration, schema, method, codelab, regression, benchmarks, limitations, QNX setup, troubleshooting.
 - [x] Apache-2.0 LICENSE and NOTICE.
 - [x] 16:9 HTML/PDF deck (6 slides).
-- [x] 2:45 screen-recorded demo, locally verified.
+- [x] 2:45 screen-recorded demo, locally and publicly verified.
 - [x] Current screenshots and 200,000-job trace validation.
 - [x] Branding: logo, favicon, social preview.
 - [x] Submission copy, evidence map, judge Q&A.
@@ -28,9 +28,9 @@ Status: **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 
 ## Requires user action
 
-- [x] Public GitHub repository `rahaman786mys/afterimage` exists at public HEAD `15bd3cc`.
+- [x] Public GitHub repository `rahaman786mys/afterimage` at/after public HEAD `6f85ba6`.
 - [x] Confirm GitHub About shows Apache-2.0 (detected).
-- [ ] Review and push the local release candidate; deploy Pages.
+- [x] Push the release candidate; Pages deployed; live tour/lab/policy/video verified.
 - [ ] Upload the final video publicly to YouTube (< 3 minutes).
 - [ ] Create the Devpost project and paste the submission copy.
 - [x] Codelab URL available: https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md.
@@ -39,13 +39,13 @@ Status: **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 
 ## Before pressing Submit
 
-- [ ] Repository public and license visible at top.
-- [x] CI `host` job runs `npm ci`, tests, typecheck and build (green on the last public commit).
-- [ ] `native/build` is not committed; build instructions work.
+- [x] Repository public and license visible at top.
+- [x] CI `host` job runs `npm ci`, tests, typecheck and build (green on the current public commit).
+- [x] `native/build` is not committed; build instructions work.
 - [x] Local demo video shows the running Studio, uses current 2.05 ms values, and clearly labels synthetic data.
 - [ ] YouTube upload is public and the Devpost video field is set.
-- [ ] Pages is redeployed from the candidate; tour/lab/policy/incident views verified; remove the internal deployment note from `devpost.md`.
-- [ ] No QNX execution is claimed.
+- [x] Pages deployed; tour/lab/policy/incident views verified on the live site.
+- [x] No QNX execution is claimed.
 - [ ] Links in README/Devpost resolve.
 - [ ] Devpost category = Developer Tooling & Host Tools.
 - [ ] Codelab bonus field points to the tutorial.

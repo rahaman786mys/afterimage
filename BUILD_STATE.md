@@ -1,14 +1,15 @@
 # BUILD_STATE
 
-Updated: 2026-12-13 (final local release candidate)
+Updated: 2026-12-14 (public release)
 
 ## Status
 
-**HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
+**PUBLIC RELEASE — HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 
-- Public HEAD: `15bd3cca3f4b406d258eb56c365962162dd63d89`
-- Local release candidate: `ddeaf69` plus docs-only commits, **not pushed**.
-- Public site is still the older build until the owner approves a push/deploy.
+- Public repository: https://github.com/rahaman786mys/afterimage
+- Public `main`: release candidate at/after `6f85ba6` (functional candidate `ddeaf69` plus docs commits).
+- Public site: https://rahaman786mys.github.io/afterimage/
+- Pages deployment: **success**; live video, tour, lab and policy views verified.
 - No QNX SDP, `qcc`, authorized target or QNX QEMU exists on this host.
 
 ## Completed
@@ -29,6 +30,7 @@ Updated: 2026-12-13 (final local release candidate)
 - Screen-recorded 2:45 demo; current screenshots; 6-slide deck and PDF.
 - 22 analysis/policy/simulation/incident tests; 15 Playwright tests; 6 C tests.
 - 200,000-job traces verified end-to-end (limit, search, selection, rendering).
+- Public CI and Pages runs: success.
 
 ## Current verified state
 
@@ -43,12 +45,13 @@ Updated: 2026-12-13 (final local release candidate)
 | 200,000-job native pair generation | 1.12 s |
 | 200,000-job CLI analysis | 1.34 s |
 | 200,000-job browser import | 2.06 s |
+| Public video SHA-256 | matches local |
 | QNX compile/target | **Not run** |
 
 ## Remaining
 
-1. Owner approval to commit/push/publish/deploy.
-2. Owner upload of the 2:45 video to YouTube and Devpost submission.
+1. Owner upload of the 2:45 video to YouTube and Devpost submission.
+2. Final terms/legal approval for the Devpost submission.
 3. Optional QNX SDP 8.0 / target / QEMU verification; see `docs/QNX-SETUP-REQUIRED.md`.
 4. Optional P1: multi-pair baseline diffing, a full benchmark suite.
 
@@ -102,7 +105,6 @@ node scripts/render-presentation.mjs
 
 ## Human-only requirements
 
-- Push/deploy approval.
 - YouTube upload.
 - Devpost submission and terms acceptance.
 - Optional QNX SDP/target access for native verification.

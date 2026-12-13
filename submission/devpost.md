@@ -122,11 +122,9 @@ C11, QNX 8.0 APIs, CMake, React 19, TypeScript, Vite, SVG, Node.js, Vitest, Play
 - Repository: https://github.com/rahaman786mys/afterimage
 - Live site: https://rahaman786mys.github.io/afterimage/
 - Studio: https://rahaman786mys.github.io/afterimage/#/studio
-- Demo video (release candidate): `afterimage-demo.mp4` — 2:45, 1920×1080, screen-recorded in the Studio.
+- Demo video (in repository): `afterimage-demo.mp4` — 2:45, 1920×1080, screen-recorded in the Studio.
 - YouTube: TBD (public upload required before Devpost submission)
 - Codelab: https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md
-
-> **Internal pre-submission note — remove after deployment:** the current public Pages build predates the guided tour, Interactive Failure Lab, Policy Builder and incident view. Redeploy the release candidate and verify those views at the linked Studio URL before submitting this copy.
 
 ## Honesty
 

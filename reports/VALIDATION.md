@@ -1,7 +1,7 @@
 # Validation report — final local release candidate
 
-Validated: 2026-12-13  
-Tree: code candidate `ddeaf69` plus docs-only commits (not pushed)
+Validated: 2026-12-14 (public release)  
+Tree: public `main` at/after `6f85ba6`; functional candidate `ddeaf69` plus docs commits
 
 ## Environment
 
@@ -78,4 +78,4 @@ Subsequent docs-only commits change no application code or fixtures.
 
 ## Honesty
 
-All bundled timings are synthetic portable-simulator results. No QNX measurement is claimed. The public site remains at the older commit until the owner approves a push/deploy.
+All bundled timings are synthetic portable-simulator results. No QNX measurement is claimed. The public site now serves this release; CI and Pages are green.
