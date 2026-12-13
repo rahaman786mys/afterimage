@@ -26,18 +26,18 @@ Status: **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 
 ## Requires user action
 
-- [ ] Create/push the public GitHub repository `rahaman786mys/afterimage`.
-- [ ] Confirm GitHub About shows Apache-2.0.
+- [x] Create/push the public GitHub repository `rahaman786mys/afterimage` (temporary, commit `ab6a818`).
+- [x] Confirm GitHub About shows Apache-2.0 (detected).
 - [ ] Upload the final video publicly to YouTube (< 3 minutes).
 - [ ] Create the Devpost project and paste the submission copy.
-- [ ] Provide the codelab URL (GitHub `docs/CODELAB.md`).
+- [x] Codelab URL available: https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md.
 - [ ] Accept the official terms and submit.
 - [ ] Optional: install QNX SDP/QEMU and replace synthetic evidence with measured QNX traces.
 
 ## Before pressing Submit
 
 - [ ] Repository public and license visible at top.
-- [ ] `npm ci && npm run build && npm test` works from a clean clone.
+- [x] CI `host` job runs `npm ci`, tests, typecheck and build (green).
 - [ ] `native/build` is not committed; build instructions work.
 - [ ] Video shows the running Studio and clearly labels synthetic data.
 - [ ] No QNX execution is claimed.

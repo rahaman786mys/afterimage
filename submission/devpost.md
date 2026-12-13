@@ -116,9 +116,11 @@ C11, QNX 8.0 APIs, CMake, React 19, TypeScript, Vite, SVG, Node.js, Vitest, Play
 ## Links
 
 - Repository: https://github.com/rahaman786mys/afterimage
-- Video: TBD (public YouTube, < 3 minutes)
+- Live site: https://rahaman786mys.github.io/afterimage/
+- Studio: https://rahaman786mys.github.io/afterimage/#/studio
+- Demo video (temporary repo copy): https://github.com/rahaman786mys/afterimage/blob/main/afterimage-demo.mp4
+- YouTube: TBD (public upload required before Devpost submission)
 - Codelab: https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md
-- Live Studio (static build): TBD
 
 ## Honesty
 

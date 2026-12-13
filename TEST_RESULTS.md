@@ -90,7 +90,24 @@ Result: **PASS** — 0.26% sync failure, 8 skipped, queued 0 late, 4 drops.
 - Studio overview, explorer, timeline, comparison, experiment, evidence at 1440.
 - Docs codelab at 1440.
 - Presentation slides 1–6 rendered and inspected.
+- Live GitHub Pages homepage and Studio loaded with fixtures (no fetch errors).
 - Fixes applied: removed empty feature-grid cell, fixed timeline queued block status, corrected encoding, prevented terminal command overflow, hid compact hover overlay, fixed worst-slack metric.
+
+## Video draft
+
+- `afterimage-demo.mp4`: 165.000 s, 1920×1080, 30 fps, H.264/AAC, ~4.46 MB.
+- Audio: mean −23.4 dB, max −1.9 dB.
+- Scenes 1–10 rendered from the actual Studio + labelled source/terminal screenshots.
+- Narration: Kokoro local TTS; no third-party music.
+- Checked frames at 45 s, 65 s, 85 s, 105 s, 145 s, 160 s.
+
+## CI / Pages
+
+- GitHub `ci` run: **success** (host + native jobs).
+- GitHub `pages` run: **success**.
+- Live URL: https://rahaman786mys.github.io/afterimage/
+- Studio URL: https://rahaman786mys.github.io/afterimage/#/studio
+- Fixture HTTP 200; video HTTP 200.
 
 ## Not run
 

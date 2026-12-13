@@ -4,6 +4,9 @@
 
 AFTERIMAGE is an interactive real-time engineering observatory for QNX 8.0. It runs a controlled paired experiment between a synchronous preview dependency and a bounded decoupled handoff, records what actually happened, and renders every missed deadline as a real gap in a continuous drawing.
 
+**Live site:** https://rahaman786mys.github.io/afterimage/  
+**Studio:** https://rahaman786mys.github.io/afterimage/#/studio
+
 ![AFTERIMAGE Studio](assets/screenshots/studio-overview-1440.png)
 
 > **Evidence status: HOST DEMO ONLY.** The bundled traces are produced by the deterministic portable simulator and are labelled `SYNTHETIC`. The native QNX 8.0 engine is source-complete in `native/qnx/`, but it has not been compiled or run on QNX in this environment. No QNX measurement is claimed.
