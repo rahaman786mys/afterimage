@@ -59,7 +59,7 @@ Coverage: parser, schema rejection, duplicate IDs, hand-calculated metrics, bund
 npx vite build
 ```
 
-Result: **PASS** — 1598 modules transformed; JS 341.54 kB (gzip 99.94 kB); CSS 43.10 kB (gzip 10.60 kB).
+Result: **PASS** — 1598 modules transformed; JS 343.48 kB (gzip 100.52 kB); CSS 43.33 kB (gzip 10.64 kB).
 
 ## Browser tests
 
@@ -67,12 +67,14 @@ Result: **PASS** — 1598 modules transformed; JS 341.54 kB (gzip 99.94 kB); CSS
 npx playwright test
 ```
 
-Result: **PASS** — 6 tests.
+Result: **PASS** — 9 tests (7 functional + 2 accessibility).
 
 - homepage paired evidence and provenance
 - Studio late job + skipped count
 - Experiment Lab command generation
 - paired NDJSON import
+- deep-link pair/view/job restore
+- axe serious/critical accessibility scan
 - no horizontal overflow at 320/768/1024/1366/1920
 - mobile 390 homepage + Studio no overflow
 

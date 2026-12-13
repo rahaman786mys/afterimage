@@ -113,6 +113,7 @@ static int simulate_sync(const ai_config* config, ai_job* jobs, ai_service* serv
         const uint64_t ipc_elapsed = service.reply_ns - job->ipc_start_ns;
         if (ipc_elapsed > config->timeout_ns) {
             job->ipc_status = AI_IPC_TIMEOUT;
+            services[i].outcome = AI_IPC_TIMEOUT;
             job->ipc_return_ns = job->ipc_start_ns + config->timeout_ns;
             job->finish_ns = job->ipc_return_ns;
             job->status = job->finish_ns <= job->deadline_abs_ns ? AI_JOB_ERROR : AI_JOB_LATE;

@@ -35,9 +35,17 @@ const NAV: Array<{ id: View; label: string; icon: typeof Gauge }> = [
   { id: 'evidence', label: 'Evidence', icon: FileText },
 ];
 
-function selectedFromHash(): number | null {
-  const match = window.location.hash.match(/job=(\d+)/);
-  return match ? Number(match[1]) : 160;
+function parseStudioState(): { view: View; pairId: string | null; job: number | null } {
+  const query = window.location.hash.split('?')[1] ?? '';
+  const params = new URLSearchParams(query);
+  const view = params.get('view');
+  const allowed: View[] = ['overview', 'experiment', 'explorer', 'comparison', 'evidence'];
+  const selected = params.get('job');
+  return {
+    view: allowed.includes(view as View) ? (view as View) : selected ? 'explorer' : 'overview',
+    pairId: params.get('pair'),
+    job: selected !== null && Number.isSafeInteger(Number(selected)) ? Number(selected) : 160,
+  };
 }
 
 function importedPair(sync: Trace, queued: Trace): FixturePair {
@@ -58,11 +66,13 @@ function failureJobs(trace: Trace): number[] {
 }
 
 export function Studio() {
-  const [view, setView] = useState<View>('overview');
-  const [pair, setPair] = useState<FixturePair>(FIXTURE_PAIRS[0] as FixturePair);
+  const initial = useMemo(parseStudioState, []);
+  const initialPair = FIXTURE_PAIRS.find((item) => item.id === initial.pairId) ?? (FIXTURE_PAIRS[0] as FixturePair);
+  const [view, setView] = useState<View>(initial.view);
+  const [pair, setPair] = useState<FixturePair>(initialPair);
   const [sync, setSync] = useState<Trace | null>(null);
   const [queued, setQueued] = useState<Trace | null>(null);
-  const [selectedJob, setSelectedJob] = useState<number | null>(selectedFromHash());
+  const [selectedJob, setSelectedJob] = useState<number | null>(initial.job);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -70,6 +80,15 @@ export function Studio() {
   const [cursor, setCursor] = useState(400);
   const timer = useRef<number | null>(null);
   const importedRef = useRef(false);
+
+  useEffect(() => {
+    if (!sync) return;
+    const params = new URLSearchParams();
+    params.set('pair', pair.id);
+    params.set('view', view);
+    if (selectedJob !== null) params.set('job', String(selectedJob));
+    window.history.replaceState(null, '', `#/studio?${params.toString()}`);
+  }, [pair.id, selectedJob, sync, view]);
 
   useEffect(() => {
     if (importedRef.current) {
@@ -216,7 +235,15 @@ export function Studio() {
 
           <div className="studio-topbar__right">
             <div className="replay" role="group" aria-label="Replay controls">
-              <button type="button" className="icon-button" onClick={() => setPlaying((value) => !value)} aria-label={playing ? 'Pause replay' : 'Play replay'}>
+              <button
+                type="button"
+                className="icon-button"
+                onClick={() => {
+                  if (!playing && sync && cursor >= sync.jobs.length) setCursor(0);
+                  setPlaying(!playing);
+                }}
+                aria-label={playing ? 'Pause replay' : 'Play replay'}
+              >
                 {playing ? <Pause size={15} /> : <Play size={15} />}
               </button>
               <button type="button" className="icon-button" onClick={replay} aria-label="Reset and replay">
@@ -480,13 +507,20 @@ function Comparison({
           <table>
             <thead><tr><th>Metric</th><th>Synchronous</th><th>Queued</th></tr></thead>
             <tbody>
-              {rows.map((row) => (
-                <tr key={row.label}>
-                  <th>{row.label}</th>
-                  <td className={`mono ${row.label === 'Late jobs' || row.label === 'Failure rate' ? 'text-bad' : ''}`}>{row.format(row.a)}</td>
-                  <td className={`mono ${row.label === 'Preview drops' ? 'text-warn' : row.label === 'Late jobs' ? 'text-good' : ''}`}>{row.format(row.b)}</td>
-                </tr>
-              ))}
+              {rows.map((row) => {
+                const isCountFailure = row.label === 'Late jobs' || row.label === 'Failure rate' || row.label === 'Skipped releases' || row.label === 'Timeouts';
+                const isDrop = row.label === 'Preview drops';
+                const isSlack = row.label === 'Worst slack';
+                const toneA = isSlack ? (row.a < 0 ? 'text-bad' : '') : isDrop ? (row.a > 0 ? 'text-warn' : '') : isCountFailure && row.a > 0 ? 'text-bad' : '';
+                const toneB = isSlack ? (row.b < 0 ? 'text-bad' : '') : isDrop ? (row.b > 0 ? 'text-warn' : '') : isCountFailure ? (row.b > 0 ? 'text-bad' : row.a > 0 ? 'text-good' : '') : '';
+                return (
+                  <tr key={row.label}>
+                    <th>{row.label}</th>
+                    <td className={`mono ${toneA}`}>{row.format(row.a)}</td>
+                    <td className={`mono ${toneB}`}>{row.format(row.b)}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </section>
@@ -510,15 +544,21 @@ function Comparison({
         </section>
 
         <section className="panel tradeoff-cards">
-          <div className="tradeoff-card tradeoff-card--good">
-            <span className="eyebrow">What improved</span>
-            <strong>{a.late - b.late} fewer late jobs</strong>
-            <p>In this workload, the worker no longer waited for the optional preview.</p>
+          <div className={`tradeoff-card ${a.late >= b.late ? 'tradeoff-card--good' : 'tradeoff-card--warn'}`}>
+            <span className="eyebrow">Deadline effect</span>
+            <strong>
+              {a.late - b.late > 0
+                ? `${a.late - b.late} fewer late job${a.late - b.late === 1 ? '' : 's'}`
+                : a.late - b.late === 0
+                  ? 'No deadline change'
+                  : `${Math.abs(a.late - b.late)} more late job${Math.abs(a.late - b.late) === 1 ? '' : 's'}`}
+            </strong>
+            <p>{a.late === b.late ? 'Both runs produced the same deadline outcome in this workload.' : b.late < a.late ? 'In this workload, the worker no longer waited for the optional preview.' : 'The queued run did not protect the worker for this configuration.'}</p>
           </div>
           <div className="tradeoff-card tradeoff-card--warn">
-            <span className="eyebrow">What it cost</span>
-            <strong>{b.previewDrops} previews dropped</strong>
-            <p>Queue capacity {sync.run.config.queue_capacity} was exhausted while the sender was blocked.</p>
+            <span className="eyebrow">Preview cost</span>
+            <strong>{b.previewDrops === 0 ? 'No previews dropped' : `${b.previewDrops} preview${b.previewDrops === 1 ? '' : 's'} dropped`}</strong>
+            <p>{b.previewDrops === 0 ? `Queue capacity ${sync.run.config.queue_capacity} was not exhausted in this run.` : `Queue capacity ${sync.run.config.queue_capacity} was exhausted while the sender was blocked.`}</p>
           </div>
           <div className="tradeoff-card">
             <span className="eyebrow">What remains unknown</span>

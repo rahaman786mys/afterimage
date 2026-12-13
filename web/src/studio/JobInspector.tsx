@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Terminal } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Link2, Terminal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { formatNs } from '../analysis/metrics';
 import type { JobRecord, ServiceRecord, Trace } from '../analysis/types';
@@ -69,6 +69,15 @@ export function JobInspector({ sync, queued, selectedJob, onSelect }: Props) {
           </h2>
         </div>
         <div className="inspector__nav">
+          <button
+            type="button"
+            className="icon-button"
+            onClick={() => navigator.clipboard.writeText(window.location.href)}
+            aria-label="Copy link to this selected job"
+            title="Copy a link to this job and view"
+          >
+            <Link2 size={15} />
+          </button>
           <button type="button" className="icon-button" onClick={() => move(-1)} aria-label="Previous failure">
             <ChevronLeft size={15} />
           </button>

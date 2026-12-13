@@ -61,7 +61,7 @@ This is the product’s memorable moment: an engineering failure becomes a visib
 - **Native engine:** C11. `native/qnx/qnx_engine.c` implements a service thread (`ChannelCreate(0)`, `MsgReceive`, `MsgReply`), a periodic worker, and — in queued mode — a sender thread. It uses absolute releases, an explicit skip-on-overrun policy, and `TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, NULL, &timeout, NULL)` immediately before `MsgSend`. Actual scheduling is read with `SchedGet`.
 - **Bounded handoff:** `native/src/spsc.c` is a fixed-capacity single-producer/single-consumer ring with acquire/release indices. No unbounded allocation on the measured path.
 - **Portable backend:** a deterministic C11 discrete-event simulator with the same CLI and NDJSON contract. This is what runs in the demo on a host without a QNX SDP; every record is labelled `SYNTHETIC`.
-- **Studio:** React 19 + TypeScript strict + Vite. Custom SVG stroke/timeline; no chart or UI framework dependency. 8 analysis/stroke/CSV tests, 6 native C tests, 6 browser tests, viewport checks 320–1920.
+- **Studio:** React 19 + TypeScript strict + Vite. Custom SVG stroke/timeline; no chart or UI framework dependency. 8 analysis/stroke/CSV tests, 6 native C tests, 9 browser/accessibility tests, viewport checks 320–1920.
 - **Data:** versioned NDJSON (`afterimage.trace/v1`), JSON Schema, strict import validation, SHA-256 of imported files, CSV formula protection.
 - **Docs:** architecture, QNX integration, schema, method, benchmarks, limitations, and a standalone codelab.
 
@@ -96,7 +96,7 @@ The native engine is source-complete in `native/qnx/`. It records the actual sch
 - A native QNX source path with documented timeout semantics covering both `SEND` and `REPLY`.
 - A deterministic demo that runs from `npm install` and does not require QNX.
 - Explicit provenance on every screen; synthetic data can never silently become QNX evidence.
-- 8 analysis tests, 6 C tests, 6 Playwright tests, production build, viewport checks 320/390/768/1024/1366/1920.
+- 8 analysis tests, 6 C tests, 9 Playwright tests, production build, viewport checks 320/390/768/1024/1366/1920.
 
 ## What we learned
 

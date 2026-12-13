@@ -8,7 +8,7 @@ Status: **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 - [x] Host engine builds with CMake; 6 C tests pass.
 - [x] Web app type-checks; 8 analysis tests pass.
 - [x] Production build succeeds.
-- [x] 6 Playwright tests pass (homepage, studio, late job, import, lab, 320–1920 overflow).
+- [x] 9 Playwright tests pass (homepage, studio, late job, import, lab, deep link, 320–1920 overflow, axe).
 - [x] Paired fixtures: sync 1 late/8 skipped; queued 0 late/4 drops.
 - [x] Signature stroke, timeline, inspector, comparison, import, evidence export, lab commands.
 - [x] Docs: README, architecture, research, QNX integration, schema, method, codelab, benchmarks, limitations.

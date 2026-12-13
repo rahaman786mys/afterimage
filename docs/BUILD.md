@@ -45,6 +45,12 @@ qcc -Vgcc_ntox86_64 -std=c11 -O2 -I native/include \
 
 For aarch64 use `-Vgcc_ntoaarch64le`. For QEMU, copy the binary into the image and run it from the target shell.
 
+Or use the checked-in script:
+
+```bash
+sh native/build-qnx.sh x86_64
+```
+
 ## Commands
 
 | Command | Purpose |

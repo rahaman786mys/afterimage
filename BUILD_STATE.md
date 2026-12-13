@@ -17,7 +17,7 @@ Updated: 2026-12-13 (after host product, tests, presentation, submission pack)
 - Paired synthetic fixtures: demo, control, timeout, queue pressure.
 - React 19 + TypeScript Studio and website.
 - Strict import validation, metrics, stroke, timeline, inspector, comparison, reports, lab.
-- 8 analysis tests; 6 Playwright tests; 320–1920 no-overflow checks.
+- 8 analysis tests; 9 Playwright tests (including axe); 320–1920 no-overflow checks.
 - Docs: README, ARCHITECTURE, RESEARCH, BUILD, QNX_INTEGRATION, EVENT_SCHEMA, METHOD, CODELAB, BENCHMARKS, LIMITATIONS.
 - Apache-2.0 LICENSE + NOTICE + CONTRIBUTING.
 - Branding: logo, favicon, social preview, screenshots.

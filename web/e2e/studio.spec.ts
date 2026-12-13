@@ -65,6 +65,16 @@ test('all target viewports avoid horizontal overflow', async ({ page }) => {
   }
 });
 
+test('deep links restore the pair, view and selected job', async ({ page }) => {
+  await page.goto('/#/studio?pair=demo01&view=explorer&job=160');
+  await expect(page.getByRole('heading', { name: 'Every gap has a record.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'JOB 160' })).toBeVisible();
+  await expect(page).toHaveURL(/job=160/);
+  await page.locator('.failure-nav').getByRole('button', { name: 'Next failure' }).click();
+  await expect(page.getByRole('heading', { name: 'JOB 161' })).toBeVisible();
+  await expect(page).toHaveURL(/job=161/);
+});
+
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 

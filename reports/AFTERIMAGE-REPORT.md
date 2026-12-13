@@ -47,7 +47,7 @@ The queued architecture protects the worker deadline in this workload; it does n
 | TypeScript strict | Pass |
 | Analysis tests | 8 / 8 pass |
 | Production build | Pass |
-| Browser tests | 6 / 6 pass |
+| Browser + accessibility tests | 9 / 9 pass |
 | No overflow 320–1920 | Pass |
 | QNX compile/target | **Not run** |
 | QNX performance | **Not claimed** |

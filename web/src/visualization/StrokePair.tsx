@@ -51,7 +51,7 @@ export function StrokeCanvas({
       <div className="stroke__canvas">
         <svg
           viewBox="0 0 1000 470"
-          role="img"
+          role="group"
           aria-label={`${title}: ${metrics.scheduled} scheduled jobs, ${metrics.late} missed deadlines, ${metrics.skipped} skipped releases, ${metrics.previewDrops} preview drops.`}
           onMouseLeave={() => setHover(null)}
         >

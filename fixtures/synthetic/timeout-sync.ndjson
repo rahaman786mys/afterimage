@@ -559,7 +559,7 @@
 {"type":"service","job_id":157,"request_id":157,"received_ns":1572020000,"delay_start_ns":0,"delay_end_ns":0,"reply_ns":1573020000,"outcome":"ok"}
 {"type":"service","job_id":158,"request_id":158,"received_ns":1582020000,"delay_start_ns":0,"delay_end_ns":0,"reply_ns":1583020000,"outcome":"ok"}
 {"type":"service","job_id":159,"request_id":159,"received_ns":1592020000,"delay_start_ns":0,"delay_end_ns":0,"reply_ns":1593020000,"outcome":"ok"}
-{"type":"service","job_id":160,"request_id":160,"received_ns":1602020000,"delay_start_ns":1602020000,"delay_end_ns":1902020000,"reply_ns":1903020000,"outcome":"ok"}
+{"type":"service","job_id":160,"request_id":160,"received_ns":1602020000,"delay_start_ns":1602020000,"delay_end_ns":1902020000,"reply_ns":1903020000,"outcome":"timeout"}
 {"type":"service","job_id":186,"request_id":186,"received_ns":1862020000,"delay_start_ns":0,"delay_end_ns":0,"reply_ns":1863020000,"outcome":"ok"}
 {"type":"service","job_id":187,"request_id":187,"received_ns":1872020000,"delay_start_ns":0,"delay_end_ns":0,"reply_ns":1873020000,"outcome":"ok"}
 {"type":"service","job_id":188,"request_id":188,"received_ns":1882020000,"delay_start_ns":0,"delay_end_ns":0,"reply_ns":1883020000,"outcome":"ok"}

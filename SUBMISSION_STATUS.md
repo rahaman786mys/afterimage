@@ -19,7 +19,7 @@ Status: **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 - 8 analysis tests pass.
 - TypeScript strict passes.
 - Production build passes.
-- 6 Playwright tests pass.
+- 9 Playwright tests pass (functional + accessibility).
 - No horizontal overflow at 320/390/768/1024/1366/1920.
 - Paired demo: sync 1 late/8 skipped; queued 0 late/4 drops.
 - 6-slide presentation PDF and 10-scene 165 s video rendered.
