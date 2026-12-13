@@ -39,13 +39,22 @@ AFTERIMAGE makes that shape visible and gives every gap a raw record.
 
 Both architectures run the same workload, period, deadline, stall trigger and seed. The only intended difference is where the worker waits.
 
-```mermaid
-flowchart LR
-  R[Absolute releases<br/>10 ms period] --> W[Periodic worker]
-  W -->|A · MsgSend blocks| S[Preview service<br/>80 ms stall at job 160]
-  W -->|B · bounded handoff| Q[(SPSC queue<br/>capacity 4)]
-  Q --> T[Sender thread] --> S
-  S -->|MsgReply| W
+```text
+Absolute releases (10 ms period)
+              │
+              ▼
+       ┌──────────────┐
+       │ periodic     │
+       │ worker       │
+       └───┬──────┬───┘
+           │ A    │ B
+           │      └───────────────► bounded queue (capacity 4)
+           │                                │
+           ▼                                ▼
+      MsgSend (blocks)                sender thread
+           │                                │
+           └──────────► preview service ◄───┘
+                        80 ms stall at job 160
 ```
 
 - **A — Synchronous dependency:** the worker calls the preview service and blocks until reply or timeout.
