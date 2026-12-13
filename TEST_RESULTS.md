@@ -137,6 +137,7 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 - CI and Pages: **green**.
 - Public site, Studio, guided tour, Policy Builder, Interactive Failure Lab and deployed video were verified live.
 - Public video SHA-256 matches local: `3BEECEF023BCBD34635CBD96D8BDFB743B3534C588FE5EF915BE022E5D0C8CF3`.
+- Public YouTube demo: https://youtu.be/sWJ4lVCxaPU (2:45).
 - A clean clone of `ddeaf69` passed the full host suite (6 C tests, 22 unit tests, typecheck, build, 15 Playwright tests, CLI and policy checks).
 - YouTube and Devpost submission remain owner actions.
 

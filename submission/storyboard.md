@@ -28,7 +28,7 @@ Total: **165 s**. Times match `media/cues.json` and `media/record-tour.mjs`.
 - [x] Narration generated from `media/cues.json` and mixed.
 - [x] Encoded H.264/AAC, 165.000 s, 5,495,058 bytes.
 - [x] Frames checked at 20 s, 60 s, 100 s and 140 s.
-- [ ] Public YouTube upload.
+- [x] Public YouTube upload: https://youtu.be/sWJ4lVCxaPU
 
 ## Not included
 

@@ -60,6 +60,7 @@ The queued architecture protects the worker deadline in this workload; it does n
 
 - Studio/website: `web/` (build in `web/dist`)
 - Demo video: `afterimage-demo.mp4` (2:45, 1920×1080)
+- Public YouTube: https://youtu.be/sWJ4lVCxaPU
 - Presentation: `presentation/afterimage-deck.pdf`
 - Submission copy: `submission/devpost.md`
 - Evidence map: `submission/evidence-map.md`

@@ -68,11 +68,10 @@ npm run verify:trace -- --input fixtures/synthetic/queued.ndjson --policy polici
 
 ## Remaining
 
-1. Owner upload of `afterimage-demo.mp4` to YouTube (2:45).
-2. Owner Devpost submission and terms acceptance.
-3. Optional QNX SDP/target/QEMU verification; see `docs/QNX-SETUP-REQUIRED.md`.
+1. Owner Devpost submission and terms acceptance.
+2. Optional QNX SDP/target/QEMU verification; see `docs/QNX-SETUP-REQUIRED.md`.
 
-YouTube and Devpost remain owner-only actions. Do not overwrite the public release without review.
+The public YouTube demo is live at https://youtu.be/sWJ4lVCxaPU. Devpost remains an owner-only legal/submission action.
 
 ## Important files
 

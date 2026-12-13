@@ -31,7 +31,7 @@ Status: **PUBLIC RELEASE — HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING*
 - [x] Public GitHub repository `rahaman786mys/afterimage` at/after public HEAD `6f85ba6`.
 - [x] Confirm GitHub About shows Apache-2.0 (detected).
 - [x] Push the release candidate; Pages deployed; live tour/lab/policy/video verified.
-- [ ] Upload the final video publicly to YouTube (< 3 minutes).
+- [x] Upload the final video publicly to YouTube: https://youtu.be/sWJ4lVCxaPU
 - [ ] Create the Devpost project and paste the submission copy.
 - [x] Codelab URL available: https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md.
 - [ ] Accept the official terms and submit.
@@ -43,7 +43,8 @@ Status: **PUBLIC RELEASE — HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING*
 - [x] CI `host` job runs `npm ci`, tests, typecheck and build (green on the current public commit).
 - [x] `native/build` is not committed; build instructions work.
 - [x] Local demo video shows the running Studio, uses current 2.05 ms values, and clearly labels synthetic data.
-- [ ] YouTube upload is public and the Devpost video field is set.
+- [x] YouTube upload is public: https://youtu.be/sWJ4lVCxaPU
+- [ ] Devpost video field points to the public YouTube URL.
 - [x] Pages deployed; tour/lab/policy/incident views verified on the live site.
 - [x] No QNX execution is claimed.
 - [ ] Links in README/Devpost resolve.

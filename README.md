@@ -6,7 +6,8 @@ AFTERIMAGE is an interactive real-time engineering observatory for QNX 8.0. It r
 
 **Live site:** https://rahaman786mys.github.io/afterimage/  
 **Studio:** https://rahaman786mys.github.io/afterimage/#/studio  
-**Guided tour:** https://rahaman786mys.github.io/afterimage/#/studio?tour=1
+**Guided tour:** https://rahaman786mys.github.io/afterimage/#/studio?tour=1  
+**Demo video:** https://youtu.be/sWJ4lVCxaPU
 
 ![AFTERIMAGE Studio](assets/screenshots/studio-overview-1440.png)
 

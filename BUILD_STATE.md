@@ -50,8 +50,8 @@ Updated: 2026-12-14 (public release)
 
 ## Remaining
 
-1. Owner upload of the 2:45 video to YouTube and Devpost submission.
-2. Final terms/legal approval for the Devpost submission.
+1. Owner Devpost submission and terms acceptance.
+2. Final legal/publication approval for the Devpost entry.
 3. Optional QNX SDP 8.0 / target / QEMU verification; see `docs/QNX-SETUP-REQUIRED.md`.
 4. Optional P1: multi-pair baseline diffing, a full benchmark suite.
 
@@ -105,6 +105,5 @@ node scripts/render-presentation.mjs
 
 ## Human-only requirements
 
-- YouTube upload.
 - Devpost submission and terms acceptance.
 - Optional QNX SDP/target access for native verification.

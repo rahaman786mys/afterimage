@@ -44,9 +44,10 @@ At 2026-12-13 15:24 UTC, approximately **51.6 hours** remained.
 
 ### P0 — owner action
 
-1. Upload the 2:45 video to YouTube.
-2. Submit on Devpost and accept the official terms.
-3. Final legal/publication approval.
+1. Submit on Devpost and accept the official terms.
+2. Final legal/publication approval.
+
+The public YouTube demo is live: https://youtu.be/sWJ4lVCxaPU
 
 ### Blocked on environment
 

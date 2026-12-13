@@ -11,6 +11,7 @@ Status: **PUBLIC RELEASE — HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING*
 - CI and Pages: **green**.
 - Public site now includes the guided tour, Interactive Failure Lab, Policy Builder, incident classes and current 2.05 ms metrics.
 - Public video SHA-256: `3BEECEF023BCBD34635CBD96D8BDFB743B3534C588FE5EF915BE022E5D0C8CF3` (matches local).
+- Public YouTube demo: https://youtu.be/sWJ4lVCxaPU (2:45, public).
 - Apache-2.0 is present in the repository.
 
 ## Verified locally and on the public site
@@ -37,14 +38,12 @@ Status: **PUBLIC RELEASE — HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING*
 
 ## Requires owner action
 
-- Upload `afterimage-demo.mp4` publicly to YouTube (< 3 minutes) and provide the URL.
-- Create the Devpost project, paste `submission/devpost.md`, choose **Developer Tooling & Host Tools**, add the codelab URL, accept the terms and submit.
+- Create the Devpost project, paste `submission/devpost.md`, choose **Developer Tooling & Host Tools**, add the public YouTube URL and codelab URL, accept the terms and submit.
 - Final legal/publication approval.
 - Optional: install QNX SDP 8.0/QEMU and replace synthetic evidence with `QNX_QEMU` / `QNX_HARDWARE` traces.
 
 ## Not done
 
-- Public YouTube upload.
 - Devpost submission.
 - Native QNX execution.
 
