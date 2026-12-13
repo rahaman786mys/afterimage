@@ -7,7 +7,7 @@ Updated: 2026-12-13 (after host product, tests, presentation, submission pack)
 **HOST DEMO ONLY** — native QNX path source-complete, target-unverified.  
 **Public repo:** https://github.com/rahaman786mys/afterimage  
 **Live site / Studio:** https://rahaman786mys.github.io/afterimage/ · https://rahaman786mys.github.io/afterimage/#/studio  
-**CI / Pages:** both green (commit `ff038aa`, then docs updates).
+**CI / Pages:** both green (commit `239e467`, then docs updates).
 
 ## Completed
 
