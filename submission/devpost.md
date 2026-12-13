@@ -10,11 +10,13 @@ See the deadline you missed.
 
 ## Elevator pitch
 
-An interactive QNX 8.0 observatory that runs a controlled synchronous-vs-decoupled experiment and renders every missed deadline as a real gap in a drawing.
+An interactive **host-based** QNX 8.0 developer tool that runs a controlled synchronous-vs-decoupled experiment and renders every missed deadline as a real gap in a drawing.
 
 ## Category
 
 Developer Tooling & Host Tools
+
+Created during the QNX Global Hackathon submission period (December 2026).
 
 ## Inspiration
 
@@ -121,13 +123,28 @@ The interesting real-time bug is usually not in the work; it is in the relations
 
 C11, QNX 8.0 APIs, CMake, React 19, TypeScript, Vite, SVG, Node.js, Vitest, Playwright, Apache-2.0.
 
+## Build and run
+
+- **QNX version:** QNX SDP 8.0.6 (GA8.0.6)
+- **Target:** QEMU x86_64 (`--target qemu`); QNX hardware not tested
+- **Toolchain:** `qcc` 12.2.0, target `gcc_ntox86_64`
+- **Host:** Windows 11 x86_64
+- **Build:** `native\build-qnx-windows.cmd` (Windows) or `sh native/build-qnx.sh x86_64` (QNX/Linux)
+- **Run/import:** [`docs/QNX-SETUP-REQUIRED.md`](https://github.com/rahaman786mys/afterimage/blob/main/docs/QNX-SETUP-REQUIRED.md)
+- **Evidence:** [`evidence/qnx/`](https://github.com/rahaman786mys/afterimage/tree/main/evidence/qnx)
+
+The build requires `-D_QNX_SOURCE` for `CLOCK_MONOTONIC` in QNX libc. The raw `QNX_QEMU` sync/queued traces and the QNX ELF header are in the repository.
+
 ## Links
 
 - Repository: https://github.com/rahaman786mys/afterimage
 - Live site: https://rahaman786mys.github.io/afterimage/
 - Studio: https://rahaman786mys.github.io/afterimage/#/studio
-- Demo video (in repository): `afterimage-demo.mp4` — 2:45, 1920×1080, screen-recorded in the Studio.
+- Demo video: `afterimage-demo.mp4` — 2:45, 1920×1080, screen-recorded in the Studio. No third-party music; narration only.
 - YouTube: https://youtu.be/BjAB0ckYWlw
+- Build/run instructions: https://github.com/rahaman786mys/afterimage/blob/main/docs/QNX-SETUP-REQUIRED.md
+- QNX evidence: https://github.com/rahaman786mys/afterimage/tree/main/evidence/qnx
+- Slide deck: https://github.com/rahaman786mys/afterimage/blob/main/presentation/afterimage-deck.pdf
 - Codelab: https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md
 
 ## Honesty
