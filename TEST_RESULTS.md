@@ -59,7 +59,7 @@ Coverage: parser, schema rejection, duplicate IDs, hand-calculated metrics, bund
 npx vite build
 ```
 
-Result: **PASS** — 1598 modules transformed; JS 343.48 kB (gzip 100.52 kB); CSS 43.33 kB (gzip 10.64 kB).
+Result: **PASS** — 1598 modules transformed; JS 343.75 kB (gzip 100.58 kB); CSS 43.33 kB (gzip 10.64 kB).
 
 ## Browser tests
 

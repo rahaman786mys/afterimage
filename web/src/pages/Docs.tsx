@@ -1,6 +1,6 @@
 ﻿import { ArrowLeft, BookOpen, ExternalLink } from 'lucide-react';
 import { Logo } from '../components/ui';
-import { REPO_URL } from '../services/traces';
+import { REPO_URL, REPORT_URL } from '../services/traces';
 
 type DocSection = 'overview' | 'codelab' | 'qnx' | 'method';
 
@@ -30,6 +30,9 @@ export function Docs({ section }: { section: DocSection }) {
           </nav>
           <a className="docs-nav__repo" href={REPO_URL} target="_blank" rel="noreferrer">
             GitHub <ExternalLink size={13} />
+          </a>
+          <a className="docs-nav__repo" href={REPORT_URL} target="_blank" rel="noreferrer">
+            Engineering report <ExternalLink size={13} />
           </a>
         </aside>
 

@@ -4,7 +4,7 @@ import { computeMetrics, formatNs, formatPercent } from '../analysis/metrics';
 import type { Trace } from '../analysis/types';
 import { ArchitectureDiagram } from '../components/ArchitectureDiagram';
 import { Logo, Metric, Provenance, SectionLabel } from '../components/ui';
-import { loadDemoPair, REPO_URL } from '../services/traces';
+import { loadDemoPair, REPO_URL, REPORT_URL } from '../services/traces';
 import { StrokePair } from '../visualization/StrokePair';
 
 export function Site() {
@@ -342,6 +342,7 @@ cmake --build native/build
             <a href="#/studio">Studio</a>
             <a href="#/docs">Documentation</a>
             <a href="./afterimage-demo.mp4" target="_blank" rel="noreferrer">Demo video</a>
+            <a href={REPORT_URL} target="_blank" rel="noreferrer">Engineering report</a>
             <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a>
             <a href="https://qnx.devpost.com/" target="_blank" rel="noreferrer">QNX Hackathon</a>
           </div>

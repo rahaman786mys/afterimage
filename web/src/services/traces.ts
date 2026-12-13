@@ -2,6 +2,7 @@
 import type { Trace } from '../analysis/types';
 
 export const REPO_URL = 'https://github.com/rahaman786mys/afterimage';
+export const REPORT_URL = `${REPO_URL}/blob/main/reports/AFTERIMAGE-REPORT.md`;
 
 export interface FixturePair {
   id: string;
