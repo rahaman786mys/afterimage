@@ -7,11 +7,11 @@ AFTERIMAGE is an interactive real-time engineering observatory for QNX 8.0. It r
 **Live site:** https://rahaman786mys.github.io/afterimage/  
 **Studio:** https://rahaman786mys.github.io/afterimage/#/studio  
 **Guided tour:** https://rahaman786mys.github.io/afterimage/#/studio?tour=1  
-**Demo video:** https://youtu.be/sWJ4lVCxaPU
+**Demo video:** https://youtu.be/BjAB0ckYWlw
 
 ![AFTERIMAGE Studio](assets/screenshots/studio-overview-1440.png)
 
-> **Evidence status: HOST DEMO ONLY.** The bundled traces are produced by the deterministic portable simulator and are labelled `SYNTHETIC`. The native QNX 8.0 engine is source-complete in `native/qnx/`, but it has not been compiled or run on QNX in this environment. No QNX measurement is claimed.
+> **Evidence status: QNX 8.0 QEMU VERIFIED — HARDWARE PENDING.** The native engine was cross-compiled with QNX SDP 8.0.6 and executed on QNX 8.0 x86_64 under QEMU. The raw `QNX_QEMU` traces and build evidence are in [`evidence/qnx/`](evidence/qnx/). The bundled default fixtures remain deterministic `SYNTHETIC` traces; QEMU timing is virtualized and is not a hardware performance claim.
 
 ## The problem
 
@@ -42,6 +42,21 @@ Bundled result (`demo01`, 400 jobs, 10 ms period, 8 ms deadline, 80 ms stall at 
 | Median response | 3.02 ms | 2.05 ms |
 
 These numbers are synthetic. They demonstrate the product; they are not a QNX benchmark.
+
+### QNX 8.0 QEMU result
+
+The native engine was also built with QNX SDP 8.0.6 (`qcc` 12.2.0, `gcc_ntox86_64`) and executed on QNX 8.0 under QEMU 11.1.0. The same paired workload produced:
+
+| QNX_QEMU run | Synchronous | Queued |
+|---|---:|---:|
+| Late jobs | **1** | **0** |
+| Skipped releases | **8** | **0** |
+| Preview drops | 0 | **4** |
+| Median response | 4.77 ms | 3.86 ms |
+| P95 response | 5.59 ms | 4.69 ms |
+| Worst slack | −77.89 ms | 2.49 ms |
+
+These are real QNX execution records (`"source": "QNX_QEMU"`), not relabelled synthetic traces. QEMU/TCG timing is virtualized; hardware timing is still unverified. See [`evidence/qnx/`](evidence/qnx/).
 
 ## Signature experience
 
@@ -81,13 +96,15 @@ The portable backend is a deterministic discrete-event model. It produces the sa
 On a QNX 8.0 host with the SDP environment sourced:
 
 ```bash
-qcc -Vgcc_ntox86_64 -std=c11 -O2 -I native/include \
+qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -O2 -I native/include \
   native/src/main.c native/src/config.c native/src/portable.c \
   native/src/telemetry.c native/src/spsc.c native/qnx/qnx_engine.c \
   -o afterimage-run
 ```
 
-The native engine uses `ChannelCreate`, `ConnectAttach`, `MsgReceive`, `MsgReply`, `MsgSend`, and `TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, …)`. See [`docs/QNX_INTEGRATION.md`](docs/QNX_INTEGRATION.md) for the full evidence map and timeout semantics. If the SDP is not installed, see [`docs/QNX-SETUP-REQUIRED.md`](docs/QNX-SETUP-REQUIRED.md); common failures are covered in [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
+The native engine has been cross-compiled with QNX SDP 8.0.6 and executed on QNX 8.0 x86_64 under QEMU. Raw `QNX_QEMU` traces, the QNX ELF header and the build log are in [`evidence/qnx/`](evidence/qnx/); the `qnxqemu01` pair is also selectable in the Studio.
+
+The native engine uses `ChannelCreate`, `ConnectAttach`, `MsgReceive`, `MsgReply`, `MsgSend`, and `TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, …)`. See [`docs/QNX_INTEGRATION.md`](docs/QNX_INTEGRATION.md) for the full evidence map and timeout semantics. For a new host, see [`docs/QNX-SETUP-REQUIRED.md`](docs/QNX-SETUP-REQUIRED.md); common failures are covered in [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
 
 ## Understand the results
 
@@ -141,7 +158,7 @@ submission/    Devpost copy, evidence map, checklist
 ## Testing
 
 ```bash
-npm test                 # 22 analysis/policy/simulation/incident tests
+npm test                 # 25 analysis/policy/simulation/incident/QNX-evidence tests
 npm run typecheck
 npm run build
 npm run native:test      # 6 C tests (if CMake build exists)
@@ -152,12 +169,13 @@ See [`TEST_RESULTS.md`](TEST_RESULTS.md) for the actual run log.
 
 ## Benchmarks
 
-The native engine reports per-run timing in `capture_stats`; the portable host benchmark measures the model, not QNX. See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md). No QNX timing numbers are claimed.
+The native engine reports per-run timing in `capture_stats`; the portable host benchmark measures the model, not QNX. The QNX QEMU run is recorded in [`evidence/qnx/`](evidence/qnx/) and is virtualized. No QNX hardware timing is claimed. See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
 
 ## Known limitations
 
-- No QNX SDP, target or QEMU is present in this environment. Native QNX execution is **pending**.
+- QNX 8.0 x86_64 was verified under QEMU; hardware targets and BSP-specific timing remain unverified.
 - The portable simulator is a model, not the kernel.
+- QEMU/TCG timing includes emulation and is not a hardware benchmark.
 - Results depend on workload, deadline, service behavior, queue capacity and drop policy.
 - The digital evidence is trace-based; it does not prove schedulability for all executions.
 

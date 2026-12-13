@@ -6,7 +6,7 @@ The QNX engine uses a worker thread, a sender thread and a service thread in one
 
 ## D2 — Portable simulator, not fake QNX
 
-No QNX SDP is available on this host. The runnable backend is a deterministic C11 simulator that emits the same NDJSON contract and is labelled `SYNTHETIC`. The real QNX engine is kept source-complete in `native/qnx/`. This is the only honest way to ship a working product here.
+No QNX SDP was available when this decision was made. The runnable backend is a deterministic C11 simulator that emits the same NDJSON contract and is labelled `SYNTHETIC`. The real QNX engine remains in `native/qnx/`. **Superseded for verification:** QNX SDP 8.0.6 now cross-compiles the native engine, and QNX 8.0 x86_64 QEMU evidence is in `evidence/qnx/`.
 
 ## D3 — Absolute releases, skip overruns
 

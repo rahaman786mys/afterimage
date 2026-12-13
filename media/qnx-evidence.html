@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#07090d;color:#d7e2ea;font-family:Consolas,'JetBrains Mono',monospace}
+  .wrap{padding:56px 64px;height:1080px;box-sizing:border-box;display:flex;flex-direction:column}
+  .head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #24303a;padding-bottom:16px;color:#8fa2ad;font-size:17px;letter-spacing:.08em}
+  .head b{color:#61e4dc;font-weight:600}
+  .main{display:grid;grid-template-columns:1fr 1fr;gap:38px;margin-top:36px}
+  .label{font-size:13px;letter-spacing:.14em;color:#7b909c;margin-bottom:12px}
+  pre{font-size:16px;line-height:1.55;white-space:pre-wrap;margin:0;color:#b8c7d1}
+  .ok{color:#61e4dc}.warn{color:#ffc36b}.bad{color:#ff796e}
+  .meta{display:grid;grid-template-columns:130px 1fr;gap:10px 18px;font-size:16px;line-height:1.45}
+  .meta dt{color:#7b909c;letter-spacing:.06em}
+  .meta dd{margin:0;color:#e8f0f5}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:auto}
+  .hero{margin:auto 0;text-align:center;font-size:34px;line-height:1.5;color:#e8f0f5}
+  .hero span{display:block;margin-top:12px;color:#8fa2ad;font-size:18px;letter-spacing:.08em}
+  .card{border:1px solid #24303a;background:#0b0e13;padding:22px 24px}
+  .card h2{font-size:19px;margin:0 0 12px;color:#61e4dc;font-weight:600;letter-spacing:.04em}
+  .card.sync h2{color:#ff796e}
+  .row{display:flex;justify-content:space-between;border-top:1px solid #1b242c;padding:7px 0;font-size:16px}
+  .row span:first-child{color:#8fa2ad}
+  .foot{display:flex;justify-content:space-between;color:#6f838e;font-size:14px;margin-top:22px;letter-spacing:.05em}
+</style>
+<div class="wrap">
+  <div class="head"><span><b>QNX 8.0 QEMU</b> · serial evidence</span><span>evidence/qnx/qemu-serial.log</span></div>
+  <div class="main">
+    <div>
+      <div class="label">BOOT</div>
+      <pre>non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+--&gt; Starting slogger2
+--&gt; Starting PCI Services
+--&gt; Starting devb
+--&gt; Mounting file systems
+--&gt; Starting sshd
+<span class="warn">QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64</span></pre>
+    </div>
+    <div>
+      <div class="label">RUN HEADER</div>
+      <dl class="meta">
+        <dt>source</dt><dd class="ok">QNX_QEMU</dd>
+        <dt>target</dt><dd>qemu · user-declared</dd>
+        <dt>backend</dt><dd>qnx</dd>
+        <dt>qnx_version</dt><dd>QNX 8.0</dd>
+        <dt>toolchain</dt><dd>qcc / QNX SDP 8.0</dd>
+        <dt>clock</dt><dd>monotonic-ns</dd>
+        <dt>scheduling</dt><dd><span class="ok">SCHED_RR</span> · priority 10</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="hero">400 jobs · 10 ms period · 8 ms deadline · 80 ms stall<span>qcc 12.2.0 · gcc_ntox86_64 · QEMU 11.1.0</span></div>
+  <div class="cards">
+    <div class="card sync">
+      <h2>SYNC · QNX_QEMU</h2>
+      <div class="row"><span>late jobs</span><span class="bad">1</span></div>
+      <div class="row"><span>skipped releases</span><span class="warn">8</span></div>
+      <div class="row"><span>median response</span><span>4.77 ms</span></div>
+      <div class="row"><span>worst slack</span><span class="bad">−77.89 ms</span></div>
+    </div>
+    <div class="card">
+      <h2>QUEUED · QNX_QEMU</h2>
+      <div class="row"><span>late jobs</span><span class="ok">0</span></div>
+      <div class="row"><span>preview drops</span><span class="warn">4</span></div>
+      <div class="row"><span>median response</span><span>3.86 ms</span></div>
+      <div class="row"><span>worst slack</span><span class="ok">2.49 ms</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Real QNX execution · not a synthetic fixture</span><span>QEMU/TCG · hardware timing not claimed</span></div>
+</div>

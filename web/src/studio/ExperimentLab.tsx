@@ -205,8 +205,9 @@ export function ExperimentLab({ pair, config, onLoadPair, onImported }: Props) {
         <span className="eyebrow">Experiment Lab / {pair.id}</span>
         <h1>Change the condition, not the conclusion.</h1>
         <p>
-          Configure an experiment, generate the exact native command, or import a captured pair. This host cannot run
-          QNX; the action is command generation plus clearly labelled synthetic fixtures, never a fake target run.
+          Configure an experiment, generate the exact native command, or import a captured pair. The browser cannot
+          execute QNX directly; use the generated command on QNX/QEMU or import a captured `QNX_QEMU` pair. Synthetic
+          and QNX provenance stay labelled.
         </p>
       </header>
 

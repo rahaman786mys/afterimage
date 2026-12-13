@@ -492,7 +492,11 @@ function Overview({
             </li>
             <li>
               <span>03</span>
-              <p>Both results are from a synthetic portable simulation. QNX evidence requires the native path and a target run.</p>
+              {sync.run.source === 'SYNTHETIC' ? (
+                <p>Both results are from a synthetic portable simulation. QNX evidence requires the native path and a target run.</p>
+              ) : (
+                <p>Both results are native {sync.run.source} execution records on {sync.run.target}. QNX hardware timing is not claimed.</p>
+              )}
             </li>
           </ol>
           <div className="overview-notes__foot">

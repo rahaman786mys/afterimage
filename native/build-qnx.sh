@@ -21,7 +21,7 @@ if ! command -v qcc >/dev/null 2>&1; then
   exit 2
 fi
 
-exec qcc -V"$QCC_TARGET" -std=c11 -O2 -I native/include \
+exec qcc -V"$QCC_TARGET" -D_QNX_SOURCE -std=c11 -O2 -I native/include \
   native/src/main.c \
   native/src/config.c \
   native/src/portable.c \

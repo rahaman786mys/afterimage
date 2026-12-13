@@ -1,0 +1,22 @@
+QNX 8.0 QEMU command
+====================
+
+Image build (from a QNX SDP environment, with QEMU on PATH):
+
+  mkdir qnx-target
+  cd qnx-target
+  mkqnximage --clean --type=qemu --arch=x86_64 --noprompt
+
+The image was customized locally to copy afterimage-run-qnx to
+/usr/bin/afterimage-run and run the sync/queued experiments from
+post_startup.sh. The target image itself is not committed.
+
+Boot (Windows QEMU 11.1.0):
+
+  qemu-system-x86_64.exe -m 1G -smp 2 -cpu max -display none ^
+    -serial file:qemu-serial.log -monitor none ^
+    -kernel output/ifs.bin ^
+    -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 ^
+    -no-reboot
+
+The serial log contains the QNX boot messages and the raw NDJSON dumps.

@@ -9,4 +9,4 @@
 7. **Website hero** — “The website uses the actual paired visualization, not a decorative mock-up.”
 8. **Codelab** — “Move a Blocking Preview Off a QNX Periodic Worker: build the baseline, inject the stall, measure, decouple, compare.”
 9. **Mobile Studio** — “The mobile view is an inspection experience, not a compressed desktop screenshot. No horizontal overflow at 320–390 px.”
-10. **QNX source** — “The native path uses ChannelCreate, MsgReceive, MsgReply, MsgSend and TimerTimeout over SEND and REPLY. Target verification is pending.”
+10. **QNX source and evidence** — “The native path uses ChannelCreate, MsgReceive, MsgReply, MsgSend and TimerTimeout over SEND and REPLY. QNX 8.0 QEMU execution is verified; hardware timing is pending.”

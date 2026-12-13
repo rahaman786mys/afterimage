@@ -2,7 +2,7 @@
 
 ### Does this genuinely use QNX?
 
-The native engine is written against documented QNX 8.0 interfaces: `ChannelCreate`, `ConnectAttach`, `MsgReceive`, `MsgReply`, `MsgSend`, `TimerTimeout`, `SchedGet`. It implements the synchronous service and the bounded handoff. It is source-complete but **has not been compiled or run on QNX here** because no SDP/target/QEMU is available. The demo you can run uses the portable simulator and is labelled `SYNTHETIC`. We do not claim QNX execution we cannot show.
+The native engine uses documented QNX 8.0 interfaces: `ChannelCreate`, `ConnectAttach`, `MsgReceive`, `MsgReply`, `MsgSend`, `TimerTimeout`, `SchedGet`. It was cross-compiled with **QNX SDP 8.0.6** (`qcc` 12.2.0, x86_64) and executed on **QNX 8.0 x86_64 under QEMU 11.1.0**. The raw `QNX_QEMU` sync/queued traces, QNX ELF header, build log and serial capture are in `evidence/qnx/`. The default bundled demo is still labelled `SYNTHETIC`; the QNX pair is selectable as `qnxqemu01`. QNX hardware is not claimed.
 
 ### Is the experiment technically fair?
 

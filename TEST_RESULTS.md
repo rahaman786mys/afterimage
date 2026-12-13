@@ -49,9 +49,9 @@ Result: **PASS** (TypeScript strict, no errors).
 npm test
 ```
 
-Result: **PASS** — 22 tests across `analysis.test.ts` (9), `checks.test.ts` (3), `policy.test.ts` (4), `simulation.test.ts` (4) and `incident.test.ts` (2).
+Result: **PASS** — 25 tests across `analysis.test.ts` (9), `checks.test.ts` (3), `policy.test.ts` (4), `simulation.test.ts` (4), `incident.test.ts` (2) and `qnx-trace.test.ts` (3).
 
-Coverage: parser, schema rejection, duplicate IDs, hand-calculated metrics, bundled pair, skipped denominator, 400 equal stroke segments, CSV formula protection, independent checks, policy pass/fail/inconclusive, browser-model equivalence to native sync/queued/timeout/pressure fixtures, incident classification.
+Coverage: parser, schema rejection, duplicate IDs, hand-calculated metrics, bundled pair, skipped denominator, 400 equal stroke segments, CSV formula protection, independent checks, policy pass/fail/inconclusive, browser-model equivalence to native sync/queued/timeout/pressure fixtures, incident classification, and parsing/checking the real QNX QEMU trace pair.
 
 ## Production build
 
@@ -59,7 +59,7 @@ Coverage: parser, schema rejection, duplicate IDs, hand-calculated metrics, bund
 npm run build
 ```
 
-Result: **PASS** — 1604 modules transformed; JS 376.07 kB (gzip 109.30 kB); CSS 47.44 kB (gzip 11.27 kB). The production bundle includes `afterimage-demo.mp4` with the same SHA-256 as `web/public/afterimage-demo.mp4`.
+Result: **PASS** — 1604 modules transformed; JS 376.78 kB (gzip 109.53 kB); CSS 47.44 kB (gzip 11.27 kB). The production bundle includes `afterimage-demo.mp4` with the same SHA-256 as `web/public/afterimage-demo.mp4`.
 
 ## Browser tests
 
@@ -83,6 +83,27 @@ Result: **PASS** — 15 tests (13 functional + 2 accessibility).
 - policy builder uses the CLI evaluator
 - mobile 390 homepage + Studio no overflow
 - axe serious/critical scan on homepage and Studio
+
+## QNX 8.0 QEMU validation
+
+Toolchain: QNX SDP **8.0.6** (GA8.0.6), `qcc` **12.2.0**, target `gcc_ntox86_64`, Windows 11 host.  
+Target: QNX 8.0 x86_64 under QEMU 11.1.0 (2 vCPU, 1 GiB RAM, TCG).  
+Build: `native/build-qnx-windows.cmd` with `-D_QNX_SOURCE`.  
+Evidence: `evidence/qnx/` — raw traces, QNX ELF header, build log, QEMU serial log, hashes.
+
+| Run | Source | Late | Skipped | Drops | Median | P95 | Worst slack |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `qemu-sync.ndjson` | `QNX_QEMU` | 1 | 8 | 0 | 4.77 ms | 5.59 ms | −77.89 ms |
+| `qemu-queued.ndjson` | `QNX_QEMU` | 0 | 0 | 4 | 3.86 ms | 4.69 ms | 2.49 ms |
+
+Commands:
+
+```text
+npm run analyze -- evidence/qnx/qemu-sync.ndjson evidence/qnx/qemu-queued.ndjson
+npm run verify:trace -- --input evidence/qnx/qemu-queued.ndjson --policy policies/strict-qnx.json
+```
+
+Both pass: `analyze` reports `QNX_QEMU (qnx-native)`; the strict-QNX policy exits 0; `runChecks` passes deadline arithmetic, queue bound, drop consistency, service order, controlled delay, pair configuration and kernel provenance. This is QEMU execution, not hardware; QEMU/TCG timing is virtualized.
 
 ## Analysis CLI
 
@@ -119,10 +140,10 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 ## Video
 
 - `afterimage-demo.mp4`: 165.000 s (2:45), 1920×1080, 30 fps, H.264/AAC.
-- Size: 5,495,058 bytes; SHA-256 `3BEECEF023BCBD34635CBD96D8BDFB743B3534C588FE5EF915BE022E5D0C8CF3`.
-- Screen recording of the actual Studio; narration; synthetic data labelled.
-- Audio: mean −23.0 dB, max −1.6 dB.
-- Frames checked at 20 s, 60 s, 100 s and 140 s.
+- Size: 6,288,762 bytes; SHA-256 `F280588E7C7AB325AE0E4DC19AE1AB155A504E7487EAF755C444992B9898D225`.
+- Screen-recorded Studio plus QNX 8.0 QEMU evidence; narration; synthetic and QNX provenance labelled separately.
+- Audio: mean −22.2 dB, max −1.9 dB.
+- Frames checked at 20 s, 60 s, 100 s, 125 s and 140 s.
 
 ## Visual inspection
 
@@ -136,15 +157,13 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 - Public `main`: release candidate at/after `6f85ba6` (functional candidate `ddeaf69` plus docs commits).
 - CI and Pages: **green**.
 - Public site, Studio, guided tour, Policy Builder, Interactive Failure Lab and deployed video were verified live.
-- Public video SHA-256 matches local: `3BEECEF023BCBD34635CBD96D8BDFB743B3534C588FE5EF915BE022E5D0C8CF3`.
-- Public YouTube demo: https://youtu.be/sWJ4lVCxaPU (2:45).
-- A clean clone of `ddeaf69` passed the full host suite (6 C tests, 22 unit tests, typecheck, build, 15 Playwright tests, CLI and policy checks).
-- YouTube and Devpost submission remain owner actions.
+- Public video SHA-256 matches local: `F280588E7C7AB325AE0E4DC19AE1AB155A504E7487EAF755C444992B9898D225`.
+- Public YouTube demo: https://youtu.be/BjAB0ckYWlw (2:45).
+- A clean clone of the final QNX-evidence commit is pending; the working tree has passed 25 unit, 15 browser and 6 native tests.
+- YouTube is public; Devpost submission remains an owner action.
 
 ## Not run
 
-- QNX compile (`qcc`) — no SDP/qcc.
-- QNX target/QEMU execution.
-- QNX performance capture.
-- QNX timer-resolution or hardware-scheduling verification.
+- QNX hardware execution and BSP-specific timing.
+- QNX hardware timer-resolution or scheduling verification.
 - Firefox/WebKit browser matrix.

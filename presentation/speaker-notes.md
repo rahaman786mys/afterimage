@@ -31,19 +31,19 @@
 
 - Table is computed from the fixture, not typed by hand.
 - Trade-off: 4 drops and max depth 4.
-- Limitations: one workload; no QNX target run; no universal claim.
+- Limitations: one workload; QNX QEMU verified, hardware pending; no universal claim.
 
 ## Slide 6 — The impact
 
 - The product is for the decision, not for a single demo.
-- Native path: documented QNX calls; source-complete.
+- Native path: documented QNX calls; cross-compiled and QEMU-executed.
 - Codelab makes it teachable.
 - Close on “See the evidence, not a screenshot.”
 
 ## Likely questions
 
-- **“Did it run on QNX?”** No. No SDP/target/QEMU here. The native path is source-complete; target verification is pending. The demo is labelled synthetic.
+- **“Did it run on QNX?”** Yes: QNX 8.0 x86_64 under QEMU, with raw `QNX_QEMU` traces in `evidence/qnx/`. Hardware timing is still pending. The default demo remains labelled synthetic.
 - **“Why not use System Profiler?”** It is the right raw capture tool. AFTERIMAGE is the paired experiment/investigation layer above a trace, not a replacement.
 - **“Is the queued result fair?”** Same workload and stall; queue capacity and drops are part of the queued architecture and are reported.
 - **“What is novel?”** The integrated evidence workflow: paired experiment, deadline-gap visualization, click-to-source, trade-off report. Individual techniques have prior art.
-- **“What would you do next?”** Compile/run on QNX, attach native traces, add trace-property verdicts, repeat benchmarks with order alternation.
+- **“What would you do next?”** Run on QNX hardware, attach hardware traces, repeat benchmarks with order alternation.

@@ -75,7 +75,7 @@ The worker should meet every deadline. The preview ring should fill and drop fou
 On a QNX 8.0 host:
 
 ```bash
-qcc -Vgcc_ntox86_64 -std=c11 -O2 -I native/include \
+qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -O2 -I native/include \
   native/src/main.c native/src/config.c native/src/portable.c \
   native/src/telemetry.c native/src/spsc.c native/qnx/qnx_engine.c \
   -o afterimage-run

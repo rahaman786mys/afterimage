@@ -16,24 +16,25 @@ Updated: 2026-12-14 (public release)
 - Windows 11, Node 24.19, npm 11.17, TypeScript 5.9, Vite 6.
 - CMake 4.4.4, Ninja 1.13.2, MinGW gcc/g++ 16.2.
 - Playwright 1.66 with Chrome.
-- No QNX SDP, `qcc`, authorized target or QNX QEMU.
-- `D:\BUGGGGYYYYYY\qnx-analyze` is not a QNX SDK.
+- QNX SDP 8.0.6 (`qcc` 12.2.0, x86_64), QEMU 11.1.0 on the same host.
+- No authorized QNX hardware target.
 
 ## Final verified state
 
-- `npm test`: 22/22 pass.
+- `npm test`: 25/25 pass.
 - `npm run e2e`: 15/15 pass.
 - `npm run native:test`: 6/6 pass.
 - `npm run typecheck`: pass.
-- `npm run build`: pass (JS 376.07 kB, CSS 47.44 kB).
+- `npm run build`: pass (JS 376.78 kB, CSS 47.44 kB).
 - `npm run analyze`: pass.
 - `npm run verify:trace`: exit 0 / 1 / 2 as designed.
 - 200,000-job traces: native pair 1.12 s, CLI 1.34 s, browser import 2.06 s.
+- QNX 8.0 QEMU: cross-compile pass; sync 1 late / 8 skipped; queued 0 late / 4 drops; all checks PASS.
 - Video SHA-256 matches between `afterimage-demo.mp4`, `web/public/` and the production build.
 
 ## Clean-clone validation
 
-A fresh clone of `ddeaf69` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean` passed `npm ci`, native build/test, 22 unit tests, typecheck, production build, 15 Playwright tests, CLI analysis and `verify:trace`. The docs-only commits after it do not change code or fixtures.
+A fresh clone of the final QNX-evidence commit is pending; the working tree passes 25 unit tests, 15 browser tests and 6 native tests. Evidence: `evidence/qnx/`.
 
 ## Packaging
 
@@ -50,6 +51,8 @@ Publish from Git (`git push`, a GitHub release, or `git archive`) rather than zi
 - Interactive Failure Lab, Policy Builder, incident evidence classes, guided tour.
 - Hash/deep-link synchronization; fixed Studio escape to `#/` and `#/docs`.
 - Root CLI scripts fixed to resolve repository-relative paths.
+- QNX SDP 8.0.6 cross-compile (`-D_QNX_SOURCE`) and QNX 8.0 x86_64 QEMU execution; raw traces and build evidence in `evidence/qnx/`.
+- QNX fixture pair `qnxqemu01` selectable in the Studio.
 - New screenshots, screen-recorded 2:45 video, deck PDF.
 - Final truthful status/validation docs.
 
@@ -63,15 +66,16 @@ npm run typecheck
 npm run e2e
 npm run build
 npm run analyze -- fixtures/synthetic/sync.ndjson fixtures/synthetic/queued.ndjson
-npm run verify:trace -- --input fixtures/synthetic/queued.ndjson --policy policies/realtime.json
+npm run analyze -- evidence/qnx/qemu-sync.ndjson evidence/qnx/qemu-queued.ndjson
+npm run verify:trace -- --input evidence/qnx/qemu-queued.ndjson --policy policies/strict-qnx.json
 ```
 
 ## Remaining
 
 1. Owner Devpost submission and terms acceptance.
-2. Optional QNX SDP/target/QEMU verification; see `docs/QNX-SETUP-REQUIRED.md`.
+2. Optional QNX hardware / BSP verification; QEMU evidence is complete.
 
-The public YouTube demo is live at https://youtu.be/sWJ4lVCxaPU. Devpost remains an owner-only legal/submission action.
+The public YouTube demo is live at https://youtu.be/BjAB0ckYWlw. Devpost remains an owner-only legal/submission action.
 
 ## Important files
 

@@ -179,8 +179,9 @@ function QnxDoc() {
       <span className="eyebrow">QNX 8.0 integration</span>
       <h1>Build the native experiment on QNX.</h1>
       <p className="doc-lede">
-        The native path uses documented QNX message passing and a kernel timeout covering both blocking states. It is
-        source-complete but has not been compiled or run on QNX in this environment.
+        The native path uses documented QNX message passing and a kernel timeout covering both blocking states. It was
+        cross-compiled with QNX SDP 8.0.6 and executed on QNX 8.0 x86_64 under QEMU. Raw QNX_QEMU evidence is in
+        <code>evidence/qnx/</code>; QNX hardware is not claimed.
       </p>
 
       <h2>Evidence map</h2>
@@ -193,7 +194,7 @@ function QnxDoc() {
 
       <h2>Build</h2>
       <pre><code>{`# on a QNX 8.0 host with the SDP environment sourced
-qcc -Vgcc_ntox86_64 -std=c11 -O2 \\
+qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -O2 \\
   -I native/include \\
   native/src/main.c native/src/config.c native/src/portable.c \\
   native/src/telemetry.c native/src/spsc.c native/qnx/qnx_engine.c \\
@@ -222,7 +223,7 @@ qcc -Vgcc_ntox86_64 -std=c11 -O2 \\
 
       <h2>Not claimed</h2>
       <ul>
-        <li>No QNX compile or target execution has been verified in this environment.</li>
+        <li>QNX 8.0 was cross-compiled and executed under QEMU; hardware timing is not verified.</li>
         <li>No kernel scheduling state is invented for the portable trace.</li>
         <li>QEMU timing is not presented as hardware performance.</li>
       </ul>
@@ -268,7 +269,7 @@ function MethodDoc() {
       <ul>
         <li>The portable backend is a deterministic model of the experiment, not the QNX kernel.</li>
         <li>The queued result is workload-specific; it is not a universal architecture recommendation.</li>
-        <li>The native engine has not been verified on QNX in this environment.</li>
+        <li>The native engine has been cross-compiled and executed under QNX 8.0 QEMU; hardware timing is not verified.</li>
         <li>No exact deterministic replay of the OS is attempted; only recorded traces and scenario reproduction.</li>
         <li>No cloud, account, or AI service is required. Analysis is local.</li>
       </ul>

@@ -2,7 +2,7 @@
 
 ## Environment
 
-- **No QNX SDP, qcc, target hardware or QNX QEMU is present on this machine.** The native QNX path has not been compiled or executed. No QNX performance number, screenshot or trace is claimed.
+- **No QNX hardware target is present on this machine.** The native path was cross-compiled with QNX SDP 8.0.6 and executed under QNX 8.0 QEMU; the raw `QNX_QEMU` traces are in `evidence/qnx/`. QEMU/TCG timing is virtualized, and no hardware performance number is claimed.
 - The runnable demo uses the portable deterministic simulator and is labelled `SYNTHETIC`.
 
 ## Model boundaries

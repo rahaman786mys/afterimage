@@ -37,7 +37,7 @@ On a QNX 8.0 host (`--backend auto` selects native there; explicit `--backend qn
 
 ```bash
 source /path/to/qnx800/qnxsdp-env.sh
-qcc -Vgcc_ntox86_64 -std=c11 -O2 -I native/include \
+qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -O2 -I native/include \
   native/src/main.c native/src/config.c native/src/portable.c \
   native/src/telemetry.c native/src/spsc.c native/qnx/qnx_engine.c \
   -o afterimage-run
@@ -74,7 +74,9 @@ node media/record-tour.mjs        # raw 165 s screen tour in media/tour/
 node scripts/render-presentation.mjs  # deck PNGs + PDF
 ```
 
-The final video is already checked in. Regenerating narration uses `media/cues.json` and `media/tts.py`; the screen-recording and encode steps are manual and not automated.
+The final video is already checked in. Regenerating narration uses `media/cues.json` with `media/tts-edge.py` (edge-tts) or `media/tts.py` (Kokoro); the screen-recording and encode steps are manual and not automated.
+
+QNX evidence is built and run separately; see `native/build-qnx-windows.cmd` and [`docs/QNX-SETUP-REQUIRED.md`](QNX-SETUP-REQUIRED.md).
 
 ## Troubleshooting
 

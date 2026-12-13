@@ -4,13 +4,15 @@ Updated: 2026-12-14 (public release)
 
 ## Status
 
-**PUBLIC RELEASE — HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
+**PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 
 - Public repository: https://github.com/rahaman786mys/afterimage
 - Public `main`: release candidate at/after `6f85ba6` (functional candidate `ddeaf69` plus docs commits).
 - Public site: https://rahaman786mys.github.io/afterimage/
 - Pages deployment: **success**; live video, tour, lab and policy views verified.
-- No QNX SDP, `qcc`, authorized target or QNX QEMU exists on this host.
+- QNX SDP 8.0.6 installed at `C:\Users\rhmna\qnx800`; `qcc` 12.2.0 cross-compiles the native engine.
+- QNX 8.0 x86_64 executed under QEMU 11.1.0; raw `QNX_QEMU` traces are in `evidence/qnx/`.
+- QNX hardware and BSP-specific timing are not tested.
 
 ## Completed
 
@@ -28,8 +30,9 @@ Updated: 2026-12-14 (public release)
 - Interactive Failure Lab in the browser, differentially tested against the native fixtures.
 - Hash/deep-link synchronization, including leaving Studio for the site/docs.
 - Screen-recorded 2:45 demo; current screenshots; 6-slide deck and PDF.
-- 22 analysis/policy/simulation/incident tests; 15 Playwright tests; 6 C tests.
+- 25 analysis/policy/simulation/incident/QNX-evidence tests; 15 Playwright tests; 6 C tests.
 - 200,000-job traces verified end-to-end (limit, search, selection, rendering).
+- QNX SDP 8.0.6 cross-compile and QNX 8.0 QEMU execution; raw traces, ELF header and build log in `evidence/qnx/`.
 - Public CI and Pages runs: success.
 
 ## Current verified state
@@ -41,18 +44,20 @@ Updated: 2026-12-14 (public release)
 | Unit tests (Vitest) | 22 / 22 pass |
 | Playwright (Chromium + axe) | 15 / 15 pass |
 | Production build | Pass |
-| JS / CSS | 376.07 kB / 47.44 kB |
+| JS / CSS | 376.78 kB / 47.44 kB |
 | 200,000-job native pair generation | 1.12 s |
 | 200,000-job CLI analysis | 1.34 s |
 | 200,000-job browser import | 2.06 s |
 | Public video SHA-256 | matches local |
-| QNX compile/target | **Not run** |
+| QNX 8.0 cross-compile | Pass (`qcc` 12.2.0, x86_64) |
+| QNX 8.0 QEMU execution | Pass (`QNX_QEMU`, 400-job pair) |
+| QNX hardware | **Not run** |
 
 ## Remaining
 
 1. Owner Devpost submission and terms acceptance.
 2. Final legal/publication approval for the Devpost entry.
-3. Optional QNX SDP 8.0 / target / QEMU verification; see `docs/QNX-SETUP-REQUIRED.md`.
+3. Optional QNX hardware / BSP verification; QEMU evidence is in `evidence/qnx/`.
 4. Optional P1: multi-pair baseline diffing, a full benchmark suite.
 
 ## Commands that work
@@ -97,10 +102,10 @@ node scripts/render-presentation.mjs
 
 ## Known limitations
 
-- No QNX SDK/target/QEMU; no native run.
-- Synthetic data is not QNX evidence.
+- QNX 8.0 x86_64 was verified under QEMU; hardware targets and BSP-specific timing remain unverified.
+- Synthetic data is not QNX evidence; the QNX QEMU traces are separately labelled `QNX_QEMU`.
+- QEMU/TCG timing includes emulation and is not a hardware benchmark.
 - Results are workload-specific; no universal architecture winner.
-- QNX timer resolution, scheduling and boot behavior are unverified.
 - Firefox/WebKit are not part of the current verification run.
 
 ## Human-only requirements

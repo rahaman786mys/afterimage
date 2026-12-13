@@ -10,9 +10,9 @@ This describes the checked-in `afterimage-demo.mp4` (165.000 s, 1920×1080, 30 f
 | 4 | 0:42–1:00 | 18 s | Trace Explorer; click the late gap, inspector opens | Job 160: 83.02 ms response, −75.02 ms slack. |
 | 5 | 1:00–1:14 | 14 s | Execution timeline; skipped releases and queued drops | The timeline separates a late job from a skipped release. |
 | 6 | 1:14–1:20 | 6 s | Comparison view; response and drop trade-off | The queued run keeps deadlines at a measured cost. |
-| 7 | 1:20–1:40 | 20 s | Experiment view; exact native command generation | One command, one schema, one seed; output is synthetic. |
-| 8 | 1:40–2:00 | 20 s | Public QNX source; TimerTimeout and MsgSend | Native path is source-complete; target verification is pending. |
-| 9 | 2:00–2:20 | 20 s | Evidence checks and policy view | Method, provenance, checks and limits in one report. |
+| 7 | 1:20–1:40 | 20 s | Current Experiment view; generated command and interactive lab | One command, one schema; host model and QNX QEMU use the same experiment. |
+| 8 | 1:40–2:00 | 20 s | QNX QEMU evidence card; boot log, run header, sync/queued summaries | QNX SDP 8.0.6 cross-compiled; the native engine ran on QNX 8.0 QEMU. |
+| 9 | 2:00–2:20 | 20 s | QNX Evidence view; all independent checks PASS | Method, provenance, checks and limits; hardware timing is pending. |
 | 10 | 2:20–2:35 | 15 s | Codelab | Move a blocking preview off a periodic worker. |
 | 11 | 2:35–2:45 | 10 s | Return to homepage; closing thesis | See the evidence, not a screenshot. |
 
@@ -23,14 +23,14 @@ Total: **165 s**. Times match `media/cues.json` and `media/record-tour.mjs`.
 - [x] Screen-recorded from the actual Studio at 1920×1080, 30 fps.
 - [x] `SYNTHETIC` provenance visible in the Studio scenes.
 - [x] Job 160 selected; inspector and timeline shown.
-- [x] Experiment command, evidence checks and codelab shown.
-- [x] QNX source shown with “target verification pending”; no fake target run.
+- [x] Experiment command, QNX QEMU evidence and codelab shown.
+- [x] QNX 8.0 QEMU execution shown; no fake target run.
 - [x] Narration generated from `media/cues.json` and mixed.
-- [x] Encoded H.264/AAC, 165.000 s, 5,495,058 bytes.
+- [x] Encoded H.264/AAC, 165.000 s, 6,288,762 bytes.
 - [x] Frames checked at 20 s, 60 s, 100 s and 140 s.
-- [x] Public YouTube upload: https://youtu.be/sWJ4lVCxaPU
+- [x] Public YouTube upload: https://youtu.be/BjAB0ckYWlw
 
 ## Not included
 
-- A terminal B-roll of the portable engine; the Studio experiment view and evidence report carry that information.
-- A QNX hardware/QEMU run. It cannot be captured without a QNX SDP, target or QEMU; the native source is shown with explicit pending status.
+- A terminal B-roll of the portable engine; the Studio experiment view and QNX evidence card carry that information.
+- A QNX hardware run. Hardware timing and BSP-specific scheduling are not tested; QNX QEMU execution is shown.

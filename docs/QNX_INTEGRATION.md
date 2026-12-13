@@ -1,6 +1,6 @@
 # QNX 8.0 integration
 
-> **Status: source-complete, target-unverified.** No QNX SDP, qcc, target or QNX QEMU is available in this environment. The native path has not been compiled or run here. Do not treat the synthetic fixtures as QNX evidence.
+> **Status: QNX CROSS-COMPILED and QNX 8.0 QEMU EXECUTED (x86_64). Hardware pending.** QNX SDP 8.0.6 (`qcc` 12.2.0) cross-compiled the engine, and it ran on QNX 8.0 under QEMU 11.1.0. Raw `QNX_QEMU` traces, the ELF header, build log and serial capture are in [`evidence/qnx/`](../evidence/qnx/). Synthetic fixtures remain synthetic; hardware timing is not claimed.
 
 ## What the native engine actually does
 
@@ -68,7 +68,7 @@ The schema is identical to the portable backend, so the Studio can import both. 
 ## Build and run
 
 ```bash
-qcc -Vgcc_ntox86_64 -std=c11 -O2 -I native/include \
+qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -O2 -I native/include \
   native/src/main.c native/src/config.c native/src/portable.c \
   native/src/telemetry.c native/src/spsc.c native/qnx/qnx_engine.c \
   -o afterimage-run
@@ -98,4 +98,4 @@ qcc -Vgcc_ntox86_64 -std=c11 -O2 -I native/include \
 - `clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, …)` is used for absolute releases; verify wake latency on the target.
 - `busy_work_ns` uses `clock_gettime` in a loop; measure its overhead on the target.
 - The service is a single thread; no multi-threaded resource-manager behaviour is claimed.
-- The native trace has not been captured; reviewers should treat QNX performance as unmeasured until a target run is attached.
+- The QNX QEMU trace is captured in `evidence/qnx/`; reviewers should treat QNX hardware performance as unmeasured until a hardware run is attached.

@@ -8,7 +8,8 @@ Tree: public `main` at/after `6f85ba6`; functional candidate `ddeaf69` plus docs
 - Windows 11, Node 24.19, npm 11.17, TypeScript 5.9, Vite 6.
 - CMake 4.4.4, Ninja 1.13.2, MinGW gcc/g++ 16.2.
 - Playwright 1.66, Chromium/Chrome.
-- No QNX SDP, `qcc`, authorized target or QNX QEMU.
+- QNX SDP 8.0.6 (`qcc` 12.2.0, x86_64) and QEMU 11.1.0 on the same host.
+- No authorized QNX hardware target.
 
 ## Commands and result
 
@@ -16,7 +17,7 @@ Tree: public `main` at/after `6f85ba6`; functional candidate `ddeaf69` plus docs
 |---|---|---|
 | Native C tests | `npm run native:test` | 6/6 pass |
 | TypeScript strict | `npm run typecheck` | pass |
-| Unit tests | `npm test` | 22/22 pass |
+| Unit tests | `npm test` | 25/25 pass |
 | Browser + axe | `npm run e2e` | 15/15 pass |
 | Production build | `npm run build` | pass |
 | Regression pass | `npm run verify:trace -- --input fixtures/synthetic/queued.ndjson --policy policies/realtime.json` | exit 0 |
@@ -40,9 +41,9 @@ The 200,000-job import used two 111–120 MB traces. Search for job 199,999 retu
 
 ## Media
 
-- `afterimage-demo.mp4`: 165.000 s, 1920×1080, 30 fps, H.264/AAC, 5,495,058 bytes.
-- Public YouTube: https://youtu.be/sWJ4lVCxaPU.
-- SHA-256: `3BEECEF023BCBD34635CBD96D8BDFB743B3534C588FE5EF915BE022E5D0C8CF3`.
+- `afterimage-demo.mp4`: 165.000 s, 1920×1080, 30 fps, H.264/AAC, 6,288,762 bytes.
+- Public YouTube: https://youtu.be/BjAB0ckYWlw.
+- SHA-256: `F280588E7C7AB325AE0E4DC19AE1AB155A504E7487EAF755C444992B9898D225`.
 - Production build contains the same video hash.
 - Deck PDF regenerated from six 1280×720 slides.
 - Current screenshots at 1440 and responsive 1024/768/390.
@@ -54,29 +55,29 @@ The 200,000-job import used two 111–120 MB traces. Search for job 199,999 retu
 - Root `npm run analyze` and `npm run verify:trace` resolve paths from the repository root.
 - Stopped-guarded large-array scans keep 200,000-job imports responsive.
 
+## QNX 8.0 validation
+
+| Check | Result |
+|---|---|
+| QNX SDP 8.0.6 install | Pass |
+| `qcc` cross-compile, x86_64 | Pass (`-D_QNX_SOURCE`) |
+| QNX 8.0 QEMU boot | Pass |
+| Paired sync/queued run | Pass; raw `QNX_QEMU` traces |
+| Independent checks | All PASS, including kernel provenance |
+| QNX hardware | **Not run** |
+
+Toolchain: `qcc` 12.2.0, target `gcc_ntox86_64`. Target: QNX 8.0 x86_64 under QEMU 11.1.0, 2 vCPU, 1 GiB RAM, TCG. Evidence: `evidence/qnx/` (traces, ELF header, build log, serial log, hashes).
+
 ## Clean-clone validation
 
-A fresh clone of `ddeaf69` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean` passed:
-
-- `npm ci`
-- `npm run native:build` and `npm run native:test` (6/6)
-- `npm test` (22/22)
-- `npm run typecheck`
-- `npm run build`
-- `npm run e2e` (15/15)
-- `npm run analyze`
-- `npm run verify:trace` (exit 0)
-- Production video SHA-256 matched `web/public/afterimage-demo.mp4`
-
-Subsequent docs-only commits change no application code or fixtures.
+A fresh clone of the final QNX-evidence commit is pending; the working tree passed 25 unit tests, 15 browser tests, 6 native tests, typecheck and build.
 
 ## Known unverified
 
-- QNX cross-compilation.
-- QNX target/QEMU execution.
-- QNX timer resolution and hardware timing.
+- QNX hardware execution and BSP-specific timing.
+- QNX hardware timer resolution and scheduling.
 - Firefox/WebKit.
 
 ## Honesty
 
-All bundled timings are synthetic portable-simulator results. No QNX measurement is claimed. The public site now serves this release; CI and Pages are green.
+The bundled synthetic fixtures remain synthetic and are not QNX evidence. The separate `QNX_QEMU` traces were produced by the native engine under QEMU and pass every check. No QNX hardware performance claim is made; QEMU/TCG timing is virtualized. The public site serves this release; CI and Pages are green.

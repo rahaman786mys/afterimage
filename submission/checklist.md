@@ -1,12 +1,12 @@
 # Submission checklist
 
-Status: **PUBLIC RELEASE — HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
+Status: **PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 
 ## Completed and verified
 
 - [x] Public product name/tagline/category selected.
 - [x] Host engine builds with CMake; 6 C tests pass.
-- [x] Web app type-checks; 22 analysis/policy/simulation/incident tests pass.
+- [x] Web app type-checks; 25 analysis/policy/simulation/incident/QNX-evidence tests pass.
 - [x] Production build succeeds.
 - [x] 15 Playwright tests pass (homepage, studio, late job, import, lab, evidence checks, policy builder, deep link, hash navigation, Studio exit links, guided tour, viewports, axe).
 - [x] Paired fixtures: sync 1 late/8 skipped; queued 0 late/4 drops.
@@ -16,26 +16,27 @@ Status: **PUBLIC RELEASE — HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING*
 - [x] 16:9 HTML/PDF deck (6 slides).
 - [x] 2:45 screen-recorded demo, locally and publicly verified.
 - [x] Current screenshots and 200,000-job trace validation.
+- [x] QNX SDP 8.0.6 cross-compile (`qcc` 12.2.0, x86_64).
+- [x] QNX 8.0 x86_64 QEMU execution; raw `QNX_QEMU` traces in `evidence/qnx/`.
+- [x] QNX pair selectable in the Studio (`qnxqemu01`) and all checks PASS.
 - [x] Branding: logo, favicon, social preview.
 - [x] Submission copy, evidence map, judge Q&A.
 
 ## Implemented but unverified
 
-- [ ] Native QNX 8.0 compile (no qcc/SDP).
-- [ ] Native QNX target/QEMU execution (no target/QEMU).
-- [ ] Actual QNX scheduling capture.
-- [ ] QNX raw NDJSON pair.
+- [ ] QNX hardware execution and BSP-specific timing.
+- [ ] QNX hardware timer resolution and scheduling.
 
 ## Requires user action
 
 - [x] Public GitHub repository `rahaman786mys/afterimage` at/after public HEAD `6f85ba6`.
 - [x] Confirm GitHub About shows Apache-2.0 (detected).
 - [x] Push the release candidate; Pages deployed; live tour/lab/policy/video verified.
-- [x] Upload the final video publicly to YouTube: https://youtu.be/sWJ4lVCxaPU
+- [x] Upload the final video publicly to YouTube: https://youtu.be/BjAB0ckYWlw
 - [ ] Create the Devpost project and paste the submission copy.
 - [x] Codelab URL available: https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md.
 - [ ] Accept the official terms and submit.
-- [ ] Optional: install QNX SDP/QEMU and replace synthetic evidence with measured QNX traces.
+- [ ] Optional: QNX hardware/BSP verification; QEMU evidence is already captured in `evidence/qnx/`.
 
 ## Before pressing Submit
 
@@ -43,10 +44,10 @@ Status: **PUBLIC RELEASE — HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING*
 - [x] CI `host` job runs `npm ci`, tests, typecheck and build (green on the current public commit).
 - [x] `native/build` is not committed; build instructions work.
 - [x] Local demo video shows the running Studio, uses current 2.05 ms values, and clearly labels synthetic data.
-- [x] YouTube upload is public: https://youtu.be/sWJ4lVCxaPU
+- [x] YouTube upload is public: https://youtu.be/BjAB0ckYWlw
 - [ ] Devpost video field points to the public YouTube URL.
 - [x] Pages deployed; tour/lab/policy/incident views verified on the live site.
-- [x] No QNX execution is claimed.
+- [x] QNX QEMU execution is backed by `evidence/qnx/`; no QNX hardware claim is made.
 - [ ] Links in README/Devpost resolve.
 - [ ] Devpost category = Developer Tooling & Host Tools.
 - [ ] Codelab bonus field points to the tutorial.

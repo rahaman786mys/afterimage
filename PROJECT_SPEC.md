@@ -34,7 +34,7 @@ A continuous original drawing is divided into 400 segments, one per scheduled jo
 1. Website with a real paired hero visualization.
 2. Studio: Overview, Experiment, Trace Explorer, Comparison, Evidence, Documentation.
 3. Portable host demo with synthetic fixtures (clearly labelled).
-4. Native QNX engine (source-complete, unverified here).
+4. Native QNX engine (cross-compiled; QNX 8.0 QEMU verified; hardware unverified).
 5. Experiment Lab generating exact native commands and loading presets.
 6. Evidence reports: JSON, CSV, print/PDF, screenshots.
 7. Codelab: Move a Blocking Preview Off a QNX Periodic Worker.

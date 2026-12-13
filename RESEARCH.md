@@ -54,7 +54,7 @@ No claim is made that any single technique is unprecedented. The contribution is
 
 ## Unverified assumptions
 
-- The QNX 8.0 engine has not been compiled or run on QNX here. The source uses documented APIs, but target behaviour (timer resolution, actual scheduling, QEMU timing) is unverified.
+- The QNX 8.0 engine was cross-compiled with QNX SDP 8.0.6 and executed on QNX 8.0 x86_64 under QEMU. QEMU/TCG timing and hardware-specific scheduling remain unverified; see `evidence/qnx/`.
 - The portable simulator is a model, not a kernel. Its numbers are synthetic and labelled as such.
 - No claim that queued mode is universally better. Results depend on workload, deadline, service delay, queue capacity and drop policy.
 

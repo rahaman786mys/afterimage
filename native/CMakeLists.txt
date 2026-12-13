@@ -16,6 +16,7 @@ add_executable(afterimage-run ${AFTERIMAGE_SOURCES})
 target_include_directories(afterimage-run PRIVATE include)
 
 if(QNX)
+    add_compile_definitions(_QNX_SOURCE)
     target_sources(afterimage-run PRIVATE qnx/qnx_engine.c)
     target_link_libraries(afterimage-run PRIVATE m)
 else()

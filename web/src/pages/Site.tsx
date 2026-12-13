@@ -83,7 +83,7 @@ export function Site() {
                 <Play size={11} /> Watch the 2:45 product demo
               </a>
               <p className="hero__note">
-                The bundled demo is a <strong>synthetic portable-simulator</strong> trace, not QNX hardware evidence.
+                The bundled demo is a <strong>synthetic portable-simulator</strong> trace. A separate QNX 8.0 QEMU pair is selectable in the Studio as <code>qnxqemu01</code>.
                 The native QNX engine and build instructions are in the repository.
               </p>
             </div>

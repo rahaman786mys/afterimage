@@ -1,6 +1,6 @@
 # BENCHMARKS
 
-All numbers below were measured on this development host on 2026-12-13. They describe the **portable simulator and web build**, not QNX. No QNX timing is claimed.
+All numbers below were measured on this development host on 2026-12-13. They describe the **portable simulator and web build**, not QNX hardware. A separate QNX 8.0 QEMU run is included below; it is virtualized and is not a hardware benchmark. No QNX hardware timing is claimed.
 
 ## Host
 
@@ -42,6 +42,17 @@ Measured on the host with the portable engine and the current parser. Browser im
 
 Native generation is wall time for both the sync and queued traces on this host. CLI analysis includes `tsx` startup. Browser import includes file read, parse, metrics and initial render in the Studio. The 200,000-job browser import used two 111–120 MB traces under the 128 MB per-file cap; 2,400 visible segments are the 1,200-per-architecture downsampling. Search for job 199,999 and table selection were verified. The parser cap is 1,000,000 lines.
 
+## QNX 8.0 QEMU run
+
+Native engine cross-compiled with QNX SDP 8.0.6 (`qcc` 12.2.0, `gcc_ntox86_64`) and executed on QNX 8.0 x86_64 under QEMU 11.1.0 (2 vCPU, 1 GiB RAM, TCG).
+
+| Trace | Late | Skipped | Drops | Median | P95 | P99 | Worst slack |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `evidence/qnx/qemu-sync.ndjson` | 1 | 8 | 0 | 4.77 ms | 5.59 ms | 5.84 ms | −77.89 ms |
+| `evidence/qnx/qemu-queued.ndjson` | 0 | 0 | 4 | 3.86 ms | 4.69 ms | 4.96 ms | 2.49 ms |
+
+This is real QNX execution (`"source": "QNX_QEMU"`), but QEMU/TCG timing includes emulation. It is not a hardware performance claim. Raw traces, the ELF header, build log and serial capture are in `evidence/qnx/`.
+
 ## Analysis CLI
 
 Command:
@@ -67,9 +78,9 @@ The browser reuses the same analysis module without process startup.
 
 | Asset | Size |
 |---|---:|
-| JavaScript | 376,070 B |
+| JavaScript | 376,780 B |
 | CSS | 47,440 B |
-| Total `web/dist` (includes video, fonts, fixtures, source maps) | 8.84 MB |
+| Total `web/dist` (includes video, fonts, fixtures, source maps) | 10.03 MB |
 
 ## Native C tests
 
