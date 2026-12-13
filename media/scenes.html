@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{--bg:#0a0e13;--surface:#121922;--line:#263546;--text:#f3f5f1;--muted:#a7b4c4;--dim:#7d8ea1;--cyan:#61e4dc;--amber:#ffc36b;--coral:#ff796e;--mono:'Cascadia Code',Consolas,monospace;--sans:'Segoe UI',system-ui,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#05080b;color:var(--text);font-family:var(--sans)}
+  .scene{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--bg);page-break-after:always;margin:0 auto 20px}
+  .scene:before{content:'';position:absolute;inset:0;background:radial-gradient(1100px 620px at 80% 5%,rgba(97,228,220,.07),transparent 65%),radial-gradient(900px 620px at 5% 95%,rgba(255,121,110,.045),transparent 65%)}
+  .scene:after{content:'';position:absolute;inset:38px;border:1px solid rgba(38,53,70,.6);pointer-events:none}
+  .content{position:relative;z-index:2;height:100%;padding:78px 92px;display:flex;flex-direction:column}
+  .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px}
+  .brand{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:14px;letter-spacing:.22em}
+  .brand svg{width:38px;height:38px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  h1{font-size:112px;line-height:.9;letter-spacing:-.06em;font-weight:500;margin:0 0 26px}
+  h1 em{font-style:italic;color:var(--coral)}
+  h2{font-size:64px;line-height:.96;letter-spacing:-.045em;font-weight:500;margin:0 0 16px}
+  p{color:var(--muted);font-size:24px;line-height:1.5;margin:0}
+  .grid{display:grid;grid-template-columns:1.02fr 1.1fr;gap:56px;align-items:center;flex:1}
+  .shot{border:1px solid var(--line);background:#0b121a;box-shadow:0 40px 120px rgba(0,0,0,.5);overflow:hidden}
+  .shot img{display:block;width:100%;height:auto}
+  .shot .cap{display:flex;justify-content:space-between;padding:9px 12px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--dim)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+  .chip{border:1px solid var(--line);padding:7px 10px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .chip.bad{border-color:rgba(255,121,110,.45);color:var(--coral)}
+  .chip.warn{border-color:rgba(255,195,107,.4);color:var(--amber)}
+  .chip.good{border-color:rgba(97,228,220,.35);color:var(--cyan)}
+  .bottom{position:absolute;left:92px;right:92px;bottom:54px;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim)}
+  .metrics{display:flex;gap:44px;margin-top:34px}
+  .metric span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+  .metric b{font-size:48px;font-weight:500;letter-spacing:-.03em}
+  .terms{font-family:var(--mono);font-size:13px;line-height:1.9;background:#070c11;border:1px solid var(--line);padding:30px 34px;white-space:pre-wrap;color:#cbd5e1}
+  .terms .c{color:var(--cyan)} .terms .r{color:var(--coral)} .terms .a{color:var(--amber)} .terms .d{color:var(--dim)}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .code{font-family:var(--mono);font-size:15px;line-height:1.95;background:#070c11;border:1px solid var(--line);padding:28px 32px;white-space:pre;color:#cbd5e1}
+  .code .c{color:var(--cyan)} .code .r{color:var(--coral)} .code .a{color:var(--amber)} .code .d{color:var(--dim)}
+  .note{font-family:var(--mono);font-size:11px;line-height:1.7;color:var(--dim);border-left:2px solid var(--line);padding-left:14px;max-width:640px}
+  .closing{display:flex;flex-direction:column;justify-content:center;height:100%}
+  .closing h1{font-size:130px;max-width:1400px}
+  .closing p{font-size:30px;max-width:1100px}
+  .closing .chips{margin-top:32px}
+  .section-title{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}
+  .section-title h2{font-size:54px;margin:0}
+  .section-title span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim)}
+  .lower{display:flex;justify-content:space-between;gap:40px;margin-top:18px}
+  .lower .note{max-width:900px}
+</style>
+</head>
+<body>
+
+<section class="scene" id="s1">
+  <div class="content">
+    <div class="top"><div class="brand"><svg viewBox="0 0 44 44"><path d="M7 35 L21 7 L35 35" fill="none" stroke="#61E4DC" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 35 L26 7 L40 35" fill="none" stroke="#FF796E" stroke-width="1.3" stroke-linejoin="round" opacity=".6"/><path d="M16 27 H34" stroke="#F3F5F1" stroke-width="1.3" opacity=".85"/></svg> AFTERIMAGE</div><div class="kicker">QNX 8.0 · real-time observatory</div></div>
+    <div class="grid" style="grid-template-columns:1fr 1.15fr">
+      <div>
+        <h1>See the deadline you <em>missed.</em></h1>
+        <p style="max-width:760px">Explore how software architecture changes real-time behavior on QNX 8.0. One controlled service stall. Two synchronized executions.</p>
+        <div class="chips"><span class="chip bad">1 missed deadline</span><span class="chip warn">8 skipped releases</span><span class="chip good">4 preview drops · 0 late</span></div>
+      </div>
+      <div class="shot"><img src="../assets/screenshots/stroke-pair-1440.png" alt="paired strokes"><div class="cap"><span>LIVE STUDIO · PAIRED STROKE</span><span>SYNTHETIC FIXTURE</span></div></div>
+    </div>
+    <div class="bottom"><span>AFTERIMAGE / 01 — THE HOOK</span><span>SYNTHETIC EXAMPLE · NOT QNX EVIDENCE</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s2">
+  <div class="content">
+    <div class="top"><div class="brand">AFTERIMAGE</div><div class="kicker">02 — The problem</div></div>
+    <h2 style="margin-top:18px">A missed deadline is rarely a missing line of code.</h2>
+    <p style="max-width:1500px">It is a shape in time: a worker blocked on an optional preview, a release that never started, a queue that absorbed the delay but discarded the result.</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px">
+      <div style="border:1px solid var(--line);padding:30px;min-height:250px"><div class="mono" style="color:var(--cyan);font-size:30px;margin-bottom:24px">⟂</div><h3 style="font-size:28px;margin:0 0 10px;font-weight:500">The wait is invisible</h3><p style="font-size:17px"><code>MsgSend</code> blocks in <code>SEND</code> or <code>REPLY</code>. When an optional service stalls, the worker looks idle in a log and late at the deadline.</p></div>
+      <div style="border:1px solid var(--line);padding:30px;min-height:250px"><div class="mono" style="color:var(--cyan);font-size:30px;margin-bottom:24px">◌</div><h3 style="font-size:28px;margin:0 0 10px;font-weight:500">The timeline lies by omission</h3><p style="font-size:17px">A skipped release is not a slow job. It is a scheduled job that never ran. Conflating the two hides the overrun policy and the real failure rate.</p></div>
+      <div style="border:1px solid var(--line);padding:30px;min-height:250px"><div class="mono" style="color:var(--cyan);font-size:30px;margin-bottom:24px">⇄</div><h3 style="font-size:28px;margin:0 0 10px;font-weight:500">“Decouple it” is not free</h3><p style="font-size:17px">A bounded queue can protect the worker, but it can also drop previews, increase preview age, and move the failure to another requirement.</p></div>
+    </div>
+    <div class="bottom"><span>AFTERIMAGE / 02 — THE PROBLEM</span><span>REAL-TIME FAILURES ARE INTERACTION FAILURES.</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <div class="content">
+    <div class="top"><div class="brand">AFTERIMAGE</div><div class="kicker">03 — Studio overview</div></div>
+    <div class="section-title"><h2>A stall becomes a gap.</h2><span>DEMO01 · 400 JOBS · 10 MS · 8 MS DEADLINE</span></div>
+    <div class="shot"><img src="../assets/screenshots/studio-overview-1440.png" alt="Studio overview"><div class="cap"><span>STUDIO · OVERVIEW</span><span>SYNTHETIC / PORTABLE SIMULATOR</span></div></div>
+    <div class="bottom"><span>AFTERIMAGE / 03 — STUDIO</span><span>ONE LATE JOB · EIGHT SKIPPED RELEASES</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <div class="content">
+    <div class="top"><div class="brand">AFTERIMAGE</div><div class="kicker">04 — Investigation</div></div>
+    <div class="section-title"><h2>Every gap has a record.</h2><span>JOB 160 · 83.02 MS RESPONSE · −75.02 MS SLACK</span></div>
+    <div class="split">
+      <div class="shot"><img src="../assets/screenshots/studio-explorer-1440.png" alt="Trace explorer"><div class="cap"><span>TRACE EXPLORER</span><span>CLICK THE GAP</span></div></div>
+      <div class="shot"><img src="../assets/screenshots/explorer-grid-1440.png" alt="Inspector"><div class="cap"><span>INSPECTOR · PAIRED RECORDS</span><span>SYNTHETIC</span></div></div>
+    </div>
+    <div class="lower"><div class="note">Observed: sync finished 75.02 ms after its deadline. The request overlapped an 80 ms service delay. Calculated: response 83.02 ms, slack −75.02 ms. The queued worker completed in 2.00 ms. No kernel causation is claimed.</div><div class="chip bad">OBSERVED + CALCULATED</div></div>
+    <div class="bottom"><span>AFTERIMAGE / 04 — INVESTIGATION</span><span>GAP → TIMELINE → INSPECTOR → RAW RECORD</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s5">
+  <div class="content">
+    <div class="top"><div class="brand">AFTERIMAGE</div><div class="kicker">05 — Timeline &amp; comparison</div></div>
+    <div class="section-title"><h2>The timeline separates failures.</h2><span>THE COMPARISON PRICES THE TRADE-OFF</span></div>
+    <div class="split">
+      <div class="shot"><img src="../assets/screenshots/studio-timeline-1440.png" alt="Execution timeline"><div class="cap"><span>TIMELINE · SYNC + QUEUED</span><span>1 LATE · 8 SKIPPED</span></div></div>
+      <div class="shot"><img src="../assets/screenshots/studio-comparison-1440.png" alt="Comparison"><div class="cap"><span>COMPARISON · SAME WORKLOAD</span><span>0 LATE · 4 DROPS</span></div></div>
+    </div>
+    <div class="bottom"><span>AFTERIMAGE / 05 — RESULTS</span><span>THE QUEUED WORKER KEEPS THE DEADLINE; PREVIEWS PAY.</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s6">
+  <div class="content">
+    <div class="top"><div class="brand">AFTERIMAGE</div><div class="kicker">06 — Host run · synthetic</div></div>
+    <div class="section-title"><h2>One command. One schema.</h2><span>PORTABLE SIMULATOR · NOT QNX</span></div>
+    <div class="terms"><span class="d">$</span> ./afterimage-run --mode sync --pair-id demo01 --stall-ms 80 --out sync.ndjson
+<span class="d">$</span> ./afterimage-run --mode queued --pair-id demo01 --stall-ms 80 --out queued.ndjson
+
+<span class="c">sync</span>    400 jobs · <span class="r">1 late</span> · <span class="a">8 skipped</span> · median 3.02 ms · worst slack −75.02 ms
+<span class="c">queued</span>  400 jobs · <span class="c">0 late</span> · 0 skipped · <span class="a">4 preview drops</span> · max depth 4 · median 2.00 ms
+
+<span class="d">source: SYNTHETIC · portable simulator · no QNX target on this host</span></div>
+    <p style="font-size:18px;margin-top:18px">Same CLI and NDJSON contract on the QNX path. The source category is never silently upgraded.</p>
+    <div class="bottom"><span>AFTERIMAGE / 06 — REPRODUCE</span><span>ONE SEED · ONE WORKLOAD · ONE CONTRACT</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s7">
+  <div class="content">
+    <div class="top"><div class="brand">AFTERIMAGE</div><div class="kicker">07 — Native QNX path</div></div>
+    <div class="section-title"><h2>Real QNX code. Target verification pending.</h2><span>native/qnx/qnx_engine.c</span></div>
+    <div class="split">
+      <div class="code"><span class="d">/* service */</span>
+<span class="c">ChannelCreate</span>(0);
+<span class="c">MsgReceive</span>(chid, &amp;req, ...);
+<span class="c">MsgReply</span>(rc, 0, &amp;reply, ...);
+
+<span class="d">/* bounded client wait */</span>
+<span class="a">TimerTimeout</span>(CLOCK_MONOTONIC,
+  <span class="a">_NTO_TIMEOUT_SEND</span> | <span class="a">_NTO_TIMEOUT_REPLY</span>,
+  NULL, &amp;timeout, NULL);
+<span class="c">MsgSend</span>(coid, &amp;req, ...);
+
+<span class="d">/* observed scheduling */</span>
+SchedGet(0, 0, &amp;param);</div>
+      <div style="display:flex;flex-direction:column;gap:18px;justify-content:center">
+        <div style="border:1px solid var(--line);padding:24px"><div class="eyebrow">SOURCE-COMPLETE</div><p style="font-size:18px;margin-top:8px">Native channel, service loop, absolute releases, bounded SPSC handoff and actual scheduling capture.</p></div>
+        <div style="border:1px solid rgba(255,195,107,.3);padding:24px"><div class="eyebrow" style="color:var(--amber)">TARGET-UNVERIFIED</div><p style="font-size:18px;margin-top:8px">No QNX SDP, qcc, target or QNX QEMU is installed in this environment. No native trace is claimed.</p></div>
+      </div>
+    </div>
+    <div class="bottom"><span>AFTERIMAGE / 07 — QNX EVIDENCE</span><span>DOCUMENTED APIS · NO FABRICATED TARGET FOOTAGE</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s8">
+  <div class="content">
+    <div class="top"><div class="brand">AFTERIMAGE</div><div class="kicker">08 — Evidence report</div></div>
+    <div class="section-title"><h2>A report a reviewer can check.</h2><span>PROVENANCE · METHOD · LIMITS</span></div>
+    <div class="shot"><img src="../assets/screenshots/studio-evidence-1440.png" alt="Evidence report"><div class="cap"><span>EVIDENCE · PRINT / PDF</span><span>SYNTHETIC DATA IS VISIBLY SYNTHETIC</span></div></div>
+    <div class="bottom"><span>AFTERIMAGE / 08 — EVIDENCE</span><span>JSON · CSV · MARKDOWN · PRINT</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s9">
+  <div class="content">
+    <div class="top"><div class="brand">AFTERIMAGE</div><div class="kicker">09 — Codelab</div></div>
+    <div class="section-title"><h2>Move a blocking preview off a QNX worker.</h2><span>45–60 MINUTES · BUILD → MEASURE → COMPARE</span></div>
+    <div class="shot"><img src="../assets/screenshots/docs-codelab-1440.png" alt="Codelab"><div class="cap"><span>DOCS · CODELAB</span><span>BUILD · MEASURE · DECOUPLE · COMPARE</span></div></div>
+    <div class="bottom"><span>AFTERIMAGE / 09 — TEACH</span><span>THE DECISION, NOT JUST THE TOOL</span></div>
+  </div>
+</section>
+
+<section class="scene" id="s10">
+  <div class="content closing">
+    <div class="top" style="width:100%"><div class="brand">AFTERIMAGE</div><div class="kicker">10 — The close</div></div>
+    <div style="margin-top:40px">
+      <h1>See the evidence,<br>not a <em>screenshot.</em></h1>
+      <p>AFTERIMAGE does not ask engineers to trust an explanation. It gives them the evidence to investigate it.</p>
+      <div class="chips"><span class="chip">QNX 8.0</span><span class="chip">Apache-2.0</span><span class="chip good">github.com/rahaman786mys/afterimage</span><span class="chip warn">SYNTHETIC DEMO · NATIVE TARGET PENDING</span></div>
+    </div>
+    <div class="bottom"><span>AFTERIMAGE / QNX GLOBAL HACKATHON 2026</span><span>DEVELOPER TOOLING &amp; HOST TOOLS</span></div>
+  </div>
+</section>
+
+</body>
+</html>

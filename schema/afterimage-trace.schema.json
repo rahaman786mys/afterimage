@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://afterimage.dev/schema/afterimage-trace.schema.json",
+  "title": "AFTERIMAGE NDJSON trace record",
+  "description": "One JSON object per line. The first line is a run header; job and service lines follow; an optional summary closes the file. All timestamps are integer nanoseconds relative to the first planned release.",
+  "oneOf": [
+    { "$ref": "#/$defs/run" },
+    { "$ref": "#/$defs/job" },
+    { "$ref": "#/$defs/service" },
+    { "$ref": "#/$defs/summary" }
+  ],
+  "$defs": {
+    "source": {
+      "type": "string",
+      "enum": ["SYNTHETIC", "PORTABLE_HOST", "QNX_QEMU", "QNX_HARDWARE"]
+    },
+    "mode": { "type": "string", "enum": ["sync", "queued"] },
+    "run": {
+      "type": "object",
+      "required": ["type", "schema", "run_id", "pair_id", "mode", "source", "environment", "qnx_version", "toolchain", "platform", "clock", "seed", "config", "scheduling", "software_revision"],
+      "properties": {
+        "type": { "const": "run" },
+        "schema": { "const": "afterimage.trace/v1" },
+        "run_id": { "type": "string", "minLength": 1 },
+        "pair_id": { "type": "string", "minLength": 1 },
+        "mode": { "$ref": "#/$defs/mode" },
+        "source": { "$ref": "#/$defs/source" },
+        "environment": { "type": "string" },
+        "qnx_version": { "type": ["string", "null"] },
+        "toolchain": { "type": "string" },
+        "platform": { "type": "string" },
+        "clock": { "type": "string" },
+        "seed": { "type": "integer", "minimum": 0 },
+        "config": {
+          "type": "object",
+          "required": ["period_ns", "deadline_ns", "jobs", "stall_job", "stall_ns", "timeout_ns", "queue_capacity", "work_ns", "service_ns", "warmup"],
+          "properties": {
+            "period_ns": { "type": "integer", "minimum": 1 },
+            "deadline_ns": { "type": "integer", "minimum": 1 },
+            "jobs": { "type": "integer", "minimum": 1, "maximum": 200000 },
+            "stall_job": { "type": "integer", "minimum": 0 },
+            "stall_ns": { "type": "integer", "minimum": 0 },
+            "timeout_ns": { "type": "integer", "minimum": 1 },
+            "queue_capacity": { "type": "integer", "minimum": 1 },
+            "work_ns": { "type": "integer", "minimum": 0 },
+            "service_ns": { "type": "integer", "minimum": 0 },
+            "warmup": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "scheduling": {
+          "type": "object",
+          "required": ["requested", "observed"],
+          "properties": {
+            "requested": { "type": "string" },
+            "observed": { "type": "string" },
+            "priority": { "type": "integer" },
+            "note": { "type": "string" }
+          }
+        },
+        "software_revision": { "type": "string" }
+      }
+    },
+    "job": {
+      "type": "object",
+      "required": ["type", "job_id", "planned_release_ns", "actual_start_ns", "finish_ns", "deadline_ns", "response_ns", "slack_ns", "status", "queue_status", "ipc_status", "measured"],
+      "properties": {
+        "type": { "const": "job" },
+        "job_id": { "type": "integer", "minimum": 0 },
+        "planned_release_ns": { "type": "integer", "minimum": 0 },
+        "actual_start_ns": { "type": "integer", "minimum": 0 },
+        "finish_ns": { "type": "integer", "minimum": 0 },
+        "deadline_ns": { "type": "integer", "minimum": 0 },
+        "response_ns": { "type": "integer" },
+        "slack_ns": { "type": "integer" },
+        "ipc_start_ns": { "type": "integer", "minimum": 0 },
+        "ipc_return_ns": { "type": "integer", "minimum": 0 },
+        "preview_complete_ns": { "type": "integer", "minimum": 0 },
+        "preview_age_ns": { "type": "integer", "minimum": 0 },
+        "queue_depth": { "type": "integer", "minimum": 0 },
+        "request_id": { "type": "integer" },
+        "status": { "type": "string", "enum": ["on_time", "late", "skipped", "unknown", "error"] },
+        "queue_status": { "type": "string", "enum": ["not_applicable", "accepted", "dropped"] },
+        "ipc_status": { "type": "string", "enum": ["not_applicable", "ok", "timeout", "error"] },
+        "measured": { "type": "boolean" }
+      }
+    },
+    "service": {
+      "type": "object",
+      "required": ["type", "job_id", "received_ns", "delay_start_ns", "delay_end_ns", "reply_ns", "outcome"],
+      "properties": {
+        "type": { "const": "service" },
+        "job_id": { "type": "integer", "minimum": 0 },
+        "request_id": { "type": "integer" },
+        "received_ns": { "type": "integer", "minimum": 0 },
+        "delay_start_ns": { "type": "integer", "minimum": 0 },
+        "delay_end_ns": { "type": "integer", "minimum": 0 },
+        "reply_ns": { "type": "integer", "minimum": 0 },
+        "outcome": { "type": "string", "enum": ["not_applicable", "ok", "timeout", "error"] }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["type", "scheduled", "completed", "late", "skipped", "unknown", "timeouts", "preview_drops", "max_queue_depth", "stall_triggered", "measured", "experiment_status"],
+      "properties": {
+        "type": { "const": "summary" },
+        "scheduled": { "type": "integer", "minimum": 0 },
+        "completed": { "type": "integer", "minimum": 0 },
+        "late": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "unknown": { "type": "integer", "minimum": 0 },
+        "timeouts": { "type": "integer", "minimum": 0 },
+        "preview_drops": { "type": "integer", "minimum": 0 },
+        "max_queue_depth": { "type": "integer", "minimum": 0 },
+        "stall_triggered": { "type": "boolean" },
+        "measured": { "type": "integer", "minimum": 0 },
+        "median_response_ns": { "type": "integer", "minimum": 0 },
+        "p95_response_ns": { "type": "integer", "minimum": 0 },
+        "p99_response_ns": { "type": "integer", "minimum": 0 },
+        "max_response_ns": { "type": "integer", "minimum": 0 },
+        "worst_slack_ns": { "type": "integer" },
+        "longest_failure_run": { "type": "integer", "minimum": 0 },
+        "experiment_status": { "type": "string", "enum": ["complete", "inconclusive"] }
+      }
+    }
+  }
+}

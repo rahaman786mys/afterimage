@@ -1,0 +1,12 @@
+[
+  { "start": 0.0, "text": "A QNX system can build cleanly and still miss a deadline. AFTERIMAGE makes the failure visible." },
+  { "start": 12.0, "text": "A periodic worker calls an optional preview. The service stalls for eighty milliseconds. The worker blocks, one deadline is missed, and eight scheduled releases disappear." },
+  { "start": 30.0, "text": "The Studio shows one late job, eight skipped releases, and four dropped previews. The two strokes are the same drawing, sampled from two executions." },
+  { "start": 42.0, "text": "Click the gap. Both experiments select job one sixty. The inspector shows an eighty three millisecond response, and a seventy five millisecond negative slack." },
+  { "start": 60.0, "text": "The timeline separates one late job from eight skipped releases. The queued run keeps every deadline, but drops four previews and reaches queue depth four. That is the trade-off." },
+  { "start": 80.0, "text": "One command, one schema, one seed. The portable simulator runs the same experiment on this host. The output is labelled synthetic, because there is no QNX target here." },
+  { "start": 100.0, "text": "The native path is real QNX code: a channel, synchronous receive and reply, and a timeout covering both send and reply blocking states. Actual scheduling is read with SchedGet. It is source complete, but target verification is pending." },
+  { "start": 120.0, "text": "The evidence report keeps the method, the measurements, provenance and limitations together. Synthetic data stays synthetic. No number is invented." },
+  { "start": 140.0, "text": "AFTERIMAGE is also a codelab: move a blocking preview off a periodic worker. Build, measure, decouple, compare." },
+  { "start": 155.0, "text": "AFTERIMAGE does not ask engineers to trust a screenshot. It gives them the evidence to investigate it." }
+]

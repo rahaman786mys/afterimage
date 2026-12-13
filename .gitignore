@@ -1,0 +1,16 @@
+node_modules/
+web/dist/
+native/build/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+.env
+.env.*
+bench/*.ndjson
+*.tmp
+
+media/scenes/
+media/check/
+media/narration.wav
+

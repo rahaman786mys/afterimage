@@ -1,0 +1,197 @@
+import { computeMetrics, formatNs, formatPercent } from '../analysis/metrics';
+import type { JobRecord, Trace } from '../analysis/types';
+import type { FixturePair } from '../services/traces';
+
+export function protectCsvValue(value: string): string {
+  return /^[=+\-@]/.test(value) ? `'${value}` : value;
+}
+
+function escapeCsv(value: string): string {
+  const protectedValue = protectCsvValue(value);
+  if (/[",\n\r]/.test(protectedValue)) return `"${protectedValue.replace(/"/g, '""')}"`;
+  return protectedValue;
+}
+
+export function buildCsv(trace: Trace): string {
+  const header = [
+    'job_id',
+    'planned_release_ns',
+    'actual_start_ns',
+    'finish_ns',
+    'deadline_ns',
+    'response_ns',
+    'slack_ns',
+    'status',
+    'queue_status',
+    'queue_depth',
+    'ipc_status',
+    'preview_age_ns',
+    'measured',
+  ];
+  const rows = trace.jobs.map((job) =>
+    [
+      String(job.job_id),
+      String(job.planned_release_ns),
+      String(job.actual_start_ns),
+      String(job.finish_ns),
+      String(job.deadline_ns),
+      String(job.response_ns),
+      String(job.slack_ns),
+      job.status,
+      job.queue_status,
+      String(job.queue_depth),
+      job.ipc_status,
+      String(job.preview_age_ns),
+      job.measured ? 'true' : 'false',
+    ]
+      .map(escapeCsv)
+      .join(','),
+  );
+  return [header.join(','), ...rows].join('\n');
+}
+
+export function buildJsonEvidence(pair: FixturePair, sync: Trace, queued: Trace): string {
+  const syncMetrics = computeMetrics(sync);
+  const queuedMetrics = computeMetrics(queued);
+  return JSON.stringify(
+    {
+      product: 'AFTERIMAGE',
+      schema: 'afterimage.evidence/v1',
+      generated_at: new Date().toISOString(),
+      pair: {
+        id: pair.id,
+        label: pair.label,
+        description: pair.description,
+        scale: pair.scale,
+      },
+      provenance: {
+        sync: sync.run.source,
+        queued: queued.run.source,
+        environment: sync.run.environment,
+        qnx_version: sync.run.qnx_version,
+        note:
+          sync.run.source === 'SYNTHETIC'
+            ? 'Synthetic portable-simulator data. Not measured on QNX.'
+            : 'Imported measurement. Verify provenance before reuse.',
+      },
+      config: sync.run.config,
+      results: {
+        sync: { metrics: syncMetrics, summary: sync.summary },
+        queued: { metrics: queuedMetrics, summary: queued.summary },
+      },
+      files: {
+        sync: { name: sync.fileName, hash: sync.hash, lines: sync.lineCount },
+        queued: { name: queued.fileName, hash: queued.hash, lines: queued.lineCount },
+      },
+      limitations: [
+        'A paired synthetic experiment is a model, not kernel evidence.',
+        'Results depend on workload, deadline, service delay, queue capacity and drop policy.',
+        'The queued architecture protects worker deadlines here, but it drops previews.',
+        'No universal architecture recommendation is made.',
+      ],
+    },
+    null,
+    2,
+  );
+}
+
+function jobLine(job: JobRecord | undefined): string {
+  if (!job) return 'No job selected.';
+  return [
+    `| Field | Value |`,
+    `|---|---|`,
+    `| Job | ${job.job_id} |`,
+    `| Planned release | ${formatNs(job.planned_release_ns)} |`,
+    `| Actual start | ${formatNs(job.actual_start_ns)} |`,
+    `| Finish | ${formatNs(job.finish_ns)} |`,
+    `| Absolute deadline | ${formatNs(job.deadline_ns)} |`,
+    `| Response | ${formatNs(job.response_ns)} |`,
+    `| Slack | ${formatNs(job.slack_ns)} |`,
+    `| Status | ${job.status} |`,
+    `| Queue | ${job.queue_status} (depth ${job.queue_depth}) |`,
+    `| IPC | ${job.ipc_status} |`,
+  ].join('\n');
+}
+
+export function buildMarkdownReport(
+  pair: FixturePair,
+  sync: Trace,
+  queued: Trace,
+  selectedSync: JobRecord | undefined,
+  selectedQueued: JobRecord | undefined,
+): string {
+  const a = computeMetrics(sync);
+  const b = computeMetrics(queued);
+  const source = sync.run.source;
+  return `# AFTERIMAGE evidence — ${pair.label}
+
+**Pair:** ${pair.id}  
+**Source:** ${source}${source === 'SYNTHETIC' ? ' (portable simulator, not QNX evidence)' : ''}  
+**Scale:** ${pair.scale}  
+**Generated:** ${new Date().toISOString()}
+
+## Method
+
+Both runs use the same periodic workload, relative deadline, service delay trigger and seed. The synchronous run waits for the preview reply in \`MsgSend\`. The queued run makes a bounded handoff and lets a sender thread perform the IPC. Deadline equality is on time. Skipped releases are not counted as measured jobs.
+
+## Results
+
+| Metric | Synchronous | Queued | Difference |
+|---|---:|---:|---:|
+| Scheduled | ${a.scheduled} | ${b.scheduled} | — |
+| Measured | ${a.measured} | ${b.measured} | — |
+| On time | ${a.onTime} | ${b.onTime} | — |
+| Late | ${a.late} | ${b.late} | — |
+| Skipped releases | ${a.skipped} | ${b.skipped} | — |
+| Failure rate | ${formatPercent(a.failureRate)} | ${formatPercent(b.failureRate)} | — |
+| Median response | ${formatNs(a.response.median)} | ${formatNs(b.response.median)} | — |
+| P95 response | ${formatNs(a.response.p95)} | ${formatNs(b.response.p95)} | — |
+| Worst slack | ${formatNs(a.worstSlack)} | ${formatNs(b.worstSlack)} | — |
+| Timeouts | ${a.timeouts} | ${b.timeouts} | — |
+| Preview drops | ${a.previewDrops} | ${b.previewDrops} | — |
+| Max queue depth | ${a.maxQueueDepth} | ${b.maxQueueDepth} | — |
+| Worst preview age | ${formatNs(a.previewAge.max)} | ${formatNs(b.previewAge.max)} | — |
+
+## Selected job
+
+### Synchronous
+${jobLine(selectedSync)}
+
+### Queued
+${jobLine(selectedQueued)}
+
+## Interpretation
+
+Observed: the synchronous run records ${a.late} late job(s) and ${a.skipped} skipped release(s); the queued run records ${b.late} late job(s), ${b.previewDrops} preview drop(s) and a maximum queue depth of ${b.maxQueueDepth}.
+
+Calculated: the synchronous failure rate is ${formatPercent(a.failureRate)} of measured jobs; the queued failure rate is ${formatPercent(b.failureRate)}. The queued architecture moves the cost from worker deadlines to preview freshness and drops.
+
+Possible interpretation: bounded decoupling can protect a periodic worker from an optional service stall, but the queue and drop policy become part of the real-time design. This report does not establish causation beyond the configured experiment.
+
+## Limitations
+
+- Synthetic data is not QNX evidence.
+- No kernel scheduling states are present unless a QNX trace provides them.
+- Queue drops and preview age depend on capacity and service behavior.
+- A single workload does not prove one architecture superior.
+
+## Reproduce
+
+\`\`\`bash
+./afterimage-run --mode sync   --pair-id ${pair.id} --stall-ms 80 --out sync.ndjson
+./afterimage-run --mode queued --pair-id ${pair.id} --stall-ms 80 --out queued.ndjson
+\`\`\`
+
+On QNX, build the native target with qcc and run the same command on the target. The repository labels synthetic and QNX traces separately.
+`;
+}
+
+export function downloadFile(name: string, content: string, type: string): void {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = name;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}

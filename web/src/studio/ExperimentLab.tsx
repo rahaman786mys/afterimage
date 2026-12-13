@@ -1,0 +1,271 @@
+﻿import { useEffect, useMemo, useState } from 'react';
+import { Copy, Upload } from 'lucide-react';
+import type { RunConfig, Trace } from '../analysis/types';
+import { CopyButton } from '../components/ui';
+import { FIXTURE_PAIRS, loadTraceText, readableError, type FixturePair } from '../services/traces';
+
+interface Props {
+  pair: FixturePair;
+  config: RunConfig;
+  onLoadPair: (pair: FixturePair) => void;
+  onImported: (sync: Trace, queued: Trace) => void;
+}
+
+interface FormState {
+  periodUs: number;
+  deadlineUs: number;
+  jobs: number;
+  stallJob: number;
+  stallMs: number;
+  timeoutMs: number;
+  queueCapacity: number;
+  workUs: number;
+  serviceUs: number;
+}
+
+const PRESETS = [
+  {
+    id: 'control',
+    name: 'No-delay control',
+    detail: 'The same workload without a stall.',
+    values: { stallMs: 0, stallJob: 160, queueCapacity: 4 },
+    fixture: 'control01',
+  },
+  {
+    id: 'stall',
+    name: '80 ms service stall',
+    detail: 'The signature incident at request 160.',
+    values: { stallMs: 80, stallJob: 160, queueCapacity: 4 },
+    fixture: 'demo01',
+  },
+  {
+    id: 'timeout',
+    name: 'IPC timeout path',
+    detail: 'The stall exceeds the 250 ms MsgSend timeout.',
+    values: { stallMs: 300, stallJob: 160, queueCapacity: 4 },
+    fixture: 'timeout01',
+  },
+  {
+    id: 'pressure',
+    name: 'Queue pressure',
+    detail: 'Capacity 2 under the same 80 ms stall.',
+    values: { stallMs: 80, stallJob: 160, queueCapacity: 2 },
+    fixture: 'pressure01',
+  },
+];
+
+function fromConfig(config: RunConfig): FormState {
+  return {
+    periodUs: config.period_ns / 1000,
+    deadlineUs: config.deadline_ns / 1000,
+    jobs: config.jobs,
+    stallJob: config.stall_job,
+    stallMs: config.stall_ns / 1e6,
+    timeoutMs: config.timeout_ns / 1e6,
+    queueCapacity: config.queue_capacity,
+    workUs: config.work_ns / 1000,
+    serviceUs: config.service_ns / 1000,
+  };
+}
+
+function command(form: FormState, mode: 'sync' | 'queued', pairId: string, out: string): string {
+  return [
+    './afterimage-run',
+    `  --mode ${mode}`,
+    `  --pair-id ${pairId || 'lab01'}`,
+    `  --period-us ${form.periodUs}`,
+    `  --deadline-us ${form.deadlineUs}`,
+    `  --jobs ${form.jobs}`,
+    `  --stall-job ${form.stallJob}`,
+    `  --stall-ms ${form.stallMs}`,
+    `  --timeout-ms ${form.timeoutMs}`,
+    `  --queue-capacity ${form.queueCapacity}`,
+    `  --work-us ${form.workUs}`,
+    `  --service-us ${form.serviceUs}`,
+    `  --out ${out}`,
+  ].join(' \\\n');
+}
+
+function validate(form: FormState): string | null {
+  if (form.periodUs <= 0) return 'Period must be positive.';
+  if (form.deadlineUs <= 0 || form.deadlineUs > form.periodUs) return 'Deadline must be positive and no greater than the period.';
+  if (form.jobs < 1 || form.jobs > 200000) return 'Jobs must be between 1 and 200,000.';
+  if (form.stallMs < 0 || form.stallMs > 3_600_000) return 'Stall must be between 0 and 3,600,000 ms.';
+  if (form.stallMs > 0 && form.stallJob >= form.jobs) return 'Stall job must be inside the scheduled range.';
+  if (form.timeoutMs < form.deadlineUs / 1000) return 'Timeout must be at least the deadline.';
+  if (form.queueCapacity < 1 || form.queueCapacity > 1_000_000) return 'Queue capacity must be between 1 and 1,000,000.';
+  if (form.workUs <= 0 || form.workUs >= form.periodUs) return 'Work must be positive and shorter than the period.';
+  if (form.serviceUs <= 0 || form.serviceUs >= form.periodUs) return 'Service must be positive and shorter than the period.';
+  return null;
+}
+
+export function ExperimentLab({ pair, config, onLoadPair, onImported }: Props) {
+  const [form, setForm] = useState<FormState>(() => fromConfig(config));
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [syncFile, setSyncFile] = useState<File | null>(null);
+  const [queuedFile, setQueuedFile] = useState<File | null>(null);
+
+  useEffect(() => {
+    setForm(fromConfig(config));
+  }, [config]);
+
+  const validation = validate(form);
+  const syncCommand = useMemo(() => command(form, 'sync', 'lab01', 'sync.ndjson'), [form]);
+  const queuedCommand = useMemo(() => command(form, 'queued', 'lab01', 'queued.ndjson'), [form]);
+
+  const applyPreset = (preset: (typeof PRESETS)[number]) => {
+    setForm((current) => ({ ...current, ...preset.values }));
+    setError(null);
+    setMessage(`Preset loaded: ${preset.name}. Generate a command or load the matching synthetic fixture.`);
+  };
+
+  const importFiles = async () => {
+    setError(null);
+    setMessage(null);
+    if (!syncFile || !queuedFile) {
+      setError('Select both NDJSON files: one synchronous run and one queued run.');
+      return;
+    }
+    if (syncFile.size > 20 * 1024 * 1024 || queuedFile.size > 20 * 1024 * 1024) {
+      setError('Each file must be under 20 MB.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const [syncText, queuedText] = await Promise.all([syncFile.text(), queuedFile.text()]);
+      const [sync, queued] = await Promise.all([
+        loadTraceText(syncText, syncFile.name),
+        loadTraceText(queuedText, queuedFile.name),
+      ]);
+      if (sync.run.pair_id !== queued.run.pair_id) {
+        throw new Error(`Pair mismatch: ${sync.run.pair_id} versus ${queued.run.pair_id}.`);
+      }
+      if (sync.jobs.length !== queued.jobs.length) {
+        throw new Error('Pair mismatch: the runs have different job counts.');
+      }
+      onImported(sync, queued);
+      setMessage(`Imported ${syncFile.name} and ${queuedFile.name}. Provenance preserved.`);
+    } catch (reason) {
+      setError(readableError(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="view view--experiment">
+      <header className="view-head">
+        <span className="eyebrow">Experiment Lab / {pair.id}</span>
+        <h1>Change the condition, not the conclusion.</h1>
+        <p>
+          Configure an experiment, generate the exact native command, or import a captured pair. This host cannot run
+          QNX; the action is command generation plus clearly labelled synthetic fixtures, never a fake target run.
+        </p>
+      </header>
+
+      <div className="lab-grid">
+        <section className="panel lab-form">
+          <header className="panel__head"><h2>Configuration</h2><span className="mono">afterimage-run</span></header>
+
+          <div className="form-grid">
+            <label><span>Period (us)</span><input type="number" min="1" value={form.periodUs} onChange={(e) => setForm({ ...form, periodUs: Number(e.target.value) })} /></label>
+            <label><span>Deadline (us)</span><input type="number" min="1" value={form.deadlineUs} onChange={(e) => setForm({ ...form, deadlineUs: Number(e.target.value) })} /></label>
+            <label><span>Scheduled jobs</span><input type="number" min="1" value={form.jobs} onChange={(e) => setForm({ ...form, jobs: Number(e.target.value) })} /></label>
+            <label><span>Stall trigger job</span><input type="number" min="0" value={form.stallJob} onChange={(e) => setForm({ ...form, stallJob: Number(e.target.value) })} /></label>
+            <label><span>Stall duration (ms)</span><input type="number" min="0" value={form.stallMs} onChange={(e) => setForm({ ...form, stallMs: Number(e.target.value) })} /></label>
+            <label><span>IPC timeout (ms)</span><input type="number" min="1" value={form.timeoutMs} onChange={(e) => setForm({ ...form, timeoutMs: Number(e.target.value) })} /></label>
+            <label><span>Queue capacity</span><input type="number" min="1" value={form.queueCapacity} onChange={(e) => setForm({ ...form, queueCapacity: Number(e.target.value) })} /></label>
+            <label><span>Worker work (us)</span><input type="number" min="1" value={form.workUs} onChange={(e) => setForm({ ...form, workUs: Number(e.target.value) })} /></label>
+            <label><span>Service work (us)</span><input type="number" min="1" value={form.serviceUs} onChange={(e) => setForm({ ...form, serviceUs: Number(e.target.value) })} /></label>
+          </div>
+
+          {validation && <p className="form-error">{validation}</p>}
+
+          <div className="lab-form__actions">
+            <button
+              type="button"
+              className="button button--primary"
+              disabled={Boolean(validation)}
+              onClick={async () => {
+                setError(null);
+                await navigator.clipboard.writeText(`${syncCommand}\n\n${queuedCommand}`);
+                setMessage('Both commands copied. Run them on this host or on QNX 8.0.');
+              }}
+            >
+              <Copy size={14} /> Copy both commands
+            </button>
+          </div>
+          {message && <p className="form-message">{message}</p>}
+          {error && <p className="form-error">{error}</p>}
+        </section>
+
+        <section className="panel lab-commands">
+          <header className="panel__head"><h2>Commands</h2><span className="mono">copy exactly</span></header>
+          <div className="command-block">
+            <div className="command-block__head"><span>sync</span><CopyButton text={syncCommand} /></div>
+            <pre><code>{syncCommand}</code></pre>
+          </div>
+          <div className="command-block">
+            <div className="command-block__head"><span>queued</span><CopyButton text={queuedCommand} /></div>
+            <pre><code>{queuedCommand}</code></pre>
+          </div>
+          <p className="lab-commands__note">
+            {validation ? 'Fix the configuration before using these commands.' : 'Both commands use the same workload and seed. Import the resulting NDJSON pair in the panel below.'}
+          </p>
+        </section>
+      </div>
+
+      <section className="panel lab-presets">
+        <header className="panel__head"><h2>Presets</h2><span className="mono">curated conditions</span></header>
+        <div className="preset-grid">
+          {PRESETS.map((preset) => (
+            <article key={preset.id} className="preset">
+              <span className="eyebrow">{preset.id}</span>
+              <h3>{preset.name}</h3>
+              <p>{preset.detail}</p>
+              <div className="preset__actions">
+                <button type="button" className="button button--quiet" onClick={() => applyPreset(preset)}>Use values</button>
+                <button type="button" className="button button--ghost" onClick={() => {
+                  const found = FIXTURE_PAIRS.find((candidate) => candidate.id === preset.fixture);
+                  if (found) onLoadPair(found);
+                  setMessage(`Loaded synthetic pair ${preset.fixture}. This is not a QNX run.`);
+                }}>Load fixture</button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel lab-import">
+        <header className="panel__head"><h2>Import a captured pair</h2><span className="mono">NDJSON · local only</span></header>
+        <p>
+          Import one synchronous and one queued trace with the same pair id. Provenance is preserved from the run
+          headers; the Studio never upgrades synthetic data to QNX.
+        </p>
+        <div className="import-grid">
+          <label className="file-drop">
+            <Upload size={18} />
+            <span>{syncFile?.name ?? 'Synchronous NDJSON'}</span>
+            <input type="file" accept=".ndjson,.jsonl,.txt" onChange={(e) => setSyncFile(e.target.files?.[0] ?? null)} />
+          </label>
+          <label className="file-drop">
+            <Upload size={18} />
+            <span>{queuedFile?.name ?? 'Queued NDJSON'}</span>
+            <input type="file" accept=".ndjson,.jsonl,.txt" onChange={(e) => setQueuedFile(e.target.files?.[0] ?? null)} />
+          </label>
+          <button type="button" className="button button--primary" onClick={importFiles} disabled={busy}>
+            {busy ? 'Importing…' : 'Import pair'}
+          </button>
+        </div>
+        <p className="lab-import__note">
+          The parser rejects unknown schemas, duplicate jobs, out-of-range timestamps, and mismatched pairs. No file is
+          uploaded.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+

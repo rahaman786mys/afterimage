@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 44" role="img" aria-label="AFTERIMAGE">
+  <g>
+    <path d="M7 35 L21 7 L35 35" fill="none" stroke="#61E4DC" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M12 35 L26 7 L40 35" fill="none" stroke="#FF796E" stroke-width="1.2" stroke-linejoin="round" opacity="0.55"/>
+    <path d="M16 27 H34" stroke="#F3F5F1" stroke-width="1.2" opacity="0.8"/>
+  </g>
+  <text x="54" y="29" fill="#F3F5F1" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="600" letter-spacing="4.2">AFTERIMAGE</text>
+</svg>

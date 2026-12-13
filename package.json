@@ -1,0 +1,21 @@
+{
+  "name": "afterimage",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm --workspace web run dev",
+    "build": "npm --workspace web run build",
+    "preview": "npm --workspace web run preview",
+    "test": "npm --workspace web run test",
+    "typecheck": "npm --workspace web run typecheck",
+    "native:build": "cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build native/build",
+    "native:test": "cmake --build native/build --target afterimage-tests && native/build/afterimage-tests",
+    "fixtures": "node scripts/generate-fixtures.mjs",
+    "analyze": "npm --workspace web run analyze --",
+    "e2e": "npm --workspace web run e2e"
+  }
+}
+

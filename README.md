@@ -1,0 +1,145 @@
+# AFTERIMAGE
+
+**See the deadline you missed.**
+
+AFTERIMAGE is an interactive real-time engineering observatory for QNX 8.0. It runs a controlled paired experiment between a synchronous preview dependency and a bounded decoupled handoff, records what actually happened, and renders every missed deadline as a real gap in a continuous drawing.
+
+![AFTERIMAGE Studio](assets/screenshots/studio-overview-1440.png)
+
+> **Evidence status: HOST DEMO ONLY.** The bundled traces are produced by the deterministic portable simulator and are labelled `SYNTHETIC`. The native QNX 8.0 engine is source-complete in `native/qnx/`, but it has not been compiled or run on QNX in this environment. No QNX measurement is claimed.
+
+## The problem
+
+A periodic worker calls an optional preview service. Most of the time it answers in 1 ms. Then the service stalls for 80 ms. The worker is blocked in `MsgSend`; its next absolute releases arrive while it cannot run. Logs show a late job. A timeline shows a long bar. Neither shows the *shape* of the failure: one missed deadline and eight skipped releases, followed by recovery.
+
+AFTERIMAGE makes that shape visible.
+
+## The experiment
+
+Both architectures run the same workload, deadline, stall trigger and seed.
+
+- **A — Synchronous dependency:** the worker calls the preview service and blocks until reply or timeout.
+- **B — Bounded decoupling:** the worker performs a bounded handoff to a fixed-capacity queue; a sender thread performs the IPC.
+
+The queued architecture may protect the worker deadline, but it can drop previews or increase preview age. Those costs are measured and displayed. AFTERIMAGE does not declare a universal winner.
+
+Bundled result (`demo01`, 400 jobs, 10 ms period, 8 ms deadline, 80 ms stall at job 160):
+
+| | Synchronous | Queued |
+|---|---:|---:|
+| Late jobs | **1** | **0** |
+| Skipped releases | **8** | **0** |
+| Preview drops | 0 | **4** |
+| Max queue depth | 0 | **4** |
+| Median response | 3.02 ms | 2.00 ms |
+
+These numbers are synthetic. They demonstrate the product; they are not a QNX benchmark.
+
+## Signature experience
+
+One original continuous stroke is sampled into 400 equal segments, one per scheduled job.
+
+- on time → normal cyan segment
+- missed deadline → missing segment + coral deadline marker
+- skipped release → separate amber dash pattern
+- missing telemetry → neutral unknown mark
+
+Two synchronized copies (sync and queued) share selection. Clicking any gap opens the paired job, timeline, IPC window, queue outcome and raw record.
+
+## Run locally
+
+```bash
+npm install
+npm run dev          # http://localhost:5173
+npm run build        # static production build in web/dist
+npm test             # analysis tests (vitest)
+```
+
+The bundled fixtures are served from `web/public/fixtures/`; no backend or network is required after load.
+
+## Native engine
+
+```bash
+cmake -S native -B native/build -G Ninja
+cmake --build native/build
+./native/build/afterimage-run --mode sync --pair-id demo01 --stall-ms 80 --out sync.ndjson
+./native/build/afterimage-run --mode queued --pair-id demo01 --stall-ms 80 --out queued.ndjson
+```
+
+The portable backend is a deterministic discrete-event model. It produces the same NDJSON contract as the QNX path.
+
+### QNX 8.0
+
+On a QNX 8.0 host with the SDP environment sourced:
+
+```bash
+qcc -Vgcc_ntox86_64 -std=c11 -O2 -I native/include \
+  native/src/main.c native/src/config.c native/src/portable.c \
+  native/src/telemetry.c native/src/spsc.c native/qnx/qnx_engine.c \
+  -o afterimage-run
+```
+
+The native engine uses `ChannelCreate`, `ConnectAttach`, `MsgReceive`, `MsgReply`, `MsgSend`, and `TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, …)`. See [`docs/QNX_INTEGRATION.md`](docs/QNX_INTEGRATION.md) for the full evidence map and timeout semantics.
+
+## Understand the results
+
+All timestamps are integer nanoseconds relative to the first planned release.
+
+- response = finish − planned release
+- slack = planned release + deadline − finish
+- missed = slack < 0; equality is on time
+- failure rate = late / measured jobs (skipped and unknown excluded)
+- percentiles = nearest rank `ceil(p × n)`, 1-based
+
+Read [`docs/EVENT_SCHEMA.md`](docs/EVENT_SCHEMA.md) and [`docs/METHOD.md`](docs/METHOD.md).
+
+## Import
+
+Studio → Experiment → *Import a captured pair*. Select one sync and one queued NDJSON with the same pair id. The importer rejects wrong schemas, duplicate jobs, negative timestamps and mismatched pairs. It preserves the declared provenance and never upgrades synthetic data to QNX.
+
+## Project structure
+
+```
+native/        C11 engine, portable simulator, QNX path, C tests
+web/           React 19 + TypeScript Studio and website
+schema/        versioned NDJSON contract
+fixtures/      labelled synthetic example traces
+tools/         analysis CLI
+docs/          research, method, QNX integration, codelab, limits
+presentation/  16:9 deck (HTML/PDF)
+submission/    Devpost copy, evidence map, checklist
+```
+
+## Testing
+
+```bash
+npm test                 # 8 analysis/stroke/CSV tests
+npm run typecheck
+npm run build
+npm run native:test      # 6 C tests (if CMake build exists)
+```
+
+See [`TEST_RESULTS.md`](TEST_RESULTS.md) for the actual run log.
+
+## Benchmarks
+
+The native engine reports per-run timing in `capture_stats`; the portable host benchmark measures the model, not QNX. See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md). No QNX timing numbers are claimed.
+
+## Known limitations
+
+- No QNX SDP, target or QEMU is present in this environment. Native QNX execution is **pending**.
+- The portable simulator is a model, not the kernel.
+- Results depend on workload, deadline, service behavior, queue capacity and drop policy.
+- The digital evidence is trace-based; it does not prove schedulability for all executions.
+
+Full list: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Keep measurement claims tied to records; never relabel synthetic data.
+
+## License
+
+Apache-2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
+
+QNX is a trademark of BlackBerry Limited. AFTERIMAGE is not affiliated with or endorsed by BlackBerry.

@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc
+      - run: cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build native/build
+      - run: ctest --test-dir native/build --output-on-failure
+      # QNX compilation is intentionally not run here. There is no QNX SDP in
+      # hosted CI, and this workflow does not fake QNX success.
