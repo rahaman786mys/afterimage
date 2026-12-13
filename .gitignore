@@ -9,6 +9,7 @@ playwright-report/
 .env.*
 bench/*.ndjson
 *.tmp
+submission/devpost-upload/
 
 media/scenes/
 media/check/

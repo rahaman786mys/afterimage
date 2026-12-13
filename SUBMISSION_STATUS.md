@@ -1,11 +1,19 @@
 # SUBMISSION_STATUS
 
-Status: **PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
+Status: **SUBMITTED — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
+
+## Devpost submission
+
+- **Status:** **SUBMITTED** to the QNX Global Hackathon
+- **Project page:** https://devpost.com/software/qnx-loom
+- **Category:** Developer Tooling & Host Tools
+- **Submitted:** 2026-12-14 (owner accepted the Official Rules and Devpost Terms)
+- Edits remain available until **2026-12-15 14:00 ET / 19:00 UTC**.
 
 ## Public state
 
 - Public repository: https://github.com/rahaman786mys/afterimage
-- Public `main`: release candidate at/after `a41e3e8` (QNX QEMU release candidate).
+- Public `main`: release candidate at/after `e11ff24` (QNX QEMU release candidate).
 - Public site: https://rahaman786mys.github.io/afterimage/
 - Public Studio: https://rahaman786mys.github.io/afterimage/#/studio
 - CI and Pages: **green**.
@@ -39,13 +47,11 @@ Status: **PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 
 ## Requires owner action
 
-- Create the Devpost project, paste `submission/devpost.md`, choose **Developer Tooling & Host Tools**, add the public YouTube URL and codelab URL, accept the terms and submit.
-- Final legal/publication approval.
-- Optional: install QNX SDP 8.0/QEMU and replace synthetic evidence with `QNX_QEMU` / `QNX_HARDWARE` traces.
+- Monitor the submission until the deadline; edits are allowed until 2026-12-15 14:00 ET / 19:00 UTC.
+- Optional: QNX hardware/BSP verification; QNX QEMU evidence is already captured.
 
 ## Not done
 
-- Devpost submission.
 - QNX hardware execution.
 
 ## Honesty

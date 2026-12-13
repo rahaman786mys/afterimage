@@ -1,13 +1,14 @@
 # BUILD_STATE
 
-Updated: 2026-12-14 (public release)
+Updated: 2026-12-14 (submitted)
 
 ## Status
 
-**PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
+**SUBMITTED — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 
 - Public repository: https://github.com/rahaman786mys/afterimage
-- Public `main`: release candidate at/after `a41e3e8` (QNX QEMU release candidate).
+- Public `main`: at/after `e11ff24` (QNX QEMU release candidate).
+- Devpost: **SUBMITTED** — https://devpost.com/software/qnx-loom
 - Public site: https://rahaman786mys.github.io/afterimage/
 - Pages deployment: **success**; live QNX fixture, QNX checks, video, tour, lab and policy views verified.
 - QNX SDP 8.0.6 installed at `C:\Users\rhmna\qnx800`; `qcc` 12.2.0 cross-compiles the native engine.
@@ -55,10 +56,9 @@ Updated: 2026-12-14 (public release)
 
 ## Remaining
 
-1. Owner Devpost submission and terms acceptance.
-2. Final legal/publication approval for the Devpost entry.
-3. Optional QNX hardware / BSP verification; QEMU evidence is in `evidence/qnx/`.
-4. Optional P1: multi-pair baseline diffing, a full benchmark suite.
+1. Monitor the submission until 2026-12-15 14:00 ET / 19:00 UTC; edits are allowed until then.
+2. Optional QNX hardware / BSP verification; QEMU evidence is in `evidence/qnx/`.
+3. Optional P1: multi-pair baseline diffing, a full benchmark suite.
 
 ## Commands that work
 
@@ -110,5 +110,5 @@ node scripts/render-presentation.mjs
 
 ## Human-only requirements
 
-- Devpost submission and terms acceptance.
-- Optional QNX SDP/target access for native verification.
+- Monitor the submitted Devpost project until the deadline.
+- Optional QNX SDP/target access for hardware verification.

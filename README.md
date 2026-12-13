@@ -28,6 +28,7 @@
 | **Engineering report** | [`reports/AFTERIMAGE-REPORT.md`](reports/AFTERIMAGE-REPORT.md) |
 | **Slide deck (PDF)** | [`presentation/afterimage-deck.pdf`](presentation/afterimage-deck.pdf) |
 | **Compliance checklist** | [`submission/HACKATHON-COMPLIANCE.md`](submission/HACKATHON-COMPLIANCE.md) |
+| **Devpost submission** | https://devpost.com/software/qnx-loom |
 
 > **Evidence status: QNX 8.0 QEMU VERIFIED — HARDWARE PENDING.** The native engine was cross-compiled with QNX SDP 8.0.6 and executed on QNX 8.0 x86_64 under QEMU 11.1.0. Raw `QNX_QEMU` traces, the QNX ELF header, build log and serial capture are in [`evidence/qnx/`](evidence/qnx/). The default bundled fixtures remain deterministic `SYNTHETIC` traces. QEMU/TCG timing is virtualized and is not a hardware performance claim.
 

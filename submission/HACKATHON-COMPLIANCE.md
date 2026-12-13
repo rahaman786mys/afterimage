@@ -2,7 +2,8 @@
 
 Audited: **2026-12-14**  
 Sources: <https://qnx.devpost.com/> and <https://qnx.devpost.com/rules>  
-Deadline: **2026-12-15, 2:00 PM ET / 19:00 UTC**
+Deadline: **2026-12-15, 2:00 PM ET / 19:00 UTC**  
+**Status: SUBMITTED** — <https://devpost.com/software/qnx-loom>
 
 Legend: **PASS** = met with evidence; **OWNER** = requires the entrant’s own confirmation/action.
 
@@ -64,7 +65,7 @@ Legend: **PASS** = met with evidence; **OWNER** = requires the entrant’s own c
 - **Trace source:** `"source": "QNX_QEMU"`, `"target": "qemu"`.
 - **Hardware:** **not tested**; no hardware timing or performance claim.
 
-## Owner actions before pressing Submit
+## Owner actions (completed 2026-12-14)
 
 1. Join the hackathon and create the Devpost project.
 2. Paste `submission/devpost.md` into the description.

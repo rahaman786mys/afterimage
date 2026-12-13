@@ -46,10 +46,11 @@ At 2026-12-13 15:24 UTC, approximately **51.6 hours** remained.
 
 ## Remaining
 
-### P0 — owner action
+### Submitted
 
-1. Submit on Devpost and accept the official terms.
-2. Final legal/publication approval.
+1. Devpost submission accepted on 2026-12-14.
+2. Project page: https://devpost.com/software/qnx-loom
+3. Edits remain available until 2026-12-15 14:00 ET / 19:00 UTC.
 
 The public YouTube demo is live: https://youtu.be/BjAB0ckYWlw
 
