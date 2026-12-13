@@ -90,7 +90,7 @@ Result: **PASS** — 15 tests (13 functional + 2 accessibility).
 npm run analyze -- fixtures/synthetic/sync.ndjson fixtures/synthetic/queued.ndjson
 ```
 
-Result: **PASS** — 0.255% sync executed lateness (1/392), 2.25% scheduled affected (9/400), 8 skipped; queued 0 late, 4/400 preview drop rate (1.00%), median 2.05 ms.
+Result: **PASS** — 0.26% sync executed lateness (1/392), 2.25% scheduled affected (9/400), 8 skipped; queued 0 late, 4/400 preview drop rate (1.00%), median 2.05 ms.
 
 ## Timing regression CLI
 

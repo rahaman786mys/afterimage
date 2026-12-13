@@ -40,8 +40,9 @@ Updated: 2026-12-13 (final local release candidate)
 | Playwright (Chromium + axe) | 15 / 15 pass |
 | Production build | Pass |
 | JS / CSS | 376.07 kB / 47.44 kB |
-| 200,000-job CLI analysis | 1.41 s |
-| 200,000-job browser import | 2.20 s |
+| 200,000-job native pair generation | 1.12 s |
+| 200,000-job CLI analysis | 1.34 s |
+| 200,000-job browser import | 2.06 s |
 | QNX compile/target | **Not run** |
 
 ## Remaining

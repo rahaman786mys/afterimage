@@ -44,6 +44,7 @@ Status: **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 - [ ] `native/build` is not committed; build instructions work.
 - [x] Local demo video shows the running Studio, uses current 2.05 ms values, and clearly labels synthetic data.
 - [ ] YouTube upload is public and the Devpost video field is set.
+- [ ] Pages is redeployed from the candidate; tour/lab/policy/incident views verified; remove the internal deployment note from `devpost.md`.
 - [ ] No QNX execution is claimed.
 - [ ] Links in README/Devpost resolve.
 - [ ] Devpost category = Developer Tooling & Host Tools.

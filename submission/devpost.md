@@ -126,6 +126,8 @@ C11, QNX 8.0 APIs, CMake, React 19, TypeScript, Vite, SVG, Node.js, Vitest, Play
 - YouTube: TBD (public upload required before Devpost submission)
 - Codelab: https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md
 
+> **Internal pre-submission note — remove after deployment:** the current public Pages build predates the guided tour, Interactive Failure Lab, Policy Builder and incident view. Redeploy the release candidate and verify those views at the linked Studio URL before submitting this copy.
+
 ## Honesty
 
 The bundled traces are synthetic. The native QNX path is source-complete but target-unverified here. No QNX performance, boot, or kernel-scheduling claim is made. QNX is a trademark of BlackBerry Limited; this project is not affiliated with or endorsed by BlackBerry.

@@ -1,30 +1,36 @@
-# Storyboard
+# Final demo storyboard — 2:45 screen recording
 
-| # | Duration | Asset | Motion | Caption |
-|---|---:|---|---|---|
-| 1 | 12 s | `assets/screenshots/stroke-pair-1440.png` over dark title | Slow 4% scale; coral marker pulses once | See the deadline you missed. |
-| 2 | 18 s | `assets/screenshots/studio-overview-1440.png` | Cursor highlights metric row | 400 jobs · 1 late · 8 skipped · 4 drops |
-| 3 | 20 s | `assets/screenshots/studio-explorer-1440.png` | Click JOB 160; inspector slides in | 83.02 ms response · −75.02 ms slack |
-| 4 | 18 s | `assets/screenshots/studio-timeline-1440.png` | Scroll to timeline; highlight amber skipped blocks and queued dots | one late job, eight skipped releases |
-| 5 | 20 s | `assets/screenshots/studio-comparison-1440.png` | Highlight p95 bars and drops | the trade-off is the product |
-| 6 | 20 s | `assets/screenshots/studio-experiment-1440.png` + terminal capture | Copy command; run portable engine; show summary | SYNTHETIC · portable simulator |
-| 7 | 20 s | QNX source still (`native/qnx/qnx_engine.c`) | Highlight `ChannelCreate`, `MsgReceive`, `MsgReply`, `TimerTimeout`, `MsgSend` | source-complete · target-unverified |
-| 8 | 20 s | `assets/screenshots/studio-evidence-1440.png` | Scroll to method/limits | provenance, method, limits |
-| 9 | 20 s | `assets/screenshots/site-1440.png` + `docs-codelab-1440.png` | Crossfade | codelab: move a blocking preview |
-| 10 | 17 s | Social card / closing card | Logo and tagline | See the evidence, not a screenshot. |
+This describes the checked-in `afterimage-demo.mp4` (165.000 s, 1920×1080, 30 fps). It replaces the earlier static-slide storyboard.
 
-## Capture checklist
+| # | Time | Duration | Picture | Narration beat |
+|---:|---|---:|---|---|
+| 1 | 0:00–0:12 | 12 s | Homepage hero and paired stroke; cursor enters | A QNX system can build cleanly and still miss a deadline. |
+| 2 | 0:12–0:30 | 18 s | Problem section; invisible wait, omitted timeline, cost of decoupling | One stall: one missed deadline, eight releases gone. |
+| 3 | 0:30–0:42 | 12 s | Studio overview; metric row and selected incident | One late job, eight skipped, four dropped previews. |
+| 4 | 0:42–1:00 | 18 s | Trace Explorer; click the late gap, inspector opens | Job 160: 83.02 ms response, −75.02 ms slack. |
+| 5 | 1:00–1:14 | 14 s | Execution timeline; skipped releases and queued drops | The timeline separates a late job from a skipped release. |
+| 6 | 1:14–1:20 | 6 s | Comparison view; response and drop trade-off | The queued run keeps deadlines at a measured cost. |
+| 7 | 1:20–1:40 | 20 s | Experiment view; exact native command generation | One command, one schema, one seed; output is synthetic. |
+| 8 | 1:40–2:00 | 20 s | Public QNX source; TimerTimeout and MsgSend | Native path is source-complete; target verification is pending. |
+| 9 | 2:00–2:20 | 20 s | Evidence checks and policy view | Method, provenance, checks and limits in one report. |
+| 10 | 2:20–2:35 | 15 s | Codelab | Move a blocking preview off a periodic worker. |
+| 11 | 2:35–2:45 | 10 s | Return to homepage; closing thesis | See the evidence, not a screenshot. |
 
-- [x] Studio at 1440×900.
-- [x] `SYNTHETIC` chip visible.
-- [x] Job 160 selected and inspector visible.
-- [x] Timeline with skipped blocks and preview drops.
-- [x] Evidence report.
-- [x] Experiment lab command.
-- [ ] Terminal recording of the portable engine (to capture).
-- [ ] Final narration and mix.
-- [ ] 1920×1080 encode, < 3:00, public YouTube.
+Total: **165 s**. Times match `media/cues.json` and `media/record-tour.mjs`.
 
-## Missing scenes
+## Production status
 
-Only the terminal run and final narration/encode are missing from the checked-in assets. The native QNX target scene is **not** missing by accident — it cannot be captured without QNX SDP/target; the video shows the native source and says verification is pending.
+- [x] Screen-recorded from the actual Studio at 1920×1080, 30 fps.
+- [x] `SYNTHETIC` provenance visible in the Studio scenes.
+- [x] Job 160 selected; inspector and timeline shown.
+- [x] Experiment command, evidence checks and codelab shown.
+- [x] QNX source shown with “target verification pending”; no fake target run.
+- [x] Narration generated from `media/cues.json` and mixed.
+- [x] Encoded H.264/AAC, 165.000 s, 5,495,058 bytes.
+- [x] Frames checked at 20 s, 60 s, 100 s and 140 s.
+- [ ] Public YouTube upload.
+
+## Not included
+
+- A terminal B-roll of the portable engine; the Studio experiment view and evidence report carry that information.
+- A QNX hardware/QEMU run. It cannot be captured without a QNX SDP, target or QEMU; the native source is shown with explicit pending status.

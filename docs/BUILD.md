@@ -74,7 +74,7 @@ node media/record-tour.mjs        # raw 165 s screen tour in media/tour/
 node scripts/render-presentation.mjs  # deck PNGs + PDF
 ```
 
-The narration and final encode use `media/tts.py`, `media/narration.wav` and `media/concat.txt`; those steps are not automated.
+The final video is already checked in. Regenerating narration uses `media/cues.json` and `media/tts.py`; the screen-recording and encode steps are manual and not automated.
 
 ## Troubleshooting
 
