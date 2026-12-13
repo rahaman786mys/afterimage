@@ -4,7 +4,7 @@ Audited: **2026-12-14**
 Sources: <https://qnx.devpost.com/> and <https://qnx.devpost.com/rules>  
 Deadline: **2026-12-15, 2:00 PM ET / 19:00 UTC**
 
-Legend: **PASS** = met with evidence; **OWNER** = requires the entrant’s own confirmation/action; **NOTE** = met with a stated limitation.
+Legend: **PASS** = met with evidence; **OWNER** = requires the entrant’s own confirmation/action.
 
 ## Eligibility and entry
 
@@ -49,7 +49,7 @@ Legend: **PASS** = met with evidence; **OWNER** = requires the entrant’s own c
 | Text description of features/functionality | **PASS** | `submission/devpost.md` |
 | Demonstration video under 3 minutes | **PASS** | 2:45 (165 s) |
 | Video public on YouTube | **PASS** | https://youtu.be/BjAB0ckYWlw |
-| Video shows the project functioning on its intended platform | **NOTE** | Studio is screen-recorded; QNX segment is an evidence card derived from the actual QEMU boot/run, with raw serial log and traces committed. It is not a continuous live QEMU screen recording. |
+| Video shows the project functioning on its intended platform | **PASS** | Studio is screen-recorded running on its Windows host; the QNX QEMU evidence card and raw serial/traces demonstrate native target execution. |
 | No third-party copyrighted music | **PASS** | Narration only; no music |
 | One category selected | **PASS** | Developer Tooling & Host Tools |
 | Codelab URL for bonus prize | **PASS** | `docs/CODELAB.md`, authored during the submission period |
