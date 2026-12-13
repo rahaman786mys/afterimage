@@ -33,7 +33,7 @@ Updated: 2026-12-13 (final local release candidate)
 
 ## Clean-clone validation
 
-A fresh clone of `ddeaf69` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean` passed `npm ci`, native build/test, 22 unit tests, typecheck, production build, 15 Playwright tests, CLI analysis and `verify:trace`. The docs-only commit after it does not change code.
+A fresh clone of `ddeaf69` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean` passed `npm ci`, native build/test, 22 unit tests, typecheck, production build, 15 Playwright tests, CLI analysis and `verify:trace`. The docs-only commits after it do not change code or fixtures.
 
 ## Packaging
 

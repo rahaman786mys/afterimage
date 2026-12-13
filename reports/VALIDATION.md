@@ -1,7 +1,7 @@
 # Validation report — final local release candidate
 
 Validated: 2026-12-13  
-Tree: local candidate `ddeaf69` plus a docs-only validation commit (not pushed)
+Tree: code candidate `ddeaf69` plus docs-only commits (not pushed)
 
 ## Environment
 
@@ -67,7 +67,7 @@ A fresh clone of `ddeaf69` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afteri
 - `npm run verify:trace` (exit 0)
 - Production video SHA-256 matched `web/public/afterimage-demo.mp4`
 
-The subsequent documentation commit changes only Markdown status files.
+Subsequent docs-only commits change no application code or fixtures.
 
 ## Known unverified
 

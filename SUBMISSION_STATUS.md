@@ -9,7 +9,7 @@ Status: **LOCAL RELEASE CANDIDATE — HOST DEMO ONLY — QNX TARGET VERIFICATION
 - Public site: https://rahaman786mys.github.io/afterimage/
 - Public Studio: https://rahaman786mys.github.io/afterimage/#/studio
 - The local upgrade (tour, interactive lab, policy builder, incident classes, current metrics/media) is **not pushed**; the public site still shows the older build.
-- Local release candidate commit: `ddeaf69` (plus docs-only validation updates).
+- Local release candidate commit: `ddeaf69` (plus docs-only commits).
 - Apache-2.0 is present in the repository.
 
 ## Verified locally on the final candidate

@@ -1,4 +1,4 @@
-﻿# BENCHMARKS
+# BENCHMARKS
 
 All numbers below were measured on this development host on 2026-12-13. They describe the **portable simulator and web build**, not QNX. No QNX timing is claimed.
 

@@ -1,4 +1,4 @@
-﻿"""Generate the AFTERIMAGE narration with Kokoro on the 165 s cue grid."""
+"""Generate the AFTERIMAGE narration with Kokoro on the 165 s cue grid."""
 import json
 import os
 import re
@@ -75,7 +75,7 @@ def main() -> None:
         rms = np.sqrt(np.mean(audio**2))
         mix[pos:end_pos] += audio * min(max_db / rms, 0.84 / max(np.abs(audio)))
 
-        print(f"{cue['start']:6.2f} â€“ {end_pos / RATE:6.2f} ({used:.2f}x): {cue['text'][:72]}")
+        print(f"{cue['start']:6.2f} - {end_pos / RATE:6.2f} ({used:.2f}x): {cue['text'][:72]}")
 
     wav = HERE / "narration.wav"
     with wave.open(str(wav), "wb") as handle:

@@ -1,4 +1,4 @@
-﻿# AFTERIMAGE — engineering report
+# AFTERIMAGE — engineering report
 
 **Date:** 2026-12-13  
 **Status:** **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**  
