@@ -7,7 +7,8 @@ Updated: 2026-12-13 (final local release candidate)
 - Path: `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage`
 - Branch: `main`
 - Public HEAD: `15bd3cca3f4b406d258eb56c365962162dd63d89`
-- Local state: release-candidate commit(s) on top of `15bd3cc`, **not pushed**.
+- Local state: release candidate `ddeaf69` plus a docs-only validation commit, **not pushed**.
+- Clean clone of `ddeaf69` passed the complete host verification suite.
 - Do not reset, clean, or overwrite unrelated work.
 
 ## Environment
@@ -29,6 +30,10 @@ Updated: 2026-12-13 (final local release candidate)
 - `npm run verify:trace`: exit 0 / 1 / 2 as designed.
 - 200,000-job traces: native pair 1.12 s, CLI 1.34 s, browser import 2.06 s.
 - Video SHA-256 matches between `afterimage-demo.mp4`, `web/public/` and the production build.
+
+## Clean-clone validation
+
+A fresh clone of `ddeaf69` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean` passed `npm ci`, native build/test, 22 unit tests, typecheck, production build, 15 Playwright tests, CLI analysis and `verify:trace`. The docs-only commit after it does not change code.
 
 ## What changed in this candidate
 

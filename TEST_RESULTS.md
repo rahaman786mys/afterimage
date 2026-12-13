@@ -134,6 +134,8 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 ## Public state
 
 - Last public commit: `15bd3cca3f4b406d258eb56c365962162dd63d89`.
+- Local release candidate: `ddeaf69` plus a docs-only validation commit.
+- A clean clone of `ddeaf69` passed the full host suite (6 C tests, 22 unit tests, typecheck, build, 15 Playwright tests, CLI and policy checks).
 - The local candidate has not been pushed; the public site still serves the older build.
 - The public repository/site were available at the last check. No claim is made that the local candidate is deployed.
 

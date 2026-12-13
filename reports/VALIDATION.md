@@ -1,7 +1,7 @@
 # Validation report — final local release candidate
 
 Validated: 2026-12-13  
-Tree: local candidate on top of public HEAD `15bd3cc` (not pushed)
+Tree: local candidate `ddeaf69` plus a docs-only validation commit (not pushed)
 
 ## Environment
 
@@ -53,13 +53,28 @@ The 200,000-job import used two 111–120 MB traces. Search for job 199,999 retu
 - Root `npm run analyze` and `npm run verify:trace` resolve paths from the repository root.
 - Stopped-guarded large-array scans keep 200,000-job imports responsive.
 
+## Clean-clone validation
+
+A fresh clone of `ddeaf69` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean` passed:
+
+- `npm ci`
+- `npm run native:build` and `npm run native:test` (6/6)
+- `npm test` (22/22)
+- `npm run typecheck`
+- `npm run build`
+- `npm run e2e` (15/15)
+- `npm run analyze`
+- `npm run verify:trace` (exit 0)
+- Production video SHA-256 matched `web/public/afterimage-demo.mp4`
+
+The subsequent documentation commit changes only Markdown status files.
+
 ## Known unverified
 
 - QNX cross-compilation.
 - QNX target/QEMU execution.
 - QNX timer resolution and hardware timing.
 - Firefox/WebKit.
-- Clean-clone install (pending final commit).
 
 ## Honesty
 

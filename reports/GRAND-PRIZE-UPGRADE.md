@@ -2,7 +2,7 @@
 
 Updated: 2026-12-13  
 Public HEAD: `15bd3cca3f4b406d258eb56c365962162dd63d89`  
-Local state: **release candidate on top of `15bd3cc`, not pushed**
+Local state: **release candidate `ddeaf69` plus docs-only updates, not pushed**
 
 ## Deadline
 

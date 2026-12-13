@@ -7,7 +7,7 @@ Updated: 2026-12-13 (final local release candidate)
 **HOST DEMO ONLY — QNX TARGET VERIFICATION PENDING**
 
 - Public HEAD: `15bd3cca3f4b406d258eb56c365962162dd63d89`
-- Local release candidate: commits after `15bd3cc`, **not pushed**.
+- Local release candidate: `ddeaf69` plus a docs-only validation commit, **not pushed**.
 - Public site is still the older build until the owner approves a push/deploy.
 - No QNX SDP, `qcc`, authorized target or QNX QEMU exists on this host.
 
