@@ -1,13 +1,13 @@
-# BUILD_STATE
+﻿# BUILD_STATE
 
 Updated: 2026-12-13 (after host product, tests, presentation, submission pack)
 
 ## Status
 
-**HOST DEMO ONLY** — native QNX path source-complete, target-unverified.  
+**HOST DEMO ONLY** â€” native QNX path source-complete, target-unverified.  
 **Public repo:** https://github.com/rahaman786mys/afterimage  
-**Live site / Studio:** https://rahaman786mys.github.io/afterimage/ · https://rahaman786mys.github.io/afterimage/#/studio  
-**CI / Pages:** both green (commit `239e467`, then docs updates).
+**Live site / Studio:** https://rahaman786mys.github.io/afterimage/ Â· https://rahaman786mys.github.io/afterimage/#/studio  
+**CI / Pages:** both green (commit `18d6c23`, then docs updates).
 
 ## Completed
 
@@ -17,7 +17,7 @@ Updated: 2026-12-13 (after host product, tests, presentation, submission pack)
 - Paired synthetic fixtures: demo, control, timeout, queue pressure.
 - React 19 + TypeScript Studio and website.
 - Strict import validation, metrics, stroke, timeline, inspector, comparison, reports, lab.
-- 8 analysis tests; 9 Playwright tests (including axe); 320–1920 no-overflow checks.
+- 8 analysis tests; 9 Playwright tests (including axe); 320â€“1920 no-overflow checks.
 - Docs: README, ARCHITECTURE, RESEARCH, BUILD, QNX_INTEGRATION, EVENT_SCHEMA, METHOD, CODELAB, BENCHMARKS, LIMITATIONS.
 - Apache-2.0 LICENSE + NOTICE + CONTRIBUTING.
 - Branding: logo, favicon, social preview, screenshots.
@@ -26,7 +26,7 @@ Updated: 2026-12-13 (after host product, tests, presentation, submission pack)
 
 ## Current milestone
 
-Phase 12/13 — packaging and final compliance review.
+Phase 12/13 â€” packaging and final compliance review.
 
 ## Remaining
 
@@ -54,10 +54,10 @@ npx playwright test --config web/playwright.config.ts
 
 ## Important paths
 
-- `native/qnx/qnx_engine.c` — QNX path.
-- `native/src/portable.c` — synthetic backend.
-- `web/src/visualization/StrokePair.tsx` — signature.
-- `web/src/studio/Studio.tsx` — Studio.
+- `native/qnx/qnx_engine.c` â€” QNX path.
+- `native/src/portable.c` â€” synthetic backend.
+- `web/src/visualization/StrokePair.tsx` â€” signature.
+- `web/src/studio/Studio.tsx` â€” Studio.
 - `presentation/afterimage-deck.pdf`.
 - `submission/devpost.md`.
 - `fixtures/synthetic/`.
@@ -69,7 +69,7 @@ npx playwright test --config web/playwright.config.ts
 - Worst-slack metric initialized at 0; fixed to min over measured jobs.
 - Terminal card expanded the mobile page; fixed with `min-width:0`/overflow.
 - Feature grid left a lighter empty cell; switched to bordered cards with normal gap.
-- Removed a redundant architecture selector and a no-op “Generate commands” button; replaced with a real “Copy both commands” action.
+- Removed a redundant architecture selector and a no-op â€œGenerate commandsâ€ button; replaced with a real â€œCopy both commandsâ€ action.
 
 ## Known limitations
 
@@ -82,3 +82,4 @@ npx playwright test --config web/playwright.config.ts
 
 - Public repo creation/push, YouTube upload, Devpost submission/terms, final approval.
 - Optional QNX SDP/target access for native verification.
+
