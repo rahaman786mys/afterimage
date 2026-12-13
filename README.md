@@ -1,189 +1,178 @@
-# AFTERIMAGE
+<div align="center">
+  <img src="assets/branding/social-preview.png" alt="AFTERIMAGE — See the deadline you missed" width="100%">
+</div>
 
-**See the deadline you missed.**
+<h1 align="center">AFTERIMAGE</h1>
 
-AFTERIMAGE is an interactive real-time engineering observatory for QNX 8.0. It runs a controlled paired experiment between a synchronous preview dependency and a bounded decoupled handoff, records what actually happened, and renders every missed deadline as a real gap in a continuous drawing.
+<p align="center">
+  <strong>See the deadline you missed.</strong><br>
+  A real-time engineering observatory for QNX 8.0.<br>
+  One controlled service stall. Two architectures. Every gap is a measured record.
+</p>
 
-**Live site:** https://rahaman786mys.github.io/afterimage/  
-**Studio:** https://rahaman786mys.github.io/afterimage/#/studio  
-**Guided tour:** https://rahaman786mys.github.io/afterimage/#/studio?tour=1  
-**Demo video:** https://youtu.be/BjAB0ckYWlw
+<p align="center">
+  <a href="https://github.com/rahaman786mys/afterimage/actions/workflows/ci.yml"><img src="https://github.com/rahaman786mys/afterimage/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/rahaman786mys/afterimage/actions/workflows/pages.yml"><img src="https://github.com/rahaman786mys/afterimage/actions/workflows/pages.yml/badge.svg?branch=main" alt="Pages"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/rahaman786mys/afterimage" alt="Apache-2.0"></a>
+  <a href="evidence/qnx/README.md"><img src="https://img.shields.io/badge/QNX%208.0-QEMU%20verified-2ea44f" alt="QNX 8.0 QEMU verified"></a>
+  <a href="https://youtu.be/BjAB0ckYWlw"><img src="https://img.shields.io/badge/demo-2%3A45-ff796e" alt="2:45 demo"></a>
+</p>
 
-![AFTERIMAGE Studio](assets/screenshots/studio-overview-1440.png)
+| Start here | |
+|---|---|
+| **Live Studio** | https://rahaman786mys.github.io/afterimage/#/studio |
+| **Guided tour** | https://rahaman786mys.github.io/afterimage/#/studio?tour=1 |
+| **2:45 demo** | https://youtu.be/BjAB0ckYWlw |
+| **Codelab** | [`docs/CODELAB.md`](docs/CODELAB.md) |
+| **QNX evidence** | [`evidence/qnx/`](evidence/qnx/) |
+| **Engineering report** | [`reports/AFTERIMAGE-REPORT.md`](reports/AFTERIMAGE-REPORT.md) |
 
-> **Evidence status: QNX 8.0 QEMU VERIFIED — HARDWARE PENDING.** The native engine was cross-compiled with QNX SDP 8.0.6 and executed on QNX 8.0 x86_64 under QEMU. The raw `QNX_QEMU` traces and build evidence are in [`evidence/qnx/`](evidence/qnx/). The bundled default fixtures remain deterministic `SYNTHETIC` traces; QEMU timing is virtualized and is not a hardware performance claim.
+> **Evidence status: QNX 8.0 QEMU VERIFIED — HARDWARE PENDING.** The native engine was cross-compiled with QNX SDP 8.0.6 and executed on QNX 8.0 x86_64 under QEMU 11.1.0. Raw `QNX_QEMU` traces, the QNX ELF header, build log and serial capture are in [`evidence/qnx/`](evidence/qnx/). The default bundled fixtures remain deterministic `SYNTHETIC` traces. QEMU/TCG timing is virtualized and is not a hardware performance claim.
 
-## The problem
+## Why this exists
 
-A periodic worker calls an optional preview service. Most of the time it answers in 1 ms. Then the service stalls for 80 ms. The worker is blocked in `MsgSend`; its next absolute releases arrive while it cannot run. Logs show a late job. A timeline shows a long bar. Neither shows the *shape* of the failure: one missed deadline and eight skipped releases, followed by recovery.
+A periodic worker calls an optional preview service. Normally it replies in 1 ms. Then it stalls for 80 ms. The worker is blocked in `MsgSend`; its next absolute releases arrive while it cannot run. Logs show one late job. A timeline shows one long bar. Neither shows the *shape* of the failure: one missed deadline, eight skipped releases, then recovery.
 
-AFTERIMAGE makes that shape visible.
+AFTERIMAGE makes that shape visible and gives every gap a raw record.
 
 ## The experiment
 
-Both architectures run the same workload, deadline, stall trigger and seed.
+Both architectures run the same workload, period, deadline, stall trigger and seed. The only intended difference is where the worker waits.
+
+```mermaid
+flowchart LR
+  R[Absolute releases<br/>10 ms period] --> W[Periodic worker]
+  W -->|A · MsgSend blocks| S[Preview service<br/>80 ms stall at job 160]
+  W -->|B · bounded handoff| Q[(SPSC queue<br/>capacity 4)]
+  Q --> T[Sender thread] --> S
+  S -->|MsgReply| W
+```
 
 - **A — Synchronous dependency:** the worker calls the preview service and blocks until reply or timeout.
 - **B — Bounded decoupling:** the worker performs a bounded handoff to a fixed-capacity queue; a sender thread performs the IPC.
 
-The queued architecture may protect the worker deadline, but it can drop previews or increase preview age. Those costs are measured and displayed. AFTERIMAGE does not declare a universal winner.
+The queued architecture may protect the worker deadline, but it can drop previews or make them older. AFTERIMAGE measures that trade-off instead of declaring a universal winner.
 
-Bundled result (`demo01`, 400 jobs, 10 ms period, 8 ms deadline, 80 ms stall at job 160):
+## Results
 
-| | Synchronous | Queued |
+### Synthetic reference pair (`demo01`)
+
+400 jobs, 10 ms period, 8 ms deadline, 80 ms stall at job 160. Generated by the deterministic portable simulator.
+
+| Metric | Synchronous | Queued |
 |---|---:|---:|
 | Late jobs | **1** | **0** |
 | Skipped releases | **8** | **0** |
 | Preview drops | 0 | **4** |
 | Max queue depth | 0 | **4** |
-| Executed lateness | 1 / 392 (0.26%) | 0 / 400 (0%) |
-| Scheduled affected | 9 / 400 (2.25%) | 0 / 400 (0%) |
-| Preview drop rate | — | 4 / 400 (1%) |
+| Executed lateness | 0.26% (1/392) | 0.00% (0/400) |
+| Scheduled affected | 2.25% (9/400) | 0.00% (0/400) |
+| Preview drop rate | — | 1.00% (4/400) |
 | Median response | 3.02 ms | 2.05 ms |
 
 These numbers are synthetic. They demonstrate the product; they are not a QNX benchmark.
 
-### QNX 8.0 QEMU result
+### QNX 8.0 QEMU pair (`qnxqemu01`)
 
-The native engine was also built with QNX SDP 8.0.6 (`qcc` 12.2.0, `gcc_ntox86_64`) and executed on QNX 8.0 under QEMU 11.1.0. The same paired workload produced:
+Native engine, QNX SDP 8.0.6, `qcc` 12.2.0, QNX 8.0 x86_64 under QEMU 11.1.0.
 
-| QNX_QEMU run | Synchronous | Queued |
+| Metric | Synchronous | Queued |
 |---|---:|---:|
 | Late jobs | **1** | **0** |
 | Skipped releases | **8** | **0** |
 | Preview drops | 0 | **4** |
 | Median response | 4.77 ms | 3.86 ms |
-| P95 response | 5.59 ms | 4.69 ms |
+| P95 / P99 | 5.59 / 5.84 ms | 4.69 / 4.96 ms |
 | Worst slack | −77.89 ms | 2.49 ms |
+| Executed lateness | 0.26% (1/392) | 0.00% (0/400) |
+| Scheduled affected | 2.25% (9/400) | 0.00% (0/400) |
+| Preview drop rate | — | 1.00% (4/400) |
 
-These are real QNX execution records (`"source": "QNX_QEMU"`), not relabelled synthetic traces. QEMU/TCG timing is virtualized; hardware timing is still unverified. See [`evidence/qnx/`](evidence/qnx/).
+These are real QNX execution records (`"source": "QNX_QEMU"`), not relabelled synthetic traces. The QNX fixture is selectable in the Studio as `qnxqemu01`. See [`evidence/qnx/`](evidence/qnx/).
 
-## Signature experience
+## What makes it useful
 
-One original continuous stroke is sampled into 400 equal segments, one per scheduled job.
+- **One experiment, two executions.** Paired sync/queued runs share workload, deadline, stall trigger and seed.
+- **Every visual gap is a record.** A missed deadline removes a segment; a skipped release gets a distinct dash; each click opens the paired job, IPC window, queue outcome and raw NDJSON.
+- **Evidence first.** The report carries method, provenance, independent checks and limitations. A missing measurement is never a pass.
+- **Explicit provenance.** `SYNTHETIC`, `PORTABLE_HOST`, `QNX_QEMU`, `QNX_HARDWARE` and `QNX_UNKNOWN` are separate categories; synthetic data can never silently become QNX evidence.
+- **Works at scale.** 200,000-job traces are verified; the stroke aggregates ranges above 1,200 segments instead of hiding failures.
 
-- on time → normal cyan segment
-- missed deadline → missing segment + coral deadline marker
-- skipped release → separate amber dash pattern
-- missing telemetry → neutral unknown mark
-
-Two synchronized copies (sync and queued) share selection. Clicking any gap opens the paired job, timeline, IPC window, queue outcome and raw record.
-
-## Run locally
+## Quick start
 
 ```bash
+git clone https://github.com/rahaman786mys/afterimage.git
+cd afterimage
 npm install
-npm run dev          # http://localhost:5173
-npm run build        # static production build in web/dist
-npm test             # analysis tests (vitest)
+npm run dev
 ```
 
-The bundled fixtures are served from `web/public/fixtures/`; no backend or network is required after load.
+Open `http://localhost:5173`. The default demo is the labelled synthetic pair. Select `qnxqemu01` to inspect the real QNX QEMU pair.
 
-## Native engine
+### Build and test
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Production build in `web/dist` |
+| `npm test` | 25 analysis/policy/simulation/incident/QNX-evidence tests |
+| `npm run typecheck` | TypeScript strict check |
+| `npm run e2e` | 15 Chromium functional + accessibility tests |
+| `npm run native:build` | Build the portable C engine |
+| `npm run native:test` | 6 native C tests |
+| `npm run analyze -- <sync> <queued>` | CLI analysis using the shared metrics module |
+| `npm run verify:trace -- --input <trace> --policy <policy>` | Timing policy verdict |
+
+## QNX 8.0 verification
+
+The native path uses `ChannelCreate`, `ConnectAttach`, `MsgReceive`, `MsgReply`, `MsgSend`, `TimerTimeout` over `SEND` and `REPLY`, and `SchedGet`. It was cross-compiled with QNX SDP 8.0.6 and executed under QEMU:
 
 ```bash
-cmake -S native -B native/build -G Ninja
-cmake --build native/build
-./native/build/afterimage-run --mode sync --pair-id demo01 --stall-ms 80 --out sync.ndjson
-./native/build/afterimage-run --mode queued --pair-id demo01 --stall-ms 80 --out queued.ndjson
+# Windows host
+native\build-qnx-windows.cmd
+
+# QNX/Linux host
+sh native/build-qnx.sh x86_64
 ```
 
-The portable backend is a deterministic discrete-event model. It produces the same NDJSON contract as the QNX path.
+`-D_QNX_SOURCE` is required for `CLOCK_MONOTONIC` in QNX libc. The full setup and QEMU image instructions are in [`docs/QNX-SETUP-REQUIRED.md`](docs/QNX-SETUP-REQUIRED.md).
 
-### QNX 8.0
+**Current evidence level:** QNX QEMU EXECUTED. QNX hardware and hardware timing are not tested.
 
-On a QNX 8.0 host with the SDP environment sourced:
+## The signature drawing
 
-```bash
-qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -O2 -I native/include \
-  native/src/main.c native/src/config.c native/src/portable.c \
-  native/src/telemetry.c native/src/spsc.c native/qnx/qnx_engine.c \
-  -o afterimage-run
-```
+One original continuous stroke is sampled into equal arc-length segments, one per scheduled job.
 
-The native engine has been cross-compiled with QNX SDP 8.0.6 and executed on QNX 8.0 x86_64 under QEMU. Raw `QNX_QEMU` traces, the QNX ELF header and the build log are in [`evidence/qnx/`](evidence/qnx/); the `qnxqemu01` pair is also selectable in the Studio.
+- on time → cyan segment
+- missed deadline → missing segment + coral marker
+- skipped release → amber dash pattern
+- missing telemetry → neutral mark
 
-The native engine uses `ChannelCreate`, `ConnectAttach`, `MsgReceive`, `MsgReply`, `MsgSend`, and `TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, …)`. See [`docs/QNX_INTEGRATION.md`](docs/QNX_INTEGRATION.md) for the full evidence map and timeout semantics. For a new host, see [`docs/QNX-SETUP-REQUIRED.md`](docs/QNX-SETUP-REQUIRED.md); common failures are covered in [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
+Above 1,200 segments the browser aggregates ranges while preserving at least one real failure per marked range. The event table and raw records remain unaggregated.
 
-## Understand the results
+## Repository map
 
-All timestamps are integer nanoseconds relative to the first planned release.
-
-- response = finish − planned release
-- slack = planned release + deadline − finish
-- missed = slack < 0; equality is on time
-- executed lateness = late / executed jobs (skipped and unknown excluded)
-- scheduled affected = (late + skipped) / scheduled jobs
-- preview drop rate = dropped previews / scheduled preview requests
-- percentiles = nearest rank `ceil(p × n)`, 1-based
-
-Read [`docs/EVENT_SCHEMA.md`](docs/EVENT_SCHEMA.md) and [`docs/METHOD.md`](docs/METHOD.md).
-
-## Interactive Failure Lab
-
-Open Studio → Experiment. Change period, deadline, workload, stall, queue capacity, handoff cost and timeout, then run the deterministic browser simulation. The model is differentially tested against the portable C fixtures. It is labelled `SYNTHETIC`, capped at 20,000 jobs for browser responsiveness, and can export both traces or open them directly in the Studio.
-
-For larger traces, each imported file may be up to 128 MB and the parser accepts up to 1,000,000 lines. The event table renders at most 500 rows at once; search and filters still address the full trace.
-
-## Timing regression
-
-Use the non-interactive policy checker in CI:
-
-```bash
-npm run verify:trace -- \
-  --input fixtures/synthetic/queued.ndjson \
-  --policy policies/realtime.json
-```
-
-Exit `0` = pass, `1` = policy violation, `2` = invalid/inconclusive evidence. See [`docs/REGRESSION.md`](docs/REGRESSION.md) for the policy schema and example output.
-
-## Import
-
-Studio → Experiment → *Import a captured pair*. Select one sync and one queued NDJSON with the same pair id. The importer rejects wrong schemas, duplicate jobs, negative timestamps and mismatched pairs. It preserves the declared provenance and never upgrades synthetic data to QNX.
-
-## Project structure
-
-```
-native/        C11 engine, portable simulator, QNX path, C tests
+```text
+native/        C11 portable engine, native QNX engine, C tests
 web/           React 19 + TypeScript Studio and website
-schema/        versioned NDJSON contract
+evidence/qnx/  QNX_QEMU traces, ELF/build/serial evidence, hashes
 fixtures/      labelled synthetic example traces
-tools/         analysis CLI + timing-policy checker
-docs/          research, method, QNX integration, codelab, regression, limits
+schema/        versioned NDJSON contract
+tools/         analysis CLI and timing-policy checker
+policies/      CI timing policies
+docs/          method, QNX integration, codelab, regression, limits
 presentation/  16:9 deck (HTML/PDF)
 submission/    Devpost copy, evidence map, checklist
 ```
 
-## Testing
-
-```bash
-npm test                 # 25 analysis/policy/simulation/incident/QNX-evidence tests
-npm run typecheck
-npm run build
-npm run native:test      # 6 C tests (if CMake build exists)
-npm run e2e              # 15 Chromium/accessibility tests
-```
-
-See [`TEST_RESULTS.md`](TEST_RESULTS.md) for the actual run log.
-
-## Benchmarks
-
-The native engine reports per-run timing in `capture_stats`; the portable host benchmark measures the model, not QNX. The QNX QEMU run is recorded in [`evidence/qnx/`](evidence/qnx/) and is virtualized. No QNX hardware timing is claimed. See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
-
-## Known limitations
+## Limits
 
 - QNX 8.0 x86_64 was verified under QEMU; hardware targets and BSP-specific timing remain unverified.
-- The portable simulator is a model, not the kernel.
 - QEMU/TCG timing includes emulation and is not a hardware benchmark.
 - Results depend on workload, deadline, service behavior, queue capacity and drop policy.
 - The digital evidence is trace-based; it does not prove schedulability for all executions.
+- Firefox/WebKit are not part of the current verification run.
 
 Full list: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
-
-## Contributing
-
-See [`CONTRIBUTING.md`](CONTRIBUTING.md). Keep measurement claims tied to records; never relabel synthetic data.
 
 ## License
 
