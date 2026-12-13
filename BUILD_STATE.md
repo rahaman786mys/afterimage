@@ -7,7 +7,7 @@ Updated: 2026-12-13 (after host product, tests, presentation, submission pack)
 **HOST DEMO ONLY** â€” native QNX path source-complete, target-unverified.  
 **Public repo:** https://github.com/rahaman786mys/afterimage  
 **Live site / Studio:** https://rahaman786mys.github.io/afterimage/ Â· https://rahaman786mys.github.io/afterimage/#/studio  
-**CI / Pages:** both green (commit `18d6c23`, then docs updates).
+**CI / Pages:** both green (commit `9a6841a`, then docs updates).
 
 ## Completed
 
@@ -82,4 +82,5 @@ npx playwright test --config web/playwright.config.ts
 
 - Public repo creation/push, YouTube upload, Devpost submission/terms, final approval.
 - Optional QNX SDP/target access for native verification.
+
 
