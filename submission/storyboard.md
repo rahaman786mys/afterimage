@@ -1,6 +1,6 @@
 # Final demo storyboard — 2:45 screen recording
 
-This describes the checked-in `afterimage-demo.mp4` (165.000 s, 1920×1080, 30 fps). It replaces the earlier static-slide storyboard.
+This describes the checked-in `afterimage-demo.mp4` (164.7 s, 1920×1080, 30 fps). It replaces the earlier static-slide storyboard.
 
 | # | Time | Duration | Picture | Narration beat |
 |---:|---|---:|---|---|
@@ -11,12 +11,12 @@ This describes the checked-in `afterimage-demo.mp4` (165.000 s, 1920×1080, 30 f
 | 5 | 1:00–1:14 | 14 s | Execution timeline; skipped releases and queued drops | The timeline separates a late job from a skipped release. |
 | 6 | 1:14–1:20 | 6 s | Comparison view; response and drop trade-off | The queued run keeps deadlines at a measured cost. |
 | 7 | 1:20–1:40 | 20 s | Current Experiment view; generated command and interactive lab | One command, one schema; host model and QNX QEMU use the same experiment. |
-| 8 | 1:40–2:00 | 20 s | QNX QEMU evidence card; boot log, run header, sync/queued summaries | QNX SDP 8.0.6 cross-compiled; the native engine ran on QNX 8.0 QEMU. |
+| 8 | 1:40–2:00 | 20 s | QNX QEMU evidence card (4.45/3.86 ms, kernel counts), then Studio overview | QNX SDP 8.0.6 cross-compiled; the native engine ran on QNX 8.0 QEMU. |
 | 9 | 2:00–2:20 | 20 s | QNX Evidence view; all independent checks PASS | Method, provenance, checks and limits; hardware timing is pending. |
 | 10 | 2:20–2:35 | 15 s | Codelab | Move a blocking preview off a periodic worker. |
 | 11 | 2:35–2:45 | 10 s | Return to homepage; closing thesis | See the evidence, not a screenshot. |
 
-Total: **165 s**. Times match `media/cues.json` and `media/record-tour.mjs`.
+Total: **164.7 s**. Times match `media/cues.json` and `media/record-tour.mjs`.
 
 ## Production status
 
@@ -26,7 +26,7 @@ Total: **165 s**. Times match `media/cues.json` and `media/record-tour.mjs`.
 - [x] Experiment command, QNX QEMU evidence and codelab shown.
 - [x] QNX 8.0 QEMU execution shown; no fake target run.
 - [x] Narration generated from `media/cues.json` and mixed.
-- [x] Encoded H.264/AAC, 165.000 s, 6,288,762 bytes.
+- [x] Encoded H.264/AAC, 164.7 s, 6,007,124 bytes.
 - [x] Frames checked at 20 s, 60 s, 100 s and 140 s.
 - [x] Public YouTube upload: https://youtu.be/xiMubXj2ttg
 

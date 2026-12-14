@@ -53,11 +53,13 @@ System behaves poorly without PCID support.
   <div class="hero">400 jobs · 10 ms period · 8 ms deadline · 80 ms stall<span>qcc 12.2.0 · gcc_ntox86_64 · QEMU 11.1.0</span></div>
   <div class="cards">
     <div class="card sync">
-      <h2>SYNC · QNX_QEMU</h2>
+      <h2>SYNC · QNX_QEMU · TRACED</h2>
       <div class="row"><span>late jobs</span><span class="bad">1</span></div>
       <div class="row"><span>skipped releases</span><span class="warn">8</span></div>
-      <div class="row"><span>median response</span><span>4.77 ms</span></div>
-      <div class="row"><span>worst slack</span><span class="bad">−77.89 ms</span></div>
+      <div class="row"><span>median response</span><span>4.45 ms</span></div>
+      <div class="row"><span>worst slack</span><span class="bad">−76.43 ms</span></div>
+      <div class="row"><span>kernel trace</span><span>5,322 THREAD · 1,518 COMM</span></div>
+      <div class="row"><span>paired requests</span><span>392/392 · median residual 0 ns</span></div>
     </div>
     <div class="card">
       <h2>QUEUED · QNX_QEMU</h2>
@@ -67,5 +69,5 @@ System behaves poorly without PCID support.
       <div class="row"><span>worst slack</span><span class="ok">2.49 ms</span></div>
     </div>
   </div>
-  <div class="foot"><span>Real QNX execution · not a synthetic fixture</span><span>QEMU/TCG · hardware timing not claimed</span></div>
+  <div class="foot"><span>Kernel-traced sync replication · untraced base control 4.77 ms</span><span>QEMU/TCG · hardware timing not claimed</span></div>
 </div>

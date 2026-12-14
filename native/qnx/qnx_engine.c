@@ -10,8 +10,8 @@
  * The experiment is one process with a service thread, a worker thread and,
  * in queued mode, a sender thread. It does not claim process isolation.
  *
- * NOT VERIFIED ON QNX IN THIS REPOSITORY'S DEVELOPMENT ENVIRONMENT.
- * See docs/QNX_INTEGRATION.md and docs/LIMITATIONS.md.
+ * QNX 8.0 QEMU VERIFIED (x86_64). Hardware execution and hardware
+ * timing are not claimed. See docs/QNX_INTEGRATION.md and docs/LIMITATIONS.md.
  */
 
 #include "afterimage.h"
@@ -29,8 +29,9 @@
 #include <unistd.h>
 #include <sys/trace.h>
 
-/* User trace events: the kernel timestamps each phase with the job id, so the
- * captured trace is self-describing and does not need timestamp correlation. */
+/* User trace events: each phase carries the job id for kernel-side correlation.
+ * The captured evidence in this repository correlates THREAD/COMM events; see
+ * docs/KERNEL_TRACE.md. */
 #define AI_TRACE_EVENT(phase, job) \
     TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, (int)(phase), (int)(job), 0)
 

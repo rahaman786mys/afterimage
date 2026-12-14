@@ -75,7 +75,7 @@ npm run verify:trace -- --input evidence/qnx/qemu-queued.ndjson --policy policie
 1. Monitor the submitted project until 2026-12-15 14:00 ET / 19:00 UTC.
 2. Optional QNX hardware / BSP verification; QEMU evidence is complete.
 
-The public YouTube demo is live at https://youtu.be/BjAB0ckYWlw. Devpost remains an owner-only legal/submission action.
+The public YouTube demo is live at https://youtu.be/xiMubXj2ttg. Devpost remains an owner-only legal/submission action.
 
 ## Important files
 

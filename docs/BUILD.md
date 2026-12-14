@@ -70,7 +70,7 @@ With the dev server running on port 5173:
 
 ```bash
 node media/capture-final.mjs      # current screenshots at 1440/1024/768/390
-node media/record-tour.mjs        # raw 165 s screen tour in media/tour/
+node media/record-tour.mjs        # raw 164.7 s screen tour in media/tour/
 node scripts/render-presentation.mjs  # deck PNGs + PDF
 ```
 

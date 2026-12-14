@@ -1,32 +1,13 @@
-# Devpost update — kernel trace (paste-ready)
+# Devpost update — completed 2026-12-15
 
-The repo, the live Studio and the screenshots are already updated. This file is the handoff for
-the Devpost page, which needs your account (I am not logged in).
+The live page already has the current kernel-trace Story, the 13-image gallery and the YouTube embed:
 
-## What changed in the product
+https://devpost.com/software/qnx-loom
 
-- The QNX run now carries a **captured kernel trace**: `tracelogger` (5,322 THREAD + 1,518 COMM
-  events), `traceprinter`, and `tools/kernel-trace.ts`.
-- The Studio shows **Kernel IPC**, **Kernel states** and **Kernel residual** for each completed
-  job when the `qnxqemu01` fixture is loaded.
-- 392/392 requests pair with kernel SND/REC/REPLY events; median residual 0 ns, p95 21 us.
-- Method and limits: `docs/KERNEL_TRACE.md`.
+## Remaining owner-only action
 
-## Steps
-
-1. Log in to Devpost and open the project editor for
-   `https://devpost.com/software/qnx-loom`.
-2. Replace the **Story** with the current `submission/devpost-about.md`
-   (it now has the kernel paraphrase, the kernel build bullet and the extra accomplishment).
-3. Add these images to the gallery, in this order:
-   - `assets/branding/studio-kernel-overview.png`
-   - `assets/branding/studio-kernel-inspector.png` — the one that shows the three kernel rows
-   - `assets/branding/studio-kernel-comparison.png`
-4. Optional: upload `media/kernel-trace-walkthrough.mp4` (16 s) to YouTube and add it to the
-   description as a second link. The main 2:45 video stays as the submission video.
-5. Keep the built-with tags and the repo link unchanged.
-
-## If you only do one thing
-
-Replace the Story. The old text still lists "Import native QNX kernel traces" under *What is next*,
-which is now done; the updated file removes that line and adds the kernel evidence.
+- The public YouTube video is the earlier cut. A corrected `afterimage-demo.mp4` is in the repo
+  (the stale `NOT VERIFIED` source-comment scene is replaced with the 4.45/3.86 ms kernel card;
+  audio is bit-identical). SHA-256: `BAA9E1416C6FE0F94A3B31CD5F2564C53C7A6C957C45EAAA9550398323560176`.
+- Upload/replace it on YouTube and, if the URL changes, update the Devpost video field. No other
+  Devpost edits are required.

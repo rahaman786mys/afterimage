@@ -6,7 +6,7 @@ Status: **PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 
 - [x] Public product name/tagline/category selected.
 - [x] Host engine builds with CMake; 6 C tests pass.
-- [x] Web app type-checks; 25 analysis/policy/simulation/incident/QNX-evidence tests pass.
+- [x] Web app type-checks; 29 analysis/policy/simulation/incident/kernel-evidence tests pass.
 - [x] Production build succeeds.
 - [x] 15 Playwright tests pass (homepage, studio, late job, import, lab, evidence checks, policy builder, deep link, hash navigation, Studio exit links, guided tour, viewports, axe).
 - [x] Paired fixtures: sync 1 late/8 skipped; queued 0 late/4 drops.
@@ -45,10 +45,10 @@ Status: **PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 - [x] `native/build` is not committed; build instructions work.
 - [x] Local demo video shows the running Studio, uses current 2.05 ms values, and clearly labels synthetic data.
 - [x] YouTube upload is public: https://youtu.be/xiMubXj2ttg
-- [ ] Devpost video field points to the public YouTube URL.
+- [x] Devpost page embeds the public YouTube URL (verified 2026-12-15).
 - [x] Pages deployed; tour/lab/policy/incident views verified on the live site.
 - [x] QNX QEMU execution is backed by `evidence/qnx/`; no QNX hardware claim is made.
-- [ ] Links in README/Devpost resolve.
-- [ ] Devpost category = Developer Tooling & Host Tools.
-- [ ] Codelab bonus field points to the tutorial.
-- [ ] Final legal/publication approval from the owner.
+- [x] Links in README/Devpost resolve.
+- [x] Devpost category = Developer Tooling & Host Tools (owner submission).
+- [x] Codelab bonus field points to the tutorial.
+- [x] Final legal/publication approval from the owner (submitted 2026-12-14).

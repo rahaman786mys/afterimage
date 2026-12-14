@@ -95,6 +95,9 @@ Evidence: `evidence/qnx/` — raw traces, QNX ELF header, build log, QEMU serial
 |---|---|---:|---:|---:|---:|---:|---:|
 | `qemu-sync.ndjson` | `QNX_QEMU` | 1 | 8 | 0 | 4.77 ms | 5.59 ms | −77.89 ms |
 | `qemu-queued.ndjson` | `QNX_QEMU` | 0 | 0 | 4 | 3.86 ms | 4.69 ms | 2.49 ms |
+| `qemu-sync-trace.ndjson` | `QNX_QEMU` | 1 | 8 | 0 | 4.45 ms | 5.37 ms | −76.43 ms |
+
+The first two runs are the untraced same-boot control pair. The third is the separate kernel-traced replication used by the Studio for kernel-state evidence.
 
 Commands:
 
@@ -139,8 +142,8 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 
 ## Video
 
-- `afterimage-demo.mp4`: 165.000 s (2:45), 1920×1080, 30 fps, H.264/AAC.
-- Size: 6,288,762 bytes; SHA-256 `F280588E7C7AB325AE0E4DC19AE1AB155A504E7487EAF755C444992B9898D225`.
+- `afterimage-demo.mp4`: 164.7 s (2:45), 1920×1080, 30 fps, H.264/AAC.
+- Size: 6,007,124 bytes; SHA-256 `BAA9E1416C6FE0F94A3B31CD5F2564C53C7A6C957C45EAAA9550398323560176`.
 - Screen-recorded Studio plus QNX 8.0 QEMU evidence; narration; synthetic and QNX provenance labelled separately.
 - Audio: mean −22.2 dB, max −1.9 dB.
 - Frames checked at 20 s, 60 s, 100 s, 125 s and 140 s.
@@ -158,8 +161,8 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 - CI and Pages: **green**.
 - Public site, Studio, guided tour, Policy Builder, Interactive Failure Lab, `qnxqemu01` fixture and deployed video were verified live.
 - Live QNX checks: provenance `QNX · QEMU`, all seven independent checks PASS, queued strict-QNX policy PASS, zero console errors.
-- Public video SHA-256 matches local: `F280588E7C7AB325AE0E4DC19AE1AB155A504E7487EAF755C444992B9898D225`.
-- Public YouTube demo: https://youtu.be/BjAB0ckYWlw (2:45).
+- Public video SHA-256 matches local: `BAA9E1416C6FE0F94A3B31CD5F2564C53C7A6C957C45EAAA9550398323560176`.
+- Public YouTube demo: https://youtu.be/xiMubXj2ttg (2:45).
 - A clean clone of `a41e3e8` passed `npm ci`, native 6/6, 25/25 unit tests, typecheck, production build, 15/15 Playwright tests, QNX analysis and strict-QNX policy; the built video hash matched.
 - YouTube is public; Devpost submission remains an owner action.
 

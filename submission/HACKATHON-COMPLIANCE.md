@@ -25,7 +25,7 @@ Legend: **PASS** = met with evidence; **OWNER** = requires the entrant’s own c
 | Runs on or targets QNX 8.0, or is a host-based tool supporting QNX 8.0 | **PASS** | Host-based Studio + native QNX engine in `native/qnx/` |
 | One category: Developer Tooling & Host Tools | **PASS** | Set in `submission/devpost.md`; select it on the form |
 | Project is newly created Nov 2–Dec 15, 2026, or significantly updated | **PASS** | GitHub repo created `2026-12-13T03:53:33Z`; first commit `ab6a818` on 2026-12-13 |
-| Capable of being installed and running consistently | **PASS** | Clean clone: `npm ci`, native build, 25 unit, 15 E2E, production build |
+| Capable of being installed and running consistently | **PASS** | Clean clone: `npm ci`, native build, 29 unit, 15 E2E, production build |
 | Platform specified | **PASS** | Windows/Linux host; QNX 8.0 x86_64 under QEMU 11.1.0 |
 | Third-party SDK/API use authorized | **PASS** | QNX SDP 8.0.6 under QNX Everywhere non-commercial license; no SDK redistribution |
 | Functionality matches description/video | **PASS** | Studio + native QEMU pair; `evidence/qnx/` |
@@ -48,7 +48,7 @@ Legend: **PASS** = met with evidence; **OWNER** = requires the entrant’s own c
 | Requirement | Status | Evidence |
 |---|---|---|
 | Text description of features/functionality | **PASS** | `submission/devpost.md` |
-| Demonstration video under 3 minutes | **PASS** | 2:45 (165 s) |
+| Demonstration video under 3 minutes | **PASS** | 2:45 (164.7 s) |
 | Video public on YouTube | **PASS** | https://youtu.be/xiMubXj2ttg |
 | Video shows the project functioning on its intended platform | **PASS** | Studio is screen-recorded running on its Windows host; the QNX QEMU evidence card and raw serial/traces demonstrate native target execution. |
 | No third-party copyrighted music | **PASS** | Narration only; no music |

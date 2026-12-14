@@ -84,7 +84,7 @@ The queued architecture may protect the worker deadline, but it can drop preview
 
 These numbers are synthetic. They demonstrate the product; they are not a QNX benchmark.
 
-### QNX 8.0 QEMU pair (`qnxqemu01`)
+### QNX 8.0 QEMU pair (`qnxqemu01`, kernel-traced sync)
 
 Native engine, QNX SDP 8.0.6, `qcc` 12.2.0, QNX 8.0 x86_64 under QEMU 11.1.0.
 
@@ -100,7 +100,7 @@ Native engine, QNX SDP 8.0.6, `qcc` 12.2.0, QNX 8.0 x86_64 under QEMU 11.1.0.
 | Scheduled affected | 2.25% (9/400) | 0.00% (0/400) |
 | Preview drop rate | — | 1.00% (4/400) |
 
-These are real QNX execution records (`"source": "QNX_QEMU"`), not relabelled synthetic traces. The QNX fixture is selectable in the Studio as `qnxqemu01`. See [`evidence/qnx/`](evidence/qnx/).
+These are real QNX execution records (`"source": "QNX_QEMU"`), not relabelled synthetic traces. The table uses the kernel-traced sync replication (`qemu-sync-trace.ndjson`) so the Studio can show kernel thread states for the same run. The untraced, same-boot control pair in [`evidence/qnx/README.md`](evidence/qnx/README.md) measures **4.77 ms sync / 3.86 ms queued** (worst slack −77.89 ms); both are real QNX runs. The QNX fixture is selectable in the Studio as `qnxqemu01`. See [`evidence/qnx/`](evidence/qnx/).
 
 ### Kernel trace
 

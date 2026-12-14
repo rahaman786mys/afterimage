@@ -22,6 +22,8 @@ This directory contains the first real QNX execution of AFTERIMAGE's native engi
 
 `readelf.txt` contains the ELF header and QNX note. `build.log` records the command and toolchain. The binary is provided as build evidence; it was run only inside the QEMU target below.
 
+The non-trace `afterimage-run-qnx-x86_64` predates the `TraceEvent` instrumentation and produced the untraced control pair. The included `native/qnx/qnx_engine.c` builds the trace-enabled variant (`afterimage-run-qnx-trace-x86_64`), whose hash is also in `SHA256SUMS.txt`. Both binaries are retained as the exact artifacts behind the two evidence runs.
+
 ## QEMU target
 
 - QEMU **11.1.0** on Windows
@@ -38,7 +40,9 @@ Both runs use pair `qnxqemu01`, 400 jobs, 10 ms period, 8 ms deadline, 80 ms sta
 |---|---|---:|---:|---:|---:|---:|---:|
 | `qemu-sync.ndjson` | `QNX_QEMU` | 1 | 8 | 0 | 4.77 ms | 5.59 ms | −77.89 ms |
 | `qemu-queued.ndjson` | `QNX_QEMU` | 0 | 0 | 4 | 3.86 ms | 4.69 ms | 2.49 ms |
+| `qemu-sync-trace.ndjson` | `QNX_QEMU` | 1 | 8 | 0 | 4.45 ms | 5.37 ms | −76.43 ms |
 
+`qemu-sync.ndjson` + `qemu-queued.ndjson` are the untraced same-boot control pair. `qemu-sync-trace.ndjson` is a separate kernel-traced replication used by the Studio so thread states are available; it is not the control pair.  
 Raw serial capture: `qemu-serial.log` (contains boot log and both NDJSON dumps).  
 Hashes: `SHA256SUMS.txt`.
 

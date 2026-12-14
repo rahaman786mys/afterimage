@@ -42,7 +42,7 @@ The queued architecture protects the worker deadline in this workload; it does n
 | P95 response | 5.59 ms | 4.69 ms |
 | Worst slack | −77.89 ms | 2.49 ms |
 
-These are native QNX execution records, not relabelled synthetic traces. See `evidence/qnx/`.
+These are native QNX execution records, not relabelled synthetic traces. The kernel-traced sync replication used by the Studio (`qemu-sync-trace.ndjson`) measured 4.45 ms median and −76.43 ms worst slack; the table above is the untraced same-boot control pair. See `evidence/qnx/`.
 
 ## Evidence
 
@@ -75,7 +75,7 @@ These are native QNX execution records, not relabelled synthetic traces. See `ev
 
 - Studio/website: `web/` (build in `web/dist`)
 - Demo video: `afterimage-demo.mp4` (2:45, 1920×1080)
-- Public YouTube: https://youtu.be/BjAB0ckYWlw
+- Public YouTube: https://youtu.be/xiMubXj2ttg
 - Presentation: `presentation/afterimage-deck.pdf`
 - Submission copy: `submission/devpost.md`
 - Evidence map: `submission/evidence-map.md`
