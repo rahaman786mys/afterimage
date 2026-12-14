@@ -4,6 +4,8 @@ native/build/
 test-results/
 playwright-report/
 *.log
+!evidence/qnx/build.log
+!evidence/qnx/qemu-serial.log
 .DS_Store
 .env
 .env.*

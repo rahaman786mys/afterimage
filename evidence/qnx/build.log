@@ -1,0 +1,29 @@
+AFTERIMAGE QNX 8.0 cross-compile evidence
+==========================================
+
+Date: 2026-12-14
+Host: Windows 11 x86_64
+SDP: C:\Users\rhmna\qnx800 (QNX SDP 8.0.6, GA8.0.6)
+Compiler: qcc 12.2.0, target gcc_ntox86_64
+Command:
+  qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -O2 -I native/include
+      native/src/main.c native/src/config.c native/src/portable.c
+      native/src/telemetry.c native/src/spsc.c native/qnx/qnx_engine.c
+      -o afterimage-run-qnx
+
+Result: exit 0 (no warnings, no errors)
+
+Artifact: afterimage-run-qnx-x86_64
+Size: 36,312 bytes
+SHA-256: 202E2AAAE3699CF6A3ABEB43285BCA04F134392CDDC44F5C4C6E6513DDB2CEFB
+Build ID: 725ed94c35ad33835fd78aa26e91b1a4
+
+Readelf summary:
+  Class: ELF64
+  Data: 2's complement, little endian
+  Type: DYN (Position-Independent Executable file)
+  Machine: Advanced Micro Devices X86-64
+  QNX note: stack allocated 1000
+
+Note: the build requires -D_QNX_SOURCE to expose CLOCK_MONOTONIC in QNX libc.
+The source and build command are in the repository; no QNX SDK files are included.

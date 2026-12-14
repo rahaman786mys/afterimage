@@ -1,6 +1,6 @@
 # Devpost update — completed 2026-12-15
 
-The live page already has the current kernel-trace Story, the 13-image gallery and the YouTube embed:
+The live page already has the current kernel-trace Story, the 12-image gallery and the YouTube embed:
 
 https://devpost.com/software/qnx-loom
 
