@@ -93,14 +93,18 @@ Native engine, QNX SDP 8.0.6, `qcc` 12.2.0, QNX 8.0 x86_64 under QEMU 11.1.0.
 | Late jobs | **1** | **0** |
 | Skipped releases | **8** | **0** |
 | Preview drops | 0 | **4** |
-| Median response | 4.77 ms | 3.86 ms |
-| P95 / P99 | 5.59 / 5.84 ms | 4.69 / 4.96 ms |
-| Worst slack | −77.89 ms | 2.49 ms |
+| Median response | 4.45 ms | 3.86 ms |
+| P95 / P99 | 5.37 / 5.67 ms | 4.69 / 4.96 ms |
+| Worst slack | -76.43 ms | 2.49 ms |
 | Executed lateness | 0.26% (1/392) | 0.00% (0/400) |
 | Scheduled affected | 2.25% (9/400) | 0.00% (0/400) |
 | Preview drop rate | — | 1.00% (4/400) |
 
 These are real QNX execution records (`"source": "QNX_QEMU"`), not relabelled synthetic traces. The QNX fixture is selectable in the Studio as `qnxqemu01`. See [`evidence/qnx/`](evidence/qnx/).
+
+### Kernel trace
+
+The same run was captured with the QNX kernel tracer: `tracelogger` recorded 5,322 THREAD and 1,518 COMM events for the engine pid, `traceprinter` decoded them, and the Studio shows the recorded thread states and IPC ordering for each completed request. 392/392 requests pair with kernel `SND`/`REC`/`REPLY` events; the fitted clock offset leaves a median residual of 0 ns and a p95 of 21 us. Method, files and limits: [`docs/KERNEL_TRACE.md`](docs/KERNEL_TRACE.md).
 
 ## What makes it useful
 
@@ -126,7 +130,7 @@ Open `http://localhost:5173`. The default demo is the labelled synthetic pair. S
 | Command | What it does |
 |---|---|
 | `npm run build` | Production build in `web/dist` |
-| `npm test` | 25 analysis/policy/simulation/incident/QNX-evidence tests |
+| `npm test` | 29 analysis/policy/simulation/incident/kernel-evidence tests |
 | `npm run typecheck` | TypeScript strict check |
 | `npm run e2e` | 15 Chromium functional + accessibility tests |
 | `npm run native:build` | Build the portable C engine |

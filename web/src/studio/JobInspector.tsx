@@ -5,6 +5,23 @@ import { downloadFile } from '../analysis/report';
 import { classifyIncident } from '../analysis/incident';
 import type { JobRecord, ServiceRecord, Trace } from '../analysis/types';
 import { StatusPill } from '../components/ui';
+import kernelEvidence from '../data/kernel-evidence.json';
+
+type KernelJob = {
+  snd_ns: number;
+  rec_ns: number;
+  reply_ns: number;
+  residual_ns: number;
+  worker_before: string | null;
+  worker_after: string | null;
+  service_at_rec: string | null;
+  service_at_reply: string | null;
+};
+
+function kernelFor(source: string, jobId: number | null): KernelJob | undefined {
+  if (source !== 'QNX_QEMU' || jobId === null) return undefined;
+  return (kernelEvidence.jobs as Record<string, KernelJob>)[String(jobId)];
+}
 
 interface Props {
   sync: Trace;
@@ -52,6 +69,7 @@ export function JobInspector({ sync, queued, selectedJob, onSelect }: Props) {
   const queuedJob = selectedJob !== null ? queued.jobs[selectedJob] : undefined;
   const syncService = serviceFor(sync, selectedJob);
   const queuedService = serviceFor(queued, selectedJob);
+  const kernelJob = kernelFor(sync.run.source, selectedJob);
   const failures = sync.jobs.filter((job) => job.status === 'late' || job.status === 'skipped').map((job) => job.job_id);
   const index = selectedJob !== null ? failures.indexOf(selectedJob) : -1;
 
@@ -115,6 +133,22 @@ export function JobInspector({ sync, queued, selectedJob, onSelect }: Props) {
             <Row label="Preview" value={queuedJob.queue_status === 'dropped' ? 'dropped' : queuedService?.reply_ns ? `complete at ${formatNs(queuedService.reply_ns)}` : queuedJob.preview_age_ns ? `age ${formatNs(queuedJob.preview_age_ns)}` : 'not recorded'} />
             <Row label="Queue depth" value={queuedJob.queue_status === 'dropped' ? `${queuedJob.queue_depth} (full)` : String(queuedJob.queue_depth)} />
             <Row label="Source" value={`${sync.run.source} / ${queued.run.source}`} />
+            {kernelJob && (
+              <>
+                <Row
+                  label="Kernel IPC"
+                  value={`${formatNs(kernelJob.snd_ns)} → ${formatNs(kernelJob.rec_ns)} → ${formatNs(kernelJob.reply_ns)}`}
+                />
+                <Row
+                  label="Kernel states"
+                  value={`worker ${(kernelJob.worker_before ?? '?').replace(/^TH/, '')}→${(kernelJob.worker_after ?? '?').replace(/^TH/, '')} · service ${(kernelJob.service_at_reply ?? '?').replace(/^TH/, '')}`}
+                />
+                <Row
+                  label="Kernel residual"
+                  value={`${kernelJob.residual_ns >= 0 ? '+' : ''}${formatNs(kernelJob.residual_ns)} vs user clock`}
+                />
+              </>
+            )}
           </dl>
 
           <div className="inspector__explain">
@@ -123,12 +157,13 @@ export function JobInspector({ sync, queued, selectedJob, onSelect }: Props) {
               <div><b>OBSERVED</b><p>Sync finish {formatNs(syncJob.finish_ns)}, response {formatNs(syncJob.response_ns)}, slack {formatNs(syncJob.slack_ns)}; queued status {queuedJob.status}.</p></div>
               <div><b>CONFIGURED</b><p>Deadline {formatNs(sync.run.config.deadline_ns)}, service delay {formatNs(syncService?.delay_end_ns && syncService.delay_start_ns ? syncService.delay_end_ns - syncService.delay_start_ns : 0)}, queue capacity {sync.run.config.queue_capacity}.</p></div>
               <div><b>INFERRED</b><p>{syncJob.status === 'late' ? 'The recorded IPC interval overlaps the configured service delay; that is a contributing condition, not a sole root cause.' : queuedJob.queue_status === 'dropped' ? 'The bounded handoff preserved worker timing by dropping this preview request.' : 'No causal claim is made beyond the recorded fields.'}</p></div>
-              <div><b>UNKNOWN</b><p>No verified kernel thread state is present in a synthetic trace. Scheduling policy is recorded as {sync.run.scheduling.observed}.</p></div>
+              <div><b>UNKNOWN</b><p>{kernelJob ? 'The captured kernel trace carries this request\'s SND/REC/REPLY ordering and thread states; causal scheduling claims beyond those recorded states are not made.' : 'No verified kernel thread state is present in a synthetic trace. Scheduling policy is recorded as ' + sync.run.scheduling.observed + '.'}</p></div>
               <div><b>RECOMMENDED</b><p>{syncJob.status === 'late' ? 'Compare the queued run and test whether its preview loss is acceptable for this product requirement.' : 'Exercise queue capacity and preview-age requirements before adopting this configuration.'}</p></div>
             </div>
             <p className="inspector__caveat">
-              Observed and calculated values come from the records above. A possible interpretation is not proof of
-              kernel causation; no kernel scheduling states are present in a synthetic trace.
+              {kernelJob
+                ? 'Observed and calculated values come from the records above. The kernel states are recorded evidence, but a possible interpretation is not proof of kernel causation.'
+                : 'Observed and calculated values come from the records above. A possible interpretation is not proof of kernel causation; no kernel scheduling states are present in a synthetic trace.'}
             </p>
           </div>
 

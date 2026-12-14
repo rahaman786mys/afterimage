@@ -22,6 +22,7 @@ import { ExperimentLab } from '../studio/ExperimentLab';
 import { EventTable } from '../studio/EventTable';
 import { JobInspector } from '../studio/JobInspector';
 import { FIXTURE_PAIRS, loadPair, readableError, type FixturePair } from '../services/traces';
+import kernelEvidence from '../data/kernel-evidence.json';
 import { StrokePair } from '../visualization/StrokePair';
 import { Timeline } from '../visualization/Timeline';
 import { TOUR_STEPS, Tour } from './Tour';
@@ -613,8 +614,12 @@ function Comparison({
           </div>
           <div className="tradeoff-card">
             <span className="eyebrow">What remains unknown</span>
-            <strong>Kernel scheduling</strong>
-            <p>Synthetic records do not contain verified QNX thread states. Run the native path to capture them.</p>
+            <strong>{sync.run.source === 'QNX_QEMU' ? 'Kernel scheduling (captured)' : 'Kernel scheduling'}</strong>
+            <p>
+              {sync.run.source === 'QNX_QEMU'
+                ? `The captured trace holds ${kernelEvidence.counts.thread} thread and ${kernelEvidence.counts.comm} IPC events; ${kernelEvidence.correlation.paired} requests paired with a median residual of ${formatNs(kernelEvidence.correlation.residual_ns.median)}.`
+                : 'Synthetic records do not contain verified QNX thread states. Run the native path to capture them.'}
+            </p>
           </div>
         </section>
       </div>

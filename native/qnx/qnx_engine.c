@@ -27,6 +27,12 @@
 #include <sys/neutrino.h>
 #include <time.h>
 #include <unistd.h>
+#include <sys/trace.h>
+
+/* User trace events: the kernel timestamps each phase with the job id, so the
+ * captured trace is self-describing and does not need timestamp correlation. */
+#define AI_TRACE_EVENT(phase, job) \
+    TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, (int)(phase), (int)(job), 0)
 
 int qnx_backend_available(void) { return 1; }
 
@@ -104,6 +110,8 @@ static void *service_thread(void* argument) {
             break;
         }
 
+        AI_TRACE_EVENT(3, request.job_id); /* service receive */
+
         ai_reply reply;
         memset(&reply, 0, sizeof(reply));
         reply.received_ns = monotonic_ns() - engine->origin_ns;
@@ -119,6 +127,7 @@ static void *service_thread(void* argument) {
 
         busy_work_ns(engine->config->service_ns);
         reply.reply_ns = monotonic_ns() - engine->origin_ns;
+        AI_TRACE_EVENT(4, request.job_id); /* service reply */
         MsgReply(rc, 0, &reply, sizeof(reply));
     }
     return NULL;
@@ -134,6 +143,7 @@ static int timed_send(ai_engine* engine, uint32_t job_id, ai_service* service,
     service->job_id = job_id;
     service->request_id = (int32_t)job_id;
     job->ipc_start_ns = monotonic_ns() - engine->origin_ns;
+    AI_TRACE_EVENT(2, job_id); /* IPC send start */
 
     uint64_t timeout = engine->config->timeout_ns;
     if (TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY,
@@ -151,6 +161,7 @@ static int timed_send(ai_engine* engine, uint32_t job_id, ai_service* service,
     const uint64_t end_ns = monotonic_ns() - engine->origin_ns;
 
     job->ipc_return_ns = end_ns;
+    AI_TRACE_EVENT(5, job_id); /* IPC send return */
     if (rc == -1) {
         job->error_code = send_error;
         if (send_error == ETIMEDOUT) {
@@ -215,11 +226,13 @@ static void *sync_worker(void* argument) {
         if (planned < last_finish_ns) {
             job->status = AI_JOB_SKIPPED;
             job->measured = 0;
+            AI_TRACE_EVENT(7, i); /* release skipped */
             continue;
         }
 
         const uint64_t target = engine->origin_ns + planned;
         if (monotonic_ns() < target) sleep_until_ns(target);
+        AI_TRACE_EVENT(1, i); /* release started */
         const uint64_t start = monotonic_ns() - engine->origin_ns;
         job->actual_start_ns = start;
         busy_work_ns(engine->config->work_ns);
@@ -231,6 +244,7 @@ static void *sync_worker(void* argument) {
         engine->services[i] = service;
         job->finish_ns = monotonic_ns() - engine->origin_ns;
         record_job_status(engine, job);
+        AI_TRACE_EVENT(6, i); /* release finished */
         last_finish_ns = job->finish_ns;
     }
     atomic_store(&engine->producer_done, 1);
@@ -268,11 +282,13 @@ static void *queued_worker(void* argument) {
         if (planned < last_finish_ns) {
             job->status = AI_JOB_SKIPPED;
             job->measured = 0;
+            AI_TRACE_EVENT(7, i); /* release skipped */
             continue;
         }
 
         const uint64_t target = engine->origin_ns + planned;
         if (monotonic_ns() < target) sleep_until_ns(target);
+        AI_TRACE_EVENT(1, i); /* release started */
         job->actual_start_ns = monotonic_ns() - engine->origin_ns;
         busy_work_ns(engine->config->work_ns);
         job->queue_depth = (int32_t)ai_spsc_depth(&engine->queue);
@@ -280,6 +296,7 @@ static void *queued_worker(void* argument) {
                                                             : AI_QUEUE_DROPPED;
         /* The worker's completion boundary includes the bounded handoff. */
         job->finish_ns = monotonic_ns() - engine->origin_ns;
+        AI_TRACE_EVENT(6, i); /* release finished (handoff complete) */
         last_finish_ns = job->finish_ns;
         if (job->queue_status == AI_QUEUE_DROPPED) {
             atomic_fetch_add(&engine->queue_drops, 1);
@@ -323,6 +340,14 @@ int ai_run_qnx(const ai_config* config, ai_job* jobs, size_t jobs_capacity,
     memset(jobs, 0, sizeof(ai_job) * config->jobs);
     memset(services, 0, sizeof(ai_service) * config->jobs);
     memset(summary, 0, sizeof(*summary));
+
+    /* Make sure the user-event class is enabled and prove the API works. */
+    {
+        int trc1 = TraceEvent(_NTO_TRACE_ADDCLASS, _NTO_TRACE_USER);
+        int trc2 = TraceEvent(_NTO_TRACE_ADDALLCLASSES);
+        int trc0 = TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, 99, 1, 0);
+        fprintf(stderr, "AFTERIMAGE_TRACE addclass=%d addall=%d rc=%d errno=%d\n", trc1, trc2, trc0, errno);
+    }
 
     ai_engine engine;
     memset(&engine, 0, sizeof(engine));

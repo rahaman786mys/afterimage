@@ -1,0 +1,76 @@
+{
+  "source": "QNX_QEMU",
+  "target": "qemu",
+  "kernel": {
+    "version": "2.8.0",
+    "release": "8.0.0",
+    "machine": "x86pc",
+    "cpus": 2,
+    "traceDate": "Mon Dec 14 14:43:53 2026",
+    "bootDate": "Mon Dec 14 14:43:32 2026",
+    "cyclesPerSec": 2107441481,
+    "traceloggerArgs": "tracelogger -s 10 -F2 -F3 -F7 -f /data/kernel.kev",
+    "traceprinter": "1.02"
+  },
+  "window": {
+    "first_ns": 22358741490,
+    "last_ns": 26608190020,
+    "duration_ns": 4249448530
+  },
+  "counts": {
+    "thread": 5322,
+    "comm": 1518,
+    "byClass": {
+      "THREAD": {
+        "THREADY": 1697,
+        "THCREATE": 3,
+        "THRUNNING": 2088,
+        "THREPLY": 733,
+        "THMUON_MUTEX": 3,
+        "THDESTROY": 6,
+        "THDEAD": 6,
+        "THRECEIVE": 393,
+        "THJOIN": 2,
+        "THNANOSLEEP": 391
+      },
+      "COMM": {
+        "REPLY_MESSAGE": 729,
+        "MSG_ERROR": 5,
+        "SND_MESSAGE": 392,
+        "REC_MESSAGE": 392
+      }
+    },
+    "requests": 392
+  },
+  "correlation": {
+    "paired": 392,
+    "completedJobs": 392,
+    "offset_ns": 22375452478,
+    "residual_ns": {
+      "median": 0,
+      "p95": 21146,
+      "max": 70014,
+      "min": -10216
+    }
+  },
+  "files": {
+    "header": {
+      "path": "evidence/qnx/kernel-header-qemu.txt",
+      "sha256": "62d59e66eaa7ecf637db3bf90730c388579410f7bfb6fc9ec66db917a74d9130"
+    },
+    "thread": {
+      "path": "evidence/qnx/kernel-thread-qemu.txt",
+      "sha256": "1e7b6e726602a1e7130541bf8f99f6645a80c578a5c10f44c5f7835679cc3474"
+    },
+    "comm": {
+      "path": "evidence/qnx/kernel-comm-qemu.txt",
+      "sha256": "35ffc582783f52b5e0f1bc40b4cd54ab41f8d23039b90d8341cdb0d6396fbd17"
+    },
+    "run": {
+      "path": "evidence/qnx/qemu-sync-trace.ndjson",
+      "sha256": "49a7bc577c2545a73342d578615d6c276f2f9d0055d999dce5f5bdbbb4b54b5a"
+    }
+  },
+  "runId": "qnxqemu01-sync-1",
+  "pairId": "qnxqemu01"
+}

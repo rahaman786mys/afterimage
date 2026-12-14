@@ -1,0 +1,24 @@
+TRACEPRINTER version 1.02
+TRACEPARSER LIBRARY version 1.02
+ -- HEADER FILE INFORMATION -- 
+            TRACE_DATE:: Mon Dec 14 14:43:53 2026
+       TRACE_VER_MAJOR:: 2
+       TRACE_VER_MINOR:: 01
+   TRACE_LITTLE_ENDIAN:: TRUE
+        TRACE_ENCODING:: 16 byte events
+       TRACE_BOOT_DATE:: Mon Dec 14 14:43:32 2026
+  TRACE_CYCLES_PER_SEC:: 2107441481
+         TRACE_CPU_NUM:: 2
+         TRACE_SYSNAME:: QNX
+        TRACE_NODENAME:: noname
+     TRACE_SYS_RELEASE:: 8.0.0
+     TRACE_SYS_VERSION:: 2026/10/30-09:10:05EDT
+         TRACE_MACHINE:: x86pc
+  TRACE_KERNEL_VERSION:: 2.8.0
+     TRACE_SYSPAGE_LEN:: 2384
+       TRACE_FILE_NAME:: /data/kernel.kev
+TRACE_TRACELOGGER_ARGS:: tracelogger -s 10 -F2 -F3 -F7 -f /data/kernel.kev
+ -- KERNEL EVENTS -- 
+t:0xa7d869f92 CPU:00 CONTROL         :TIME               msb:0x0000000a lsb(offset):0x7d869f92
+t:0xa7d869f92 CPU:00 CONTROL         :BUFFER             sequence = 1, num_events = 1011
+
