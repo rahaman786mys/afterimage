@@ -49,7 +49,7 @@ Legend: **PASS** = met with evidence; **OWNER** = requires the entrant’s own c
 |---|---|---|
 | Text description of features/functionality | **PASS** | `submission/devpost.md` |
 | Demonstration video under 3 minutes | **PASS** | 2:45 (165 s) |
-| Video public on YouTube | **PASS** | https://youtu.be/BjAB0ckYWlw |
+| Video public on YouTube | **PASS** | https://youtu.be/xiMubXj2ttg |
 | Video shows the project functioning on its intended platform | **PASS** | Studio is screen-recorded running on its Windows host; the QNX QEMU evidence card and raw serial/traces demonstrate native target execution. |
 | No third-party copyrighted music | **PASS** | Narration only; no music |
 | One category selected | **PASS** | Developer Tooling & Host Tools |
@@ -72,7 +72,7 @@ Legend: **PASS** = met with evidence; **OWNER** = requires the entrant’s own c
 3. Select **Developer Tooling & Host Tools**.
 4. Add:
    - Repository: `https://github.com/rahaman786mys/afterimage`
-   - YouTube: `https://youtu.be/BjAB0ckYWlw`
+   - YouTube: `https://youtu.be/xiMubXj2ttg`
    - Build/run instructions: `https://github.com/rahaman786mys/afterimage/blob/main/docs/QNX-SETUP-REQUIRED.md`
    - QNX evidence: `https://github.com/rahaman786mys/afterimage/tree/main/evidence/qnx`
    - Codelab: `https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md`
