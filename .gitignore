@@ -18,3 +18,6 @@ media/tour/
 media/videoframes/
 media/large*.ndjson
 media/narration.wav
+
+# local TTS model cache (not redistributed)
+media/tts-assets/

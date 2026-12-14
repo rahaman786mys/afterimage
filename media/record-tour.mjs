@@ -19,7 +19,7 @@ const at = async (seconds) => {
   if (wait > 0) await page.waitForTimeout(wait);
 };
 
-await page.goto('http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+await page.goto('http://localhost:4173/', { waitUntil: 'networkidle' });
 await page.waitForTimeout(300);
 
 async function cursor() {
@@ -87,9 +87,9 @@ await page.waitForTimeout(500);
 await page.mouse.move(620, 540, { steps: 30 });
 await at(100);
 
-// Native source on GitHub
+// Native source on GitHub (brief)
 await page.goto('https://github.com/rahaman786mys/afterimage/blob/main/native/qnx/qnx_engine.c', { waitUntil: 'domcontentloaded' });
-await page.waitForTimeout(1200);
+await page.waitForTimeout(900);
 await page.evaluate(() => {
   const text = document.body.innerText;
   if (text.includes('TimerTimeout')) {
@@ -103,21 +103,28 @@ await page.evaluate(() => {
     }
   }
 });
+await at(107);
+
+// Kernel trace in the Studio
+await page.goto('http://localhost:4173/#/studio?pair=qnxqemu01&view=explorer&job=160', { waitUntil: 'networkidle' });
+await page.waitForTimeout(900);
+await page.locator('.inspector').scrollIntoViewIfNeeded();
+await page.mouse.move(980, 560, { steps: 30 });
 await at(120);
 
-// Evidence checks
-await page.goto('http://127.0.0.1:5173/#/studio?pair=demo01&view=evidence&job=160', { waitUntil: 'networkidle' });
+// Evidence checks on the QNX pair
+await page.goto('http://localhost:4173/#/studio?pair=qnxqemu01&view=evidence&job=160', { waitUntil: 'networkidle' });
 await page.locator('.checks-table').scrollIntoViewIfNeeded();
 await page.mouse.move(980, 500, { steps: 30 });
 await at(140);
 
 // Codelab
-await page.goto('http://127.0.0.1:5173/#/docs/codelab', { waitUntil: 'networkidle' });
+await page.goto('http://localhost:4173/#/docs/codelab', { waitUntil: 'networkidle' });
 await page.mouse.move(900, 480, { steps: 30 });
 await at(155);
 
 // Close on the product thesis
-await page.goto('http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+await page.goto('http://localhost:4173/', { waitUntil: 'networkidle' });
 await page.mouse.move(1260, 480, { steps: 30 });
 await at(165);
 

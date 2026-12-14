@@ -25,7 +25,7 @@
   },
   {
     "start": 100,
-    "text": "QNX S D P eight point oh six cross-compiled the native path, and the same paired experiment ran on QNX eight under QEMU. The raw QNX QEMU traces are in the repository. Hardware timing is still pending."
+    "text": "QNX SDP 8.0.6 cross-compiled the native path, and the same run was captured with the QNX kernel tracer. The kernel shows the worker blocked in MsgReceive and the service in MsgReply - still on QEMU, not hardware."
   },
   {
     "start": 120,
