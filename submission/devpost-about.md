@@ -56,6 +56,5 @@ The interesting real-time bug is usually not in the work; it is in the relations
 ## What's next
 
 - Run the native engine on QNX 8.0 physical hardware and attach hardware scheduling/timing.
-- Import native QNX kernel traces and show verified thread states.
 - Add multi-pair baseline diffing and a repeatable benchmark suite.
 - Extend the independent checks with workload-specific schedulability assumptions once hardware evidence exists.
