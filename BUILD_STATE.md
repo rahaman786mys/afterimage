@@ -7,7 +7,7 @@ Updated: 2026-12-14 (submitted)
 **SUBMITTED — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 
 - Public repository: https://github.com/rahaman786mys/afterimage
-- Public `main`: submitted baseline `318ba87`; verified code commit `dbc57b2`.
+- Public `main`: submitted baseline `318ba87`; verified code commit `9ef2c5b`.
 - Devpost: **SUBMITTED** — https://devpost.com/software/qnx-loom
 - Public site: https://rahaman786mys.github.io/afterimage/
 - Pages deployment: **success**; live QNX fixture, QNX checks, video, tour, lab and policy views verified.

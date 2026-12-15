@@ -159,13 +159,13 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 
 ## Public state
 
-- Public `main`: submitted baseline `318ba87`; verified code commit `dbc57b2`.
+- Public `main`: submitted baseline `318ba87`; verified code commit `9ef2c5b`.
 - CI and Pages: **green**.
 - Public site, Studio, guided tour, Policy Builder, Interactive Failure Lab, `qnxqemu01` fixture and deployed video were verified live.
 - Live QNX checks: provenance `QNX · QEMU`, all seven independent checks PASS, queued strict-QNX policy PASS, zero console errors.
 - Public video SHA-256 matches local: `13B364C59F029FC96EF89045CDD0F770D5934510E3A8F297B3E1744523D89F9E`.
 - Public YouTube demo: https://youtu.be/xiMubXj2ttg (2:45).
-- A clean clone of verified code `dbc57b2` passed `npm ci`, native 6/6, 29/29 unit tests, typecheck, production build, 15/15 Playwright tests, evidence hashes and strict-QNX policy; the built video hash matched.
+- A clean clone of verified code `9ef2c5b` passed `npm ci`, native 6/6, 29/29 unit tests, typecheck, production build, 15/15 Playwright tests, evidence hashes and strict-QNX policy; the built video hash matched.
 - YouTube is public; the Devpost submission is live (owner monitoring).
 
 ## Not run

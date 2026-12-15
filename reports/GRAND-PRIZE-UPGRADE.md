@@ -1,7 +1,7 @@
 # AFTERIMAGE — Grand Prize upgrade tracker
 
 Updated: 2026-12-14  
-Public HEAD: `main` at/after verified code `dbc57b2` (submitted baseline `318ba87`)  
+Public HEAD: `main` at/after verified code `9ef2c5b` (submitted baseline `318ba87`)  
 State: **public release; QNX 8.0 QEMU verified; hardware pending**
 
 ## Deadline

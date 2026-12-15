@@ -13,7 +13,7 @@ Status: **SUBMITTED — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 ## Public state
 
 - Public repository: https://github.com/rahaman786mys/afterimage
-- Public `main`: submitted baseline `318ba87`; verified code commit `dbc57b2`.
+- Public `main`: submitted baseline `318ba87`; verified code commit `9ef2c5b`.
 - Public site: https://rahaman786mys.github.io/afterimage/
 - Public Studio: https://rahaman786mys.github.io/afterimage/#/studio
 - CI and Pages: **green**.

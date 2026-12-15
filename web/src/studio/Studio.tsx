@@ -626,7 +626,9 @@ function Comparison({
               {hasCapturedKernel
                 ? `The captured trace holds ${kernelEvidence.counts.thread} thread and ${kernelEvidence.counts.comm} IPC events; ${kernelEvidence.correlation.paired} requests paired with a median residual of ${formatNs(kernelEvidence.correlation.residual_ns.median)}.`
                 : sync.run.source === 'QNX_QEMU'
-                  ? 'This QNX trace has no matching captured kernel state. Load the bundled qnxqemu01 capture or import the exact captured sync trace.'
+                  ? pair.id === 'qnxqemu02'
+                    ? 'This QNX workload was captured as NDJSON only; no kernel trace is attached. Use qnxqemu01 for the kernel-state workload.'
+                    : 'This QNX trace has no matching captured kernel state. Load the bundled qnxqemu01 capture or import the exact captured sync trace.'
                   : 'Synthetic records do not contain verified QNX thread states. Run the native path to capture them.'}
             </p>
           </div>
