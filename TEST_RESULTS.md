@@ -49,7 +49,7 @@ Result: **PASS** (TypeScript strict, no errors).
 npm test
 ```
 
-Result: **PASS** — 29 tests across `analysis.test.ts` (9), `checks.test.ts` (3), `policy.test.ts` (4), `simulation.test.ts` (4), `incident.test.ts` (2), `qnx-trace.test.ts` (3) and `kernel-evidence.test.ts` (4).
+Result: **PASS** — 30 tests across `analysis.test.ts` (9), `checks.test.ts` (3), `policy.test.ts` (4), `simulation.test.ts` (4), `incident.test.ts` (2), `qnx-trace.test.ts` (3) and `kernel-evidence.test.ts` (5).
 
 Coverage: parser, schema rejection, duplicate IDs, hand-calculated metrics, bundled pair, skipped denominator, 400 equal stroke segments, CSV formula protection, independent checks, policy pass/fail/inconclusive, browser-model equivalence to native sync/queued/timeout/pressure fixtures, incident classification, and parsing/checking the real QNX QEMU trace pair.
 

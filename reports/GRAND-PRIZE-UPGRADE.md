@@ -35,7 +35,7 @@ At 2026-12-13 15:24 UTC, approximately **51.6 hours** remained.
 
 ## Final verified state
 
-- `npm test`: 29/29 pass across analysis, checks, policy, simulation, incident and kernel-evidence tests.
+- `npm test`: 30/30 pass across analysis, checks, policy, simulation, incident and kernel-evidence tests.
 - `npm run e2e`: 15/15 pass (13 functional + 2 accessibility).
 - `npm run native:test`: 6/6 pass.
 - `npm run typecheck` and `npm run build`: pass.

@@ -21,7 +21,7 @@ Updated: 2026-12-14 (public release)
 
 ## Final verified state
 
-- `npm test`: 29/29 pass.
+- `npm test`: 30/30 pass.
 - `npm run e2e`: 15/15 pass.
 - `npm run native:test`: 6/6 pass.
 - `npm run typecheck`: pass.

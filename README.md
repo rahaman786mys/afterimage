@@ -146,7 +146,7 @@ Open `http://localhost:5173`. The default demo is the labelled synthetic pair. S
 | Command | What it does |
 |---|---|
 | `npm run build` | Production build in `web/dist` |
-| `npm test` | 29 analysis/policy/simulation/incident/kernel-evidence tests |
+| `npm test` | 30 analysis/policy/simulation/incident/kernel-evidence tests |
 | `npm run typecheck` | TypeScript strict check |
 | `npm run e2e` | 15 Chromium functional + accessibility tests |
 | `npm run native:build` | Build the portable C engine |

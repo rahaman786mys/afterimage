@@ -6,7 +6,7 @@ Status: **PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 
 - [x] Public product name/tagline/category selected.
 - [x] Host engine builds with CMake; 6 C tests pass.
-- [x] Web app type-checks; 29 analysis/policy/simulation/incident/kernel-evidence tests pass.
+- [x] Web app type-checks; 30 analysis/policy/simulation/incident/kernel-evidence tests pass.
 - [x] Production build succeeds.
 - [x] 15 Playwright tests pass (homepage, studio, late job, import, lab, evidence checks, policy builder, deep link, hash navigation, Studio exit links, guided tour, viewports, axe).
 - [x] Paired fixtures: sync 1 late/8 skipped; queued 0 late/4 drops.

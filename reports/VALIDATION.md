@@ -17,7 +17,7 @@ Tree: public `main` at/after verified code `9ef2c5b` (submitted baseline `318ba8
 |---|---|---|
 | Native C tests | `npm run native:test` | 6/6 pass |
 | TypeScript strict | `npm run typecheck` | pass |
-| Unit tests | `npm test` | 29/29 pass |
+| Unit tests | `npm test` | 30/30 pass |
 | Browser + axe | `npm run e2e` | 15/15 pass |
 | Production build | `npm run build` | pass |
 | Regression pass | `npm run verify:trace -- --input fixtures/synthetic/queued.ndjson --policy policies/realtime.json` | exit 0 |
@@ -74,7 +74,7 @@ A fresh clone of verified code `9ef2c5b` at `C:\Users\rhmna\AppData\Local\Temp\o
 
 - `npm ci`
 - `npm run native:build` and `npm run native:test` (6/6)
-- `npm test` (29/29)
+- `npm test` (30/30)
 - `npm run typecheck`
 - `npm run build`
 - `npm run e2e` (15/15)

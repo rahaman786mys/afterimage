@@ -27,7 +27,7 @@ Status: **SUBMITTED — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 ## Verified locally and on the public site
 
 - 6 C tests pass.
-- 29 analysis/policy/simulation/incident/kernel-evidence tests pass.
+- 30 analysis/policy/simulation/incident/kernel-evidence tests pass.
 - TypeScript strict passes.
 - Production build passes (JS 376.78 kB, CSS 47.44 kB).
 - 15 Playwright tests pass (13 functional + 2 accessibility).

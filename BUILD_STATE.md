@@ -31,7 +31,7 @@ Updated: 2026-12-14 (submitted)
 - Interactive Failure Lab in the browser, differentially tested against the native fixtures.
 - Hash/deep-link synchronization, including leaving Studio for the site/docs.
 - Screen-recorded 2:45 demo; current screenshots; 6-slide deck and PDF.
-- 29 analysis/policy/simulation/incident/kernel-evidence tests; 15 Playwright tests; 6 C tests.
+- 30 analysis/policy/simulation/incident/kernel-evidence tests; 15 Playwright tests; 6 C tests.
 - 200,000-job traces verified end-to-end (limit, search, selection, rendering).
 - QNX SDP 8.0.6 cross-compile and QNX 8.0 QEMU execution; raw traces, ELF header and build log in `evidence/qnx/`.
 - Public CI and Pages runs: success.

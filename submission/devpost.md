@@ -70,7 +70,7 @@ This is the product’s memorable moment: an engineering failure becomes a visib
 - **Kernel trace:** `tracelogger -s 10 -F2 -F3 -F7` on the QNX target, `traceprinter` to text, then `tools/kernel-trace.ts` converts cycle counts to nanoseconds, pairs the ordered SND/REC/REPLY triples with the ordered completed jobs, fits one clock offset and reports the residuals (392/392 paired; median 0 ns, p95 21 us).
 - **Bounded handoff:** `native/src/spsc.c` is a fixed-capacity single-producer/single-consumer ring with acquire/release indices. No unbounded allocation on the measured path.
 - **Portable backend:** a deterministic C11 discrete-event simulator with the same CLI and NDJSON contract. This is what runs in the demo on a host without a QNX SDP; every record is labelled `SYNTHETIC`.
-- **Studio:** React 19 + TypeScript strict + Vite. Custom SVG stroke/timeline; no chart or UI framework dependency. 29 analysis/policy/simulation/incident/kernel-evidence tests, 6 native C tests, 15 browser/accessibility tests, viewport checks 320–1920. Large traces are verified to 200,000 jobs; above 1,200 segments the stroke aggregates ranges instead of dropping failures.
+- **Studio:** React 19 + TypeScript strict + Vite. Custom SVG stroke/timeline; no chart or UI framework dependency. 30 analysis/policy/simulation/incident/kernel-evidence tests, 6 native C tests, 15 browser/accessibility tests, viewport checks 320–1920. Large traces are verified to 200,000 jobs; above 1,200 segments the stroke aggregates ranges instead of dropping failures.
 - **Data:** versioned NDJSON (`afterimage.trace/v1`), JSON Schema, strict import validation, SHA-256 of imported files, CSV formula protection, explicit backend/target provenance.
 - **Docs:** architecture, QNX integration, schema, method, benchmarks, limitations, and a standalone codelab.
 
@@ -114,7 +114,7 @@ It was cross-compiled with **QNX SDP 8.0.6** (`qcc` 12.2.0, x86_64) and executed
 - A captured QNX kernel trace of the same workload: 392/392 requests paired with kernel SND/REC/REPLY events, median residual 0 ns, p95 21 us, with the Studio showing the recorded thread states.
 - A deterministic demo that runs from `npm install` and does not require QNX.
 - Explicit provenance on every screen; synthetic data can never silently become QNX evidence.
-- 29 analysis/policy/simulation/incident/kernel-evidence tests, 6 C tests, 15 Playwright tests, production build, 200,000-job traces, viewport checks 320/390/768/1024/1366/1920.
+- 30 analysis/policy/simulation/incident/kernel-evidence tests, 6 C tests, 15 Playwright tests, production build, 200,000-job traces, viewport checks 320/390/768/1024/1366/1920.
 
 ## What we learned
 
