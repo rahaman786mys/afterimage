@@ -143,7 +143,7 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 ## Video
 
 - `afterimage-demo.mp4`: 164.7 s (2:45), 1920×1080, 25 fps, H.264/AAC.
-- Size: 6,007,124 bytes; SHA-256 `BAA9E1416C6FE0F94A3B31CD5F2564C53C7A6C957C45EAAA9550398323560176`.
+- Size: 6,009,040 bytes; SHA-256 `13B364C59F029FC96EF89045CDD0F770D5934510E3A8F297B3E1744523D89F9E`.
 - Screen-recorded Studio plus QNX 8.0 QEMU evidence; narration; synthetic and QNX provenance labelled separately.
 - Audio: mean −22.9 dB, max −1.9 dB (ffmpeg volumedetect).
 - Frames checked at 20 s, 60 s, 100 s, 125 s and 140 s.
@@ -161,7 +161,7 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 - CI and Pages: **green**.
 - Public site, Studio, guided tour, Policy Builder, Interactive Failure Lab, `qnxqemu01` fixture and deployed video were verified live.
 - Live QNX checks: provenance `QNX · QEMU`, all seven independent checks PASS, queued strict-QNX policy PASS, zero console errors.
-- Public video SHA-256 matches local: `BAA9E1416C6FE0F94A3B31CD5F2564C53C7A6C957C45EAAA9550398323560176`.
+- Public video SHA-256 matches local: `13B364C59F029FC96EF89045CDD0F770D5934510E3A8F297B3E1744523D89F9E`.
 - Public YouTube demo: https://youtu.be/xiMubXj2ttg (2:45).
 - A clean clone of `a41e3e8` (historical) passed `npm ci`, native 6/6, 25/25 unit tests at that commit, typecheck, production build, 15/15 Playwright tests, QNX analysis and strict-QNX policy; the built video hash matched.
 - YouTube is public; the Devpost submission is live (owner monitoring).

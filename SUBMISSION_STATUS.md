@@ -19,7 +19,7 @@ Status: **SUBMITTED — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 - CI and Pages: **green**.
 - Public site now includes the guided tour, Interactive Failure Lab, Policy Builder, incident classes, the `qnxqemu01` QNX fixture and current **4.45 ms kernel-traced sync / 3.86 ms queued from the untraced control** (base control sync: 4.77 ms).
 - QNX fixture live checks: provenance `QNX · QEMU`, all seven independent checks PASS, queued strict-QNX policy PASS, zero console errors.
-- Repository video SHA-256: `BAA9E1416C6FE0F94A3B31CD5F2564C53C7A6C957C45EAAA9550398323560176` (corrected cut; audio identical to the original).
+- Repository video SHA-256: `13B364C59F029FC96EF89045CDD0F770D5934510E3A8F297B3E1744523D89F9E` (corrected cut; stale source frame replaced and kernel-role narration corrected).
 - Public YouTube demo: https://youtu.be/xiMubXj2ttg (2:45, public; this is the earlier cut — the corrected MP4 is in the repo for replacement).
 - QNX 8.0.6 cross-compile and QNX 8.0 x86_64 QEMU execution: raw `QNX_QEMU` traces, ELF header, build log and serial capture in `evidence/qnx/`.
 - Apache-2.0 is present in the repository.
