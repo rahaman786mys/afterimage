@@ -1,7 +1,7 @@
 # AFTERIMAGE — Grand Prize upgrade tracker
 
 Updated: 2026-12-14  
-Public HEAD: `main` at/after `a41e3e8`  
+Public HEAD: `main` at/after `318ba87` (submitted baseline)  
 State: **public release; QNX 8.0 QEMU verified; hardware pending**
 
 ## Deadline
@@ -35,7 +35,7 @@ At 2026-12-13 15:24 UTC, approximately **51.6 hours** remained.
 
 ## Final verified state
 
-- `npm test`: 25/25 pass across analysis, checks, policy, simulation and incident tests.
+- `npm test`: 29/29 pass across analysis, checks, policy, simulation, incident and kernel-evidence tests.
 - `npm run e2e`: 15/15 pass (13 functional + 2 accessibility).
 - `npm run native:test`: 6/6 pass.
 - `npm run typecheck` and `npm run build`: pass.

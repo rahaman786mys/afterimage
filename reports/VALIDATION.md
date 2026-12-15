@@ -1,7 +1,7 @@
 # Validation report — final local release candidate
 
 Validated: 2026-12-14 (public release)  
-Tree: public `main` at/after `a41e3e8`; QNX QEMU release candidate
+Tree: public `main` at/after `318ba87` (submitted baseline); QNX QEMU release candidate
 
 ## Environment
 
@@ -17,7 +17,7 @@ Tree: public `main` at/after `a41e3e8`; QNX QEMU release candidate
 |---|---|---|
 | Native C tests | `npm run native:test` | 6/6 pass |
 | TypeScript strict | `npm run typecheck` | pass |
-| Unit tests | `npm test` | 25/25 pass |
+| Unit tests | `npm test` | 29/29 pass |
 | Browser + axe | `npm run e2e` | 15/15 pass |
 | Production build | `npm run build` | pass |
 | Regression pass | `npm run verify:trace -- --input fixtures/synthetic/queued.ndjson --policy policies/realtime.json` | exit 0 |
@@ -41,7 +41,7 @@ The 200,000-job import used two 111–120 MB traces. Search for job 199,999 retu
 
 ## Media
 
-- `afterimage-demo.mp4`: 164.7 s, 1920×1080, 30 fps, H.264/AAC, 6,007,124 bytes.
+- `afterimage-demo.mp4`: 164.7 s, 1920×1080, 25 fps, H.264/AAC, 6,007,124 bytes.
 - Public YouTube: https://youtu.be/xiMubXj2ttg.
 - SHA-256: `BAA9E1416C6FE0F94A3B31CD5F2564C53C7A6C957C45EAAA9550398323560176`.
 - Production build contains the same video hash.
@@ -74,7 +74,7 @@ A fresh clone of `a41e3e8` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afteri
 
 - `npm ci`
 - `npm run native:build` and `npm run native:test` (6/6)
-- `npm test` (25/25)
+- `npm test` (25/25 at historical a41e3e8; current suite 29/29)
 - `npm run typecheck`
 - `npm run build`
 - `npm run e2e` (15/15)

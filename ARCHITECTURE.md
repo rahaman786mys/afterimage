@@ -57,7 +57,7 @@ Percentiles use nearest-rank on sorted finite values: rank = ceil(p × n), 1-bas
 
 ## Provenance
 
-The run line carries `source` (`SYNTHETIC`, `PORTABLE_HOST`, `QNX_QEMU`, `QNX_HARDWARE`). Every view renders a provenance chip. Imported traces keep their declared source; the importer may warn but never silently upgrade it.
+The run line carries `source` (`SYNTHETIC`, `PORTABLE_HOST`, `QNX_QEMU`, `QNX_HARDWARE`, `QNX_UNKNOWN`). Every view renders a provenance chip. Imported traces keep their declared source; the importer may warn but never silently upgrade it.
 
 ## Signature visualization
 

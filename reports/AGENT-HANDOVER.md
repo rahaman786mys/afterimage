@@ -6,7 +6,7 @@ Updated: 2026-12-14 (public release)
 
 - Path: `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage`
 - Branch: `main`
-- Public HEAD: `main` at/after `a41e3e8` (QNX QEMU release candidate).
+- Public HEAD: `main` at/after `318ba87` (submitted baseline).
 - Public site and Studio: deployed and verified; CI and Pages green.
 - Clean clone of `ddeaf69` passed the complete host verification suite.
 - Do not reset, clean, or overwrite unrelated work.
@@ -21,7 +21,7 @@ Updated: 2026-12-14 (public release)
 
 ## Final verified state
 
-- `npm test`: 25/25 pass.
+- `npm test`: 29/29 pass.
 - `npm run e2e`: 15/15 pass.
 - `npm run native:test`: 6/6 pass.
 - `npm run typecheck`: pass.
@@ -34,7 +34,7 @@ Updated: 2026-12-14 (public release)
 
 ## Clean-clone validation
 
-A fresh clone of `a41e3e8` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean3` passed `npm ci`, native build/test 6/6, 25 unit tests, typecheck, production build, 15 Playwright tests, QNX analysis, strict-QNX policy and video hash verification. The docs-only commit after it does not change code.
+A fresh clone of `a41e3e8` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean3` passed `npm ci`, native build/test 6/6, 25 unit tests at that commit (current suite 29/29), typecheck, production build, 15 Playwright tests, QNX analysis, strict-QNX policy and video hash verification. The docs-only commit after it does not change code.
 
 ## Packaging
 
@@ -75,7 +75,7 @@ npm run verify:trace -- --input evidence/qnx/qemu-queued.ndjson --policy policie
 1. Monitor the submitted project until 2026-12-15 14:00 ET / 19:00 UTC.
 2. Optional QNX hardware / BSP verification; QEMU evidence is complete.
 
-The public YouTube demo is live at https://youtu.be/xiMubXj2ttg. Devpost remains an owner-only legal/submission action.
+The public YouTube demo is live at https://youtu.be/xiMubXj2ttg. The Devpost submission is live; the owner is monitoring it until the deadline.
 
 ## Important files
 

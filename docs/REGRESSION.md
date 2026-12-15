@@ -80,7 +80,7 @@ Bundled synchronous demo fails deadline and skipped-release checks. That is the 
 - name: Timing regression
   run: |
     npm run verify:trace -- \
-      --input evidence/qnx/qemu/stall-80ms/queued.ndjson \
+      --input evidence/qnx/qemu-queued.ndjson \
       --policy policies/realtime.json
 ```
 

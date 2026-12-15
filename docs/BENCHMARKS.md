@@ -94,5 +94,5 @@ The browser reuses the same analysis module without process startup.
 - Long-running trace throughput.
 - Browser frame profiling.
 
-The native engine writes `capture_stats` with wall time and event count; once a QNX run exists, those fields are the starting point for a target benchmark. Do not extrapolate the host numbers to QNX.
+The native engine writes `capture_stats` with wall time and event count; the QNX QEMU run exists, so those fields are the starting point for a hardware benchmark. Do not extrapolate the host numbers to QNX hardware.
 

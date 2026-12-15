@@ -12,7 +12,7 @@ The judging requirement asks for identifiable QNX evidence. This map separates w
 | Actual scheduling | `sync_worker()`, `queued_worker()` — `SchedGet` | Records policy/priority obtained, not only requested. |
 | Bounded decoupling | `native/src/spsc.c`, `sender_thread()` | Fixed-capacity SPSC ring; drops and depth measured. |
 | Absolute releases | `sync_worker()` / `queued_worker()` — `origin + i × period` | Avoids drift; explicit skip policy. |
-| Provenance | `native/src/telemetry.c` — `source` in run header | `SYNTHETIC`, `PORTABLE_HOST`, `QNX_QEMU`, `QNX_HARDWARE` are separate. |
+| Provenance | `native/src/telemetry.c` — `source` in run header | `SYNTHETIC`, `PORTABLE_HOST`, `QNX_QEMU`, `QNX_HARDWARE`, `QNX_UNKNOWN` are separate. |
 
 ## Build / configuration
 
@@ -24,8 +24,8 @@ The judging requirement asks for identifiable QNX evidence. This map separates w
 
 - Studio walkthrough with the synthetic fixture (clearly labelled).
 - Native command output from the portable engine (clearly labelled).
-- QNX source walkthrough in the repository.
-- No fabricated QNX terminal footage or QNX timing numbers.
+- QNX source + raw QNX QEMU evidence walkthrough in the repository.
+- No fabricated QNX terminal footage; QNX timing numbers are recorded in `evidence/qnx/`.
 
 ## Verification status
 
@@ -35,9 +35,9 @@ The judging requirement asks for identifiable QNX evidence. This map separates w
 | C tests | Verified |
 | React/TypeScript build | Verified |
 | Browser tests | Verified |
-| QNX compile | **Not verified** (no SDP/qcc) |
-| QNX target run | **Not verified** (no target/QEMU) |
-| QNX performance numbers | **None claimed** |
+| QNX compile | **Verified** — QNX SDP 8.0.6, `qcc` 12.2.0, `gcc_ntox86_64` |
+| QNX target run | **Verified** — QNX 8.0 x86_64 under QEMU 11.1.0; hardware not tested |
+| QNX performance numbers | Recorded `QNX_QEMU`: untraced 4.77/3.86 ms; kernel-traced sync 4.45 ms; no hardware claim |
 
 ## Links
 

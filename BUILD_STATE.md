@@ -7,7 +7,7 @@ Updated: 2026-12-14 (submitted)
 **SUBMITTED — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 
 - Public repository: https://github.com/rahaman786mys/afterimage
-- Public `main`: at/after `e11ff24` (QNX QEMU release candidate).
+- Public `main`: submitted baseline `318ba87`; current evidence fix `ad4ed89`.
 - Devpost: **SUBMITTED** — https://devpost.com/software/qnx-loom
 - Public site: https://rahaman786mys.github.io/afterimage/
 - Pages deployment: **success**; live QNX fixture, QNX checks, video, tour, lab and policy views verified.
@@ -42,7 +42,7 @@ Updated: 2026-12-14 (submitted)
 |---|---|
 | Native C tests | 6 / 6 pass |
 | TypeScript strict | Pass |
-| Unit tests (Vitest) | 22 / 22 pass |
+| Unit tests (Vitest) | 29 / 29 pass |
 | Playwright (Chromium + axe) | 15 / 15 pass |
 | Production build | Pass |
 | JS / CSS | 376.78 kB / 47.44 kB |

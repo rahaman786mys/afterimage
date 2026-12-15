@@ -63,7 +63,7 @@ Each release is `origin + i × period`. The worker tracks the previous finish. I
 - `service`: receive, delay start/end, reply.
 - `summary`: counts and distributions.
 
-The schema is identical to the portable backend, so the Studio can import both. The source field is `QNX_QEMU` or `QNX_HARDWARE`; the UI shows it.
+The schema is identical to the portable backend, so the Studio can import both. The source field is `QNX_QEMU`, `QNX_HARDWARE` or `QNX_UNKNOWN`; the UI shows it.
 
 ## Build and run
 

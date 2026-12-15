@@ -1,6 +1,6 @@
 # TEST_RESULTS
 
-All results below were produced on this host on 2026-12-13 from the final local working tree. Commands are reproducible from the repository root unless noted.
+Host results were produced on 2026-12-13; QNX QEMU/kernel evidence and the corrected video were produced on 2026-12-14/15. Commands are reproducible from the repository root unless noted.
 
 ## Native C engine
 
@@ -49,7 +49,7 @@ Result: **PASS** (TypeScript strict, no errors).
 npm test
 ```
 
-Result: **PASS** — 25 tests across `analysis.test.ts` (9), `checks.test.ts` (3), `policy.test.ts` (4), `simulation.test.ts` (4), `incident.test.ts` (2) and `qnx-trace.test.ts` (3).
+Result: **PASS** — 29 tests across `analysis.test.ts` (9), `checks.test.ts` (3), `policy.test.ts` (4), `simulation.test.ts` (4), `incident.test.ts` (2), `qnx-trace.test.ts` (3) and `kernel-evidence.test.ts` (4).
 
 Coverage: parser, schema rejection, duplicate IDs, hand-calculated metrics, bundled pair, skipped denominator, 400 equal stroke segments, CSV formula protection, independent checks, policy pass/fail/inconclusive, browser-model equivalence to native sync/queued/timeout/pressure fixtures, incident classification, and parsing/checking the real QNX QEMU trace pair.
 
@@ -142,10 +142,10 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 
 ## Video
 
-- `afterimage-demo.mp4`: 164.7 s (2:45), 1920×1080, 30 fps, H.264/AAC.
+- `afterimage-demo.mp4`: 164.7 s (2:45), 1920×1080, 25 fps, H.264/AAC.
 - Size: 6,007,124 bytes; SHA-256 `BAA9E1416C6FE0F94A3B31CD5F2564C53C7A6C957C45EAAA9550398323560176`.
 - Screen-recorded Studio plus QNX 8.0 QEMU evidence; narration; synthetic and QNX provenance labelled separately.
-- Audio: mean −22.2 dB, max −1.9 dB.
+- Audio: mean −22.9 dB, max −1.9 dB (ffmpeg volumedetect).
 - Frames checked at 20 s, 60 s, 100 s, 125 s and 140 s.
 
 ## Visual inspection
@@ -157,14 +157,14 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 
 ## Public state
 
-- Public `main`: release candidate at/after `a41e3e8` (QNX QEMU release candidate).
+- Public `main`: submitted baseline `318ba87`; current evidence fix `ad4ed89`.
 - CI and Pages: **green**.
 - Public site, Studio, guided tour, Policy Builder, Interactive Failure Lab, `qnxqemu01` fixture and deployed video were verified live.
 - Live QNX checks: provenance `QNX · QEMU`, all seven independent checks PASS, queued strict-QNX policy PASS, zero console errors.
 - Public video SHA-256 matches local: `BAA9E1416C6FE0F94A3B31CD5F2564C53C7A6C957C45EAAA9550398323560176`.
 - Public YouTube demo: https://youtu.be/xiMubXj2ttg (2:45).
-- A clean clone of `a41e3e8` passed `npm ci`, native 6/6, 25/25 unit tests, typecheck, production build, 15/15 Playwright tests, QNX analysis and strict-QNX policy; the built video hash matched.
-- YouTube is public; Devpost submission remains an owner action.
+- A clean clone of `a41e3e8` (historical) passed `npm ci`, native 6/6, 25/25 unit tests at that commit, typecheck, production build, 15/15 Playwright tests, QNX analysis and strict-QNX policy; the built video hash matched.
+- YouTube is public; the Devpost submission is live (owner monitoring).
 
 ## Not run
 

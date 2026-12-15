@@ -10,6 +10,7 @@
 - `PORTABLE_HOST` — a real host measurement, not QNX.
 - `QNX_QEMU` — QNX in QEMU.
 - `QNX_HARDWARE` — QNX on hardware.
+- `QNX_UNKNOWN` — QNX with an undeclared target; never promoted to QEMU or hardware.
 
 Do not add a code path that silently upgrades a source category.
 
@@ -41,7 +42,7 @@ cmake --build native/build
 
 ## QNX changes
 
-The QNX path is source-only in this development environment. If you compile or run it on QNX, record:
+The QNX path is cross-compiled and was executed under QNX 8.0 QEMU; QNX hardware remains unverified. If you compile or run it on a new target, record:
 
 - QNX version and target (hardware/QEMU)
 - toolchain (`qcc -V...`)

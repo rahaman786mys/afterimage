@@ -10,7 +10,7 @@ Both runs use the same workload, period, deadline, service-work time, stall trig
 
 ### Can the results be reproduced?
 
-Yes for the synthetic fixture: `./afterimage-run` with the documented parameters, or `npm run dev` and the bundled pair. The NDJSON files are checked in. For QNX, the same CLI and schema are used; the native capture is the missing step.
+Yes for the synthetic fixture: `./afterimage-run` with the documented parameters, or `npm run dev` and the bundled pair. The NDJSON files are checked in. For QNX, the same CLI and schema were used; the native run and raw traces are in `evidence/qnx/`.
 
 ### Are the timing calculations correct?
 
@@ -26,7 +26,7 @@ QNX System Profiler/tracelogger is excellent at kernel trace capture and visuali
 
 ### Is this a complete product or a demo?
 
-It is a complete host product for the demo path: workable import, analysis, paired visualization, inspector, comparison, evidence export, experiment lab, docs. The native QNX target path is the incomplete verification, not a mocked feature.
+It is a complete host product for the demo path: workable import, analysis, paired visualization, inspector, comparison, evidence export, experiment lab, docs. The remaining unverified path is QNX hardware/BSP timing; QNX 8.0 QEMU is verified and not a mocked feature.
 
 ### Does every important button work?
 
@@ -38,4 +38,4 @@ No universal claim. In the bundled workload it protects the worker deadline and 
 
 ### What would you do with more time?
 
-Compile and run the native engine on QNX 8.0/QEMU; attach raw QNX traces and measured scheduling; add trace-property verdicts with assumptions; add multi-pair benchmark repetition with order alternation; add QNX kernel trace import (`.kev`) rather than only user-space events.
+Run the native engine on QNX 8.0 hardware and attach hardware scheduling/timing; add multi-pair benchmark repetition with order alternation; add workload-specific schedulability assumptions. The QNX QEMU trace and kernel correlation are already shipped.

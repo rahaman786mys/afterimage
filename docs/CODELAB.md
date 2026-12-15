@@ -81,7 +81,7 @@ qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -O2 -I native/include \
   -o afterimage-run
 ```
 
-Copy the binary to the target (or QEMU image), then run the same commands. The run header will say `QNX_QEMU` or `QNX_HARDWARE` and record the actual scheduling policy with `SchedGet`.
+Copy the binary to the target (or QEMU image), then run the same commands. The run header will say `QNX_QEMU`, `QNX_HARDWARE` or `QNX_UNKNOWN` and record the actual scheduling policy with `SchedGet`.
 
 ## 7. Verify the timeout semantics
 
@@ -110,7 +110,7 @@ Open Studio → Experiment → **Import a captured pair**. Select `sync.ndjson` 
 1. Set queue capacity to 2 and explain the change in drops.
 2. Set the stall to 300 ms with a 250 ms timeout and inspect the synchronous timeout path.
 3. Set the deadline to 5 ms and find the first workload where the queued worker still misses.
-4. Add a property that fails when preview age exceeds a chosen bound. (AFTERIMAGE currently reports the measurement; a trace-property engine is future work.)
+4. Add a property that fails when preview age exceeds a chosen bound. The Policy Builder and `verify:trace` already evaluate `maxPreviewAgeMs` and timing-policy verdicts; only custom domain-specific properties are future work.
 
 ## 10. Cleanup
 

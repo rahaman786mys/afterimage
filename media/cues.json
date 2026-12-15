@@ -25,7 +25,7 @@
   },
   {
     "start": 100,
-    "text": "QNX SDP 8.0.6 cross-compiled the native path, and the same run was captured with the QNX kernel tracer. The kernel shows the worker blocked in MsgReceive and the service in MsgReply - still on QEMU, not hardware."
+    "text": "QNX SDP 8.0.6 cross-compiled the native path, and the same run was captured with the QNX kernel tracer. The kernel shows the service waiting in MsgReceive and the worker waiting for the reply - still on QEMU, not hardware."
   },
   {
     "start": 120,

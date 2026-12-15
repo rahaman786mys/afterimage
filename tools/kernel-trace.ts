@@ -168,10 +168,13 @@ for (let i = 0; i < pairCount; i++) {
   const residual = sndRel - job.ipc_start_ns;
   residuals.push(residual);
 
-  const workerBefore = lastStateBefore(2, triple.snd.t_ns);
-  const workerAfter = lastStateBefore(2, triple.reply.t_ns);
-  const serviceAtRec = lastStateBefore(3, triple.rec.t_ns);
-  const serviceAtReply = lastStateBefore(3, triple.reply.t_ns);
+  // The service thread is tid 2 (THRECEIVE); the worker is tid 3 (THREPLY while
+  // waiting). traceprinter attributes COMM REPLY_MESSAGE to the receiving
+  // worker tid 3, which is why the triple filter above uses tid 3.
+  const workerBefore = lastStateBefore(3, triple.snd.t_ns);
+  const workerAfter = lastStateBefore(3, triple.reply.t_ns);
+  const serviceAtRec = lastStateBefore(2, triple.rec.t_ns);
+  const serviceAtReply = lastStateBefore(2, triple.reply.t_ns);
 
   perJob[String(job.job_id)] = {
     snd_ns: Math.round(sndRel),

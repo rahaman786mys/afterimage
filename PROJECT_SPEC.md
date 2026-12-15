@@ -46,6 +46,7 @@ A continuous original drawing is divided into 400 segments, one per scheduled jo
 - `PORTABLE_HOST` — a real host measurement, if used.
 - `QNX_QEMU` — QNX in QEMU, when captured.
 - `QNX_HARDWARE` — QNX on hardware, when captured.
+- `QNX_UNKNOWN` — QNX with an undeclared target; never promoted.
 
 Every screen and report must show the provenance.
 
@@ -56,7 +57,7 @@ Every screen and report must show the provenance.
 - Two paired fixtures, analysis, paired stroke, inspector, report export, import and comparison work end to end.
 - Responsive layouts verified at 1920, 1440, 1366, 1024, 768, 390 and 320 widths.
 - No dead primary controls.
-- Claims match evidence; native QNX execution is not claimed.
+- Claims match evidence; QNX 8.0 QEMU execution is claimed and evidenced; hardware execution is not claimed.
 
 ## Non-goals
 

@@ -61,10 +61,10 @@ TRACE_DATE::           Mon Dec 14 14:43:53 2026
 | COMM | REC_MESSAGE | 392 |
 | COMM | REPLY_MESSAGE | 729 |
 
-The worker is `tid 2` and the service is `tid 3`: the trace shows the worker in
-`THRECEIVE` while waiting for the reply and the service in `THREPLY` while publishing it.
-`REPLY_MESSAGE` is higher than 392 because the process also replies to other callers
-(thread 1); the correlation below uses the `tid 3` replies only.
+The service is `tid 2` and the worker is `tid 3`: the trace shows the service in
+`THRECEIVE` while waiting in `MsgReceive`, and the worker in `THREPLY` while waiting for the reply.
+`REPLY_MESSAGE` is higher than 392 because thread 1 also receives replies; the correlation
+below filters `REPLY_MESSAGE` attributed to the receiving worker `tid 3`.
 
 ## Correlation
 

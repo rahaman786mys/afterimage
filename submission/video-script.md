@@ -1,6 +1,6 @@
 # Demonstration video — 164.7 seconds
 
-Final cut: **`afterimage-demo.mp4`**, 164.7 s, 1920×1080, 30 fps, H.264/AAC.  
+Final cut: **`afterimage-demo.mp4`**, 164.7 s, 1920×1080, 25 fps, H.264/AAC.  
 Public: https://youtu.be/xiMubXj2ttg
 
 No third-party music. No QNX hardware footage is fabricated. The demo shows the host Studio and a separately captured QNX 8.0 QEMU execution.
@@ -16,14 +16,14 @@ No third-party music. No QNX hardware footage is fabricated. The demo shows the 
 | 1:00–1:14 | Timeline | The timeline separates one late job from eight skipped releases. |
 | 1:14–1:20 | Comparison | The queued run keeps every deadline, but drops four previews and reaches queue depth four. That is the trade-off. |
 | 1:20–1:40 | Current Experiment view; generated command and lab | One command, one schema, one seed. The portable simulator runs the experiment on this host; the native engine runs the same experiment under QNX QEMU. Provenance stays explicit. |
-| 1:40–2:00 | QNX QEMU evidence card (4.45/3.86 ms, kernel counts), then Studio overview | QNX SDP 8.0.6 cross-compiled the native path, and the same paired experiment ran on QNX 8.0 under QEMU. Raw QNX_QEMU traces are in the repository. Hardware timing is still pending. |
+| 1:40–2:00 | QNX QEMU evidence card (4.45 ms traced sync / 3.86 ms untraced queued, kernel counts), then Studio overview | QNX SDP 8.0.6 cross-compiled the native path, and the same paired experiment ran on QNX 8.0 under QEMU. Raw QNX_QEMU traces are in the repository. Hardware timing is still pending. |
 | 2:00–2:20 | QNX Evidence view; checks PASS | The evidence report keeps method, measurements, provenance and limitations together. The QNX QEMU pair passes every independent check, including kernel provenance. Synthetic data stays synthetic. |
 | 2:20–2:35 | Codelab | AFTERIMAGE is also a codelab: move a blocking preview off a periodic worker. Build, measure, decouple, compare. |
 | 2:35–2:45 | Homepage close | AFTERIMAGE does not ask engineers to trust a screenshot. It gives them the evidence to investigate it. |
 
 ## Production notes
 
-- Screen-recorded from the actual Studio at 1920×1080, 30 fps.
+- Screen-recorded from the actual Studio at 1920×1080; the checked-in encode is 25 fps.
 - Bundled `demo01` fixture; `SYNTHETIC` provenance visible in the host scenes.
 - QNX 8.0 QEMU evidence card and QNX Evidence view are included; no fake target run.
 - Narration generated from `media/cues.json`; final encode is the checked-in MP4.

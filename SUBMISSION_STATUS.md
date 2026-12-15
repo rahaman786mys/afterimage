@@ -13,11 +13,11 @@ Status: **SUBMITTED — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 ## Public state
 
 - Public repository: https://github.com/rahaman786mys/afterimage
-- Public `main`: release candidate at/after `e11ff24` (QNX QEMU release candidate).
+- Public `main`: submitted baseline `318ba87`; current evidence fix `ad4ed89`.
 - Public site: https://rahaman786mys.github.io/afterimage/
 - Public Studio: https://rahaman786mys.github.io/afterimage/#/studio
 - CI and Pages: **green**.
-- Public site now includes the guided tour, Interactive Failure Lab, Policy Builder, incident classes, the `qnxqemu01` QNX fixture and current **4.45/3.86 ms kernel-traced** QNX metrics (base control pair: 4.77/3.86 ms).
+- Public site now includes the guided tour, Interactive Failure Lab, Policy Builder, incident classes, the `qnxqemu01` QNX fixture and current **4.45 ms kernel-traced sync / 3.86 ms queued from the untraced control** (base control sync: 4.77 ms).
 - QNX fixture live checks: provenance `QNX · QEMU`, all seven independent checks PASS, queued strict-QNX policy PASS, zero console errors.
 - Repository video SHA-256: `BAA9E1416C6FE0F94A3B31CD5F2564C53C7A6C957C45EAAA9550398323560176` (corrected cut; audio identical to the original).
 - Public YouTube demo: https://youtu.be/xiMubXj2ttg (2:45, public; this is the earlier cut — the corrected MP4 is in the repo for replacement).
@@ -34,7 +34,7 @@ Status: **SUBMITTED — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 - No horizontal overflow at 320/390/768/1024/1366/1920.
 - Paired demo: sync 1 late / 8 skipped; queued 0 late / 4 drops; queued median 2.05 ms; worst slack 5.95 ms.
 - 200,000-job traces import and analyze in the browser and CLI; 1,000,000-line and 128 MB caps are enforced.
-- 2:45 screen-recorded demo (`afterimage-demo.mp4`, 164.7 s, 1920×1080, 30 fps).
+- 2:45 screen-recorded demo (`afterimage-demo.mp4`, 164.7 s, 1920×1080, 25 fps).
 - Current screenshots and 6-slide presentation PDF.
 - QNX backend/target provenance, bounded handoff accounting, independent trace checks and regression CLI.
 - QNX 8.0 QEMU run: sync 1 late / 8 skipped; queued 0 late / 4 drops; all independent checks PASS including kernel provenance.

@@ -62,7 +62,7 @@ These are native QNX execution records, not relabelled synthetic traces. The ker
 | Native portable build | Pass |
 | C tests | 6 / 6 pass |
 | TypeScript strict | Pass |
-| Unit tests (Vitest) | 25 / 25 pass |
+| Unit tests (Vitest) | 29 / 29 pass |
 | Production build | Pass |
 | Browser + accessibility tests | 15 / 15 pass |
 | No overflow 320–1920 | Pass |
@@ -87,9 +87,9 @@ These are native QNX execution records, not relabelled synthetic traces. The ker
 - The portable simulator is not the kernel.
 - Results depend on workload, deadline, service delay, queue capacity and drop policy.
 - No universal architecture recommendation.
-- Native QNX runtime, timer resolution and scheduling have not been verified on a target.
+- QNX 8.0 QEMU runtime and recorded SCHED_RR scheduling are verified; hardware runtime, hardware timer resolution and BSP-specific scheduling remain unverified.
 
 ## Next
 
-Compile `native/qnx/qnx_engine.c` with `qcc`, run the paired commands on QNX 8.0 hardware or QEMU, attach `QNX_QEMU`/`QNX_HARDWARE` traces, and repeat benchmarks with order alternation. Do not publish a QNX claim until that evidence exists.
+Compile `native/qnx/qnx_engine.c` with `qcc` and run the paired commands on QNX 8.0 hardware; attach `QNX_HARDWARE` traces and repeat benchmarks with order alternation. The QNX QEMU claim is already supported by `evidence/qnx/`; hardware claims remain pending.
 
