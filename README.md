@@ -15,14 +15,14 @@
   <a href="https://github.com/rahaman786mys/afterimage/actions/workflows/pages.yml"><img src="https://github.com/rahaman786mys/afterimage/actions/workflows/pages.yml/badge.svg?branch=main" alt="Pages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/rahaman786mys/afterimage" alt="Apache-2.0"></a>
   <a href="evidence/qnx/README.md"><img src="https://img.shields.io/badge/QNX%208.0-QEMU%20verified-2ea44f" alt="QNX 8.0 QEMU verified"></a>
-  <a href="https://youtu.be/xiMubXj2ttg"><img src="https://img.shields.io/badge/demo-2%3A45-ff796e" alt="2:45 demo"></a>
+  <a href="https://youtu.be/-ayKklpNadE"><img src="https://img.shields.io/badge/demo-2%3A45-ff796e" alt="2:45 demo"></a>
 </p>
 
 | Start here | |
 |---|---|
 | **Live Studio** | https://rahaman786mys.github.io/afterimage/#/studio |
 | **Guided tour** | https://rahaman786mys.github.io/afterimage/#/studio?tour=1 |
-| **2:45 demo** | https://youtu.be/xiMubXj2ttg |
+| **2:45 demo** | https://youtu.be/-ayKklpNadE |
 | **Codelab** | [`docs/CODELAB.md`](docs/CODELAB.md) |
 | **QNX evidence** | [`evidence/qnx/`](evidence/qnx/) |
 | **Engineering report** | [`reports/AFTERIMAGE-REPORT.md`](reports/AFTERIMAGE-REPORT.md) |

@@ -32,7 +32,7 @@ Status: **PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 - [x] Public GitHub repository `rahaman786mys/afterimage` at/after verified code `9ef2c5b` (submitted baseline `318ba87`).
 - [x] Confirm GitHub About shows Apache-2.0 (detected).
 - [x] Push the release candidate; Pages deployed; live tour/lab/policy/video verified.
-- [x] Public YouTube upload exists: https://youtu.be/xiMubXj2ttg (earlier cut).
+- [x] Public YouTube upload is the corrected cut: https://youtu.be/-ayKklpNadE
 - [x] Create the Devpost project, paste the submission copy, and select Developer Tooling & Host Tools.
 - [x] Codelab URL available: https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md.
 - [x] Accept the official terms and submit: https://devpost.com/software/qnx-loom
@@ -44,7 +44,7 @@ Status: **PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 - [x] CI `host` job runs `npm ci`, tests, typecheck and build (green on the current public commit).
 - [x] `native/build` is not committed; build instructions work.
 - [x] Local demo video shows the running Studio, uses current 2.05 ms values, and clearly labels synthetic data.
-- [ ] Replace the public YouTube cut with the corrected MP4 (owner-only); repo/site video is current.
+- [x] Public YouTube cut replaced with the corrected MP4; Devpost video field updated to the new URL.
 - [x] Devpost page embeds the public YouTube URL (verified 2026-12-15).
 - [x] Pages deployed; tour/lab/policy/incident views verified on the live site.
 - [x] QNX QEMU execution is backed by `evidence/qnx/`; no QNX hardware claim is made.

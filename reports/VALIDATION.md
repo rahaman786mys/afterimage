@@ -42,7 +42,7 @@ The 200,000-job import used two 111–120 MB traces. Search for job 199,999 retu
 ## Media
 
 - `afterimage-demo.mp4`: 164.7 s, 1920×1080, 25 fps, H.264/AAC, 6,009,040 bytes.
-- Public YouTube: https://youtu.be/xiMubXj2ttg.
+- Public YouTube: https://youtu.be/-ayKklpNadE.
 - SHA-256: `13B364C59F029FC96EF89045CDD0F770D5934510E3A8F297B3E1744523D89F9E`.
 - Production build contains the same video hash.
 - Deck PDF regenerated from six 1280×720 slides.

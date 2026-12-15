@@ -149,7 +149,7 @@ The build requires `-D_QNX_SOURCE` for `CLOCK_MONOTONIC` in QNX libc. The raw `Q
 - Live site: https://rahaman786mys.github.io/afterimage/
 - Studio: https://rahaman786mys.github.io/afterimage/#/studio
 - Demo video: `afterimage-demo.mp4` — 2:45, 1920×1080, screen-recorded in the Studio. No third-party music; narration only.
-- YouTube: https://youtu.be/xiMubXj2ttg
+- YouTube: https://youtu.be/-ayKklpNadE
 - Build/run instructions: https://github.com/rahaman786mys/afterimage/blob/main/docs/QNX-SETUP-REQUIRED.md
 - QNX evidence: https://github.com/rahaman786mys/afterimage/tree/main/evidence/qnx
 - Slide deck: https://github.com/rahaman786mys/afterimage/blob/main/presentation/afterimage-deck.pdf
