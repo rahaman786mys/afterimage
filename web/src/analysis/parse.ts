@@ -198,7 +198,11 @@ function parseSummary(value: Record<string, unknown>): SummaryRecord {
 }
 
 export function parseTrace(text: string, fileName: string | null = null): Trace {
-  const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0);
+  text = text.replace(/^\uFEFF/, '');
+  const lines = text
+    .split(/\r?\n/)
+    .map((line, index) => ({ line, number: index + 1 }))
+    .filter((entry) => entry.line.trim().length > 0);
   if (lines.length === 0) throw new TraceValidationError('The file is empty.');
   if (lines.length > 1_000_000) throw new TraceValidationError('Trace exceeds the 1,000,000-line import limit.');
 
@@ -210,11 +214,11 @@ export function parseTrace(text: string, fileName: string | null = null): Trace 
   let maxLine = 0;
 
   for (let index = 0; index < lines.length; index += 1) {
-    const lineNumber = index + 1;
+    const { line, number: lineNumber } = lines[index] as { line: string; number: number };
     maxLine = lineNumber;
     let parsed: unknown;
     try {
-      parsed = JSON.parse(lines[index] as string);
+      parsed = JSON.parse(line);
     } catch {
       throw new TraceValidationError(`Line ${lineNumber}: invalid JSON.`);
     }
@@ -245,6 +249,7 @@ export function parseTrace(text: string, fileName: string | null = null): Trace 
   }
 
   if (!run) throw new TraceValidationError('Missing run header.');
+  if (run.config.jobs > 200000) throw new TraceValidationError('Trace exceeds the 200,000-job limit.');
   if (jobs.length === 0) throw new TraceValidationError('Trace contains no job records.');
   if (jobs.length !== run.config.jobs) {
     throw new TraceValidationError(`Expected ${run.config.jobs} jobs, found ${jobs.length}.`);

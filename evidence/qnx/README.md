@@ -24,6 +24,8 @@ This directory contains the first real QNX execution of AFTERIMAGE's native engi
 
 The non-trace `afterimage-run-qnx-x86_64` predates the `TraceEvent` instrumentation and produced the untraced control pair. The included `native/qnx/qnx_engine.c` builds the trace-enabled variant (`afterimage-run-qnx-trace-x86_64`), whose hash is also in `SHA256SUMS.txt`. Both binaries are retained as the exact artifacts behind the two evidence runs.
 
+Both ELF artifacts were captured before post-evidence hardening (CLI input validation, JSON run-id escaping, warm-up accounting and atomic `origin_ns` publication). The default-path configuration used for this evidence — valid inputs, no warm-up — is behaviorally unchanged. QNX per-job `queue_depth` was sampled immediately before enqueue in the captured run; summary max depth is cross-checked. Rebuild from the current `native/` source for the hardened CLI.
+
 ## QEMU target
 
 - QEMU **11.1.0** on Windows

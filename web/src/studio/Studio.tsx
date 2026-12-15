@@ -133,7 +133,13 @@ export function Studio() {
         setSync(loaded.sync);
         setQueued(loaded.queued);
         setCursor(loaded.sync.jobs.length);
-        setSelectedJob((current) => (current !== null && current < loaded.sync.jobs.length ? current : 160));
+        setSelectedJob((current) => {
+          if (current !== null && loaded.sync.jobs.some((job) => job.job_id === current)) return current;
+          const firstFailure = loaded.sync.jobs.find(
+            (job) => job.status === 'late' || job.status === 'skipped' || job.status === 'error',
+          );
+          return firstFailure?.job_id ?? loaded.sync.jobs[0]?.job_id ?? null;
+        });
         setLoading(false);
       })
       .catch((reason: unknown) => {

@@ -205,11 +205,11 @@ qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -O2 \\
       </p>
 
       <h2>Run on target</h2>
-      <pre><code>{`./afterimage-run --mode sync --pair-id qnx01 \\
+      <pre><code>{`./afterimage-run --mode sync --backend qnx --target qemu --pair-id qnx01 \\
   --period-us 10000 --deadline-us 8000 --jobs 400 \\
   --stall-job 160 --stall-ms 80 --out sync.ndjson
 
-./afterimage-run --mode queued --pair-id qnx01 \\
+./afterimage-run --mode queued --backend qnx --target qemu --pair-id qnx01 \\
   --stall-job 160 --stall-ms 80 --queue-capacity 4 --out queued.ndjson`}</code></pre>
 
       <h2>Timeout semantics</h2>
@@ -249,12 +249,12 @@ function MethodDoc() {
 
       <h2>Timing definitions</h2>
       <dl className="doc-defs">
-        <div><dt>Response</dt><dd>finish âˆ’ planned release</dd></div>
-        <div><dt>Slack</dt><dd>planned release + deadline âˆ’ finish</dd></div>
+        <div><dt>Response</dt><dd>finish − planned release</dd></div>
+        <div><dt>Slack</dt><dd>planned release + deadline − finish</dd></div>
         <div><dt>Missed</dt><dd>slack &lt; 0; equality is on time</dd></div>
         <div><dt>Skipped</dt><dd>a release that arrived while the worker was still blocked or running; no catch-up</dd></div>
-        <div><dt>Preview age</dt><dd>preview completion âˆ’ planned release</dd></div>
-        <div><dt>Failure rate</dt><dd>late / measured jobs; skipped and unknown excluded</dd></div>
+        <div><dt>Preview age</dt><dd>preview completion − planned release</dd></div>
+        <div><dt>Failure rate</dt><dd>late / executed jobs; skipped and unknown excluded</dd></div>
         <div><dt>Percentiles</dt><dd>nearest rank: ceil(p × n), 1-based</dd></div>
       </dl>
 

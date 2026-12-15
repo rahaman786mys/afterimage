@@ -16,14 +16,23 @@ function sameConfig(a: RunConfig, b: RunConfig): boolean {
     a.deadline_ns === b.deadline_ns &&
     a.jobs === b.jobs &&
     a.stall_job === b.stall_job &&
-    a.stall_ns === b.stall_ns &&
-    a.timeout_ns === b.timeout_ns &&
-    a.queue_capacity === b.queue_capacity
+    a.stall_ns === b.stall_ns
+  );
+}
+
+function samePair(sync: Trace, queued: Trace): boolean {
+  return (
+    sync.run.mode === 'sync' &&
+    queued.run.mode === 'queued' &&
+    sync.run.pair_id === queued.run.pair_id &&
+    sync.run.source === queued.run.source &&
+    sync.run.seed === queued.run.seed &&
+    sameConfig(sync.run.config, queued.run.config)
   );
 }
 
 export function runChecks(sync: Trace, queued: Trace): CheckResult[] {
-  const deadlineEvidence = sync.jobs
+  const deadlineEvidence = [...sync.jobs, ...queued.jobs]
     .filter((job) => job.measured && job.status !== 'skipped' && job.status !== 'unknown')
     .filter((job) => {
       const response = job.finish_ns - job.planned_release_ns;
@@ -116,10 +125,10 @@ export function runChecks(sync: Trace, queued: Trace): CheckResult[] {
     {
       id: 'pair-config',
       label: 'Pair configuration',
-      status: sameConfig(sync.run.config, queued.run.config) ? 'PASS' : 'FAIL',
-      detail: sameConfig(sync.run.config, queued.run.config)
-        ? 'Period, deadline, jobs, stall, timeout and queue capacity match.'
-        : 'The two runs do not share the same configuration.',
+      status: samePair(sync, queued) ? 'PASS' : 'FAIL',
+      detail: samePair(sync, queued)
+        ? 'Pair ID, mode, source, period, deadline, jobs, stall and seed match.'
+        : 'The two runs do not share the same pair ID, mode, source or configuration.',
       evidence: [],
     },
     {

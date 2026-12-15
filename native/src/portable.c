@@ -303,6 +303,7 @@ void ai_compute_summary(const ai_config* config, const ai_job* jobs, size_t job_
     summary->worst_slack_ns = INT64_MAX;
 
     for (size_t i = 0; i < job_count; ++i) {
+        if (i < config->warmup) continue;
         const ai_job* job = &jobs[i];
         if (job->status == AI_JOB_SKIPPED) {
             ++summary->skipped;
@@ -344,6 +345,5 @@ void ai_compute_summary(const ai_config* config, const ai_job* jobs, size_t job_
         summary->p99_response_ns = percentile(responses, response_count, 0.99);
     }
     if (summary->worst_slack_ns == INT64_MAX) summary->worst_slack_ns = 0;
-    (void)config;
     free(responses);
 }

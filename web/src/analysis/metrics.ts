@@ -25,27 +25,36 @@ function responseOf(job: JobRecord): number | null {
 }
 
 export function computeMetrics(trace: Trace): RunMetrics {
-  const { jobs, services, summary, run } = trace;
-  const onTime = jobs.filter((job) => job.status === 'on_time').length;
-  const late = jobs.filter((job) => job.status === 'late').length;
-  const skipped = jobs.filter((job) => job.status === 'skipped').length;
-  const unknown = jobs.filter((job) => job.status === 'unknown').length;
-  const measured = jobs.filter((job) => job.measured && job.status !== 'skipped' && job.status !== 'unknown').length;
-  const executed = jobs.filter((job) => job.finish_ns > 0 && job.status !== 'skipped' && job.status !== 'unknown').length;
-  const previewRequests = jobs.filter((job) => job.queue_status === 'accepted' || job.queue_status === 'dropped').length;
+  const { jobs, services, run } = trace;
+  const sample = jobs.filter((job) => job.job_id >= run.config.warmup);
+  const sampleIds = new Set(sample.map((job) => job.job_id));
+  const onTime = sample.filter((job) => job.status === 'on_time').length;
+  const late = sample.filter((job) => job.status === 'late').length;
+  const skipped = sample.filter((job) => job.status === 'skipped').length;
+  const unknown = sample.filter((job) => job.status === 'unknown').length;
+  const measured = sample.filter((job) => job.measured && job.status !== 'skipped' && job.status !== 'unknown').length;
+  const executed = sample.filter((job) => job.finish_ns > 0 && job.status !== 'skipped' && job.status !== 'unknown').length;
+  const previewRequests = sample.filter((job) => job.queue_status === 'accepted' || job.queue_status === 'dropped').length;
   const executedLatenessRate = executed > 0 ? late / executed : null;
-  const scheduledAffectedRate = jobs.length > 0 ? (late + skipped) / jobs.length : null;
-  const timeouts = jobs.filter((job) => job.ipc_status === 'timeout').length;
-  const previewDrops = jobs.filter((job) => job.queue_status === 'dropped').length;
+  const scheduledAffectedRate = sample.length > 0 ? (late + skipped) / sample.length : null;
+  const timeouts = sample.filter((job) => job.ipc_status === 'timeout').length;
+  const previewDrops = sample.filter((job) => job.queue_status === 'dropped').length;
   const previewDropRate = previewRequests > 0 ? previewDrops / previewRequests : null;
-  let maxQueueDepth = summary?.max_queue_depth ?? 0;
-  for (const job of jobs) {
-    if (job.queue_depth > maxQueueDepth) maxQueueDepth = job.queue_depth;
+  let observedQueueDepth = 0;
+  for (const job of sample) {
+    if (job.queue_depth > observedQueueDepth) observedQueueDepth = job.queue_depth;
   }
+  // The native summary may round or misreport; never let it exceed capacity.
+  const maxQueueDepth = Math.max(
+    observedQueueDepth,
+    Math.min(trace.summary?.max_queue_depth ?? 0, run.config.queue_capacity),
+  );
 
-  const responses = jobs.map(responseOf).filter((value): value is number => value !== null);
-  const serviceByJob = new Map(services.map((service) => [service.job_id, service]));
-  const previewAges = jobs
+  const responses = sample.map(responseOf).filter((value): value is number => value !== null);
+  const serviceByJob = new Map(
+    services.filter((service) => sampleIds.has(service.job_id)).map((service) => [service.job_id, service]),
+  );
+  const previewAges = sample
     .map((job) => {
       const service = serviceByJob.get(job.job_id);
       if (service?.reply_ns) return Math.max(0, service.reply_ns - job.planned_release_ns);
@@ -53,13 +62,13 @@ export function computeMetrics(trace: Trace): RunMetrics {
     })
     .filter((value): value is number => value !== null);
 
-  const ipcWaits = jobs
+  const ipcWaits = sample
     .filter((job) => job.ipc_return_ns > job.ipc_start_ns && job.ipc_start_ns > 0)
     .map((job) => job.ipc_return_ns - job.ipc_start_ns);
 
   let longestFailureRun = 0;
   let currentRun = 0;
-  for (const job of jobs) {
+  for (const job of sample) {
     if (job.status === 'skipped') {
       currentRun = 0;
       continue;
@@ -72,11 +81,10 @@ export function computeMetrics(trace: Trace): RunMetrics {
     }
   }
 
-  const stallTriggered =
-    summary?.stall_triggered ?? services.some((service) => service.delay_start_ns > 0);
+  const stallTriggered = services.some((service) => sampleIds.has(service.job_id) && service.delay_start_ns > 0);
   let worstSlack = 0;
   let hasSlack = false;
-  for (const job of jobs) {
+  for (const job of sample) {
     if (!job.measured) continue;
     if (job.status !== 'on_time' && job.status !== 'late' && job.status !== 'error') continue;
     if (!hasSlack || job.slack_ns < worstSlack) worstSlack = job.slack_ns;
@@ -106,8 +114,7 @@ export function computeMetrics(trace: Trace): RunMetrics {
     worstSlack,
     longestFailureRun,
     stallTriggered,
-    experimentStatus:
-      run.config.stall_ns > 0 && !stallTriggered ? 'inconclusive' : (summary?.experiment_status ?? 'complete'),
+    experimentStatus: run.config.stall_ns > 0 && !stallTriggered ? 'inconclusive' : 'complete',
   };
 }
 

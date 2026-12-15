@@ -100,30 +100,44 @@ function worstSlackMs(metrics: RunMetrics): number {
 export function evaluatePolicy(trace: Trace, policy: TimingPolicy): PolicyReport {
   const metrics = computeMetrics(trace);
   const checks: PolicyCheck[] = [];
+  const experimentInconclusive = metrics.experimentStatus === 'inconclusive';
+  const statusFor = (hasEvidence: boolean, pass: boolean): PolicyStatus =>
+    experimentInconclusive || !hasEvidence ? 'INCONCLUSIVE' : pass ? 'PASS' : 'FAIL';
 
+  if (experimentInconclusive) {
+    checks.push(check('experiment', 'Experiment status', 'INCONCLUSIVE', 'inconclusive', 'complete', 'The configured controlled delay never reached the service; timing thresholds are not decidable.'));
+  }
   if (policy.maxLateJobs !== undefined) {
-    checks.push(check('late', 'Deadline misses', metrics.late <= policy.maxLateJobs ? 'PASS' : 'FAIL', String(metrics.late), String(policy.maxLateJobs), `${metrics.late} late job(s), executed population ${metrics.executed}`));
+    const status = statusFor(metrics.executed > 0, metrics.late <= policy.maxLateJobs);
+    checks.push(check('late', 'Deadline misses', status, String(metrics.late), String(policy.maxLateJobs), `${metrics.late} late job(s), executed population ${metrics.executed}`));
   }
   if (policy.maxSkippedReleases !== undefined) {
-    checks.push(check('skipped', 'Skipped releases', metrics.skipped <= policy.maxSkippedReleases ? 'PASS' : 'FAIL', String(metrics.skipped), String(policy.maxSkippedReleases), `${metrics.skipped} skipped release(s) of ${metrics.scheduled} scheduled`));
+    const status = statusFor(metrics.scheduled > 0, metrics.skipped <= policy.maxSkippedReleases);
+    checks.push(check('skipped', 'Skipped releases', status, String(metrics.skipped), String(policy.maxSkippedReleases), `${metrics.skipped} skipped release(s) of ${metrics.scheduled} scheduled`));
   }
   if (policy.maxPreviewDrops !== undefined) {
-    checks.push(check('drops', 'Preview drops', metrics.previewDrops <= policy.maxPreviewDrops ? 'PASS' : 'FAIL', String(metrics.previewDrops), String(policy.maxPreviewDrops), `${metrics.previewDrops} drop(s) of ${metrics.previewRequests} preview request(s)`));
+    const status = statusFor(metrics.previewRequests > 0, metrics.previewDrops <= policy.maxPreviewDrops);
+    checks.push(check('drops', 'Preview drops', status, String(metrics.previewDrops), String(policy.maxPreviewDrops), `${metrics.previewDrops} drop(s) of ${metrics.previewRequests} preview request(s)`));
   }
   if (policy.maxPreviewAgeMs !== undefined) {
     const age = worstPreviewAgeMs(metrics);
-    checks.push(check('age', 'Worst preview age', age <= policy.maxPreviewAgeMs ? 'PASS' : 'FAIL', `${age.toFixed(2)} ms`, `${policy.maxPreviewAgeMs} ms`, 'maximum preview age in the trace'));
+    const status = statusFor(metrics.previewAge.count > 0, age <= policy.maxPreviewAgeMs);
+    checks.push(check('age', 'Worst preview age', status, `${age.toFixed(2)} ms`, `${policy.maxPreviewAgeMs} ms`, 'maximum preview age in the trace'));
   }
   if (policy.minSlackMs !== undefined) {
     const slack = worstSlackMs(metrics);
-    checks.push(check('slack', 'Minimum slack', slack >= policy.minSlackMs ? 'PASS' : 'FAIL', `${slack.toFixed(2)} ms`, `${policy.minSlackMs} ms`, 'minimum slack across measured jobs'));
+    const status = statusFor(metrics.response.count > 0, slack >= policy.minSlackMs);
+    checks.push(check('slack', 'Minimum slack', status, `${slack.toFixed(2)} ms`, `${policy.minSlackMs} ms`, 'minimum slack across measured jobs'));
   }
   if (policy.maxTimeouts !== undefined) {
-    checks.push(check('timeouts', 'IPC timeouts', metrics.timeouts <= policy.maxTimeouts ? 'PASS' : 'FAIL', String(metrics.timeouts), String(policy.maxTimeouts), `${metrics.timeouts} timeout(s)`));
+    const hasIpc =
+      trace.services.length > 0 || trace.jobs.some((job) => job.ipc_status !== 'not_applicable');
+    const status = statusFor(hasIpc, metrics.timeouts <= policy.maxTimeouts);
+    checks.push(check('timeouts', 'IPC timeouts', status, String(metrics.timeouts), String(policy.maxTimeouts), `${metrics.timeouts} timeout(s)`));
   }
   if (policy.requireCompleteTrace) {
-    const incomplete = metrics.unknown + trace.jobs.filter((job) => !job.measured && job.status !== 'skipped').length;
-    checks.push(check('complete', 'Trace completeness', incomplete === 0 ? 'PASS' : 'FAIL', String(incomplete), '0', 'unknown records plus unmeasured, non-skipped records'));
+    const incomplete = trace.jobs.filter((job) => job.status === 'unknown' || (!job.measured && job.status !== 'skipped')).length;
+    checks.push(check('complete', 'Trace completeness', incomplete === 0 ? 'PASS' : 'FAIL', String(incomplete), '0', 'unknown or unmeasured non-skipped records, counted once'));
   }
   if (policy.requireSource) {
     const isQnx = trace.run.source.startsWith('QNX');

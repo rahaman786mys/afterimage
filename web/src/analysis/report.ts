@@ -3,7 +3,7 @@ import type { JobRecord, Trace } from '../analysis/types';
 import type { FixturePair } from '../services/traces';
 
 export function protectCsvValue(value: string): string {
-  return /^[=+\-@]/.test(value) ? `'${value}` : value;
+  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
 }
 
 function escapeCsv(value: string): string {
@@ -86,6 +86,7 @@ export function buildJsonEvidence(pair: FixturePair, sync: Trace, queued: Trace)
             : 'Imported measurement. Verify provenance before reuse.',
       },
       config: sync.run.config,
+      configs: { sync: sync.run.config, queued: queued.run.config },
       results: {
         sync: { metrics: syncMetrics, summary: sync.summary },
         queued: { metrics: queuedMetrics, summary: queued.summary },
@@ -122,6 +123,38 @@ function jobLine(job: JobRecord | undefined): string {
     `| Queue | ${job.queue_status} (depth ${job.queue_depth}) |`,
     `| IPC | ${job.ipc_status} |`,
   ].join('\n');
+}
+
+function shellQuote(value: string): string {
+  return `'${value.replace(/'/g, `'\\''`)}'`;
+}
+
+function command(mode: 'sync' | 'queued', pair: FixturePair, trace: Trace, out: string): string {
+  const c = trace.run.config;
+  const backend = trace.run.source.startsWith('QNX') ? ' --backend qnx' : '';
+  const target =
+    trace.run.source.startsWith('QNX') && trace.run.target !== 'unknown' ? ` --target ${trace.run.target}` : '';
+  return [
+    './afterimage-run',
+    `--mode ${mode}`,
+    backend,
+    target,
+    `--pair-id ${shellQuote(pair.id)}`,
+    `--seed ${trace.run.seed}`,
+    `--period-us ${c.period_ns / 1000}`,
+    `--deadline-us ${c.deadline_ns / 1000}`,
+    `--jobs ${c.jobs}`,
+    `--stall-job ${c.stall_job}`,
+    `--stall-ms ${c.stall_ns / 1_000_000}`,
+    `--timeout-ms ${c.timeout_ns / 1_000_000}`,
+    `--queue-capacity ${c.queue_capacity}`,
+    `--work-us ${c.work_ns / 1000}`,
+    `--service-us ${c.service_ns / 1000}`,
+    `--handoff-us ${c.handoff_ns / 1000}`,
+    `--out ${out}`,
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 export function buildMarkdownReport(
@@ -192,11 +225,11 @@ Possible interpretation: bounded decoupling can protect a periodic worker from a
 ## Reproduce
 
 \`\`\`bash
-./afterimage-run --mode sync   --pair-id ${pair.id} --stall-ms 80 --out sync.ndjson
-./afterimage-run --mode queued --pair-id ${pair.id} --stall-ms 80 --out queued.ndjson
+${command('sync', pair, sync, 'sync.ndjson')}
+${command('queued', pair, queued, 'queued.ndjson')}
 \`\`\`
 
-On QNX, build the native target with qcc and run the same command on the target. The repository labels synthetic and QNX traces separately.
+The commands use the selected pair's recorded period, deadline, stall, timeout, queue capacity, work, service, handoff and seed. On QNX, build the native target with qcc and run the same commands on the target. The repository labels synthetic and QNX traces separately.
 `;
 }
 
@@ -206,6 +239,8 @@ export function downloadFile(name: string, content: string, type: string): void 
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = name;
+  document.body.appendChild(anchor);
   anchor.click();
-  URL.revokeObjectURL(url);
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

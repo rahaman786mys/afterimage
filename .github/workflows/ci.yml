@@ -8,11 +8,15 @@ on:
 jobs:
   host:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci
       - run: npm test
@@ -29,3 +33,19 @@ jobs:
       - run: ctest --test-dir native/build --output-on-failure
       # QNX compilation is intentionally not run here. There is no QNX SDP in
       # hosted CI, and this workflow does not fake QNX success.
+
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify evidence hashes
+        run: cd evidence/qnx && sha256sum -c SHA256SUMS.txt
+      - name: Verify strict QNX policy
+        run: npm run verify:trace -- --input evidence/qnx/qemu-queued.ndjson --policy policies/strict-qnx.json
+      - name: Verify fixture and kernel-evidence copies
+        run: node scripts/check-fixtures.mjs

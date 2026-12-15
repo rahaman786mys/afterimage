@@ -377,7 +377,13 @@
         "max_queue_depth",
         "stall_triggered",
         "measured",
-        "experiment_status"
+        "experiment_status",
+        "median_response_ns",
+        "p95_response_ns",
+        "p99_response_ns",
+        "max_response_ns",
+        "worst_slack_ns",
+        "longest_failure_run"
       ],
       "properties": {
         "type": {

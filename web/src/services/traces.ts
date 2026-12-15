@@ -85,20 +85,43 @@ export async function loadTraceUrl(url: string, fileName: string): Promise<Trace
   return loadTraceText(await response.text(), fileName);
 }
 
+export function assertPair(sync: Trace, queued: Trace): void {
+  if (sync.run.mode !== 'sync' || queued.run.mode !== 'queued') {
+    throw new Error('Pair mismatch: the first file must be a sync run and the second a queued run.');
+  }
+  if (sync.run.pair_id !== queued.run.pair_id) {
+    throw new Error(
+      `Pair mismatch: ${sync.run.pair_id} and ${queued.run.pair_id} do not describe the same experiment.`,
+    );
+  }
+  if (sync.run.source !== queued.run.source) {
+    throw new Error(`Pair mismatch: sources ${sync.run.source} and ${queued.run.source} differ.`);
+  }
+  const a = sync.run.config;
+  const b = queued.run.config;
+  const fields: Array<[string, number, number]> = [
+    ['jobs', a.jobs, b.jobs],
+    ['period_ns', a.period_ns, b.period_ns],
+    ['deadline_ns', a.deadline_ns, b.deadline_ns],
+    ['stall_job', a.stall_job, b.stall_job],
+    ['stall_ns', a.stall_ns, b.stall_ns],
+  ];
+  const mismatch = fields.find(([, left, right]) => left !== right);
+  if (mismatch) {
+    throw new Error(`Pair mismatch: ${mismatch[0]} is ${mismatch[1]} vs ${mismatch[2]}.`);
+  }
+  if (sync.run.seed !== queued.run.seed) {
+    throw new Error(`Pair mismatch: seed is ${sync.run.seed} vs ${queued.run.seed}.`);
+  }
+}
+
 export async function loadPair(pair: FixturePair): Promise<{ sync: Trace; queued: Trace }> {
   const base = import.meta.env.BASE_URL;
   const [sync, queued] = await Promise.all([
     loadTraceUrl(`${base}fixtures/${pair.syncFile}`, pair.syncFile),
     loadTraceUrl(`${base}fixtures/${pair.queuedFile}`, pair.queuedFile),
   ]);
-  if (sync.run.pair_id !== queued.run.pair_id) {
-    throw new Error(
-      `Pair mismatch: ${sync.run.pair_id} and ${queued.run.pair_id} do not describe the same experiment.`,
-    );
-  }
-  if (sync.run.config.jobs !== queued.run.config.jobs) {
-    throw new Error('Pair mismatch: the two runs do not contain the same number of jobs.');
-  }
+  assertPair(sync, queued);
   return { sync, queued };
 }
 

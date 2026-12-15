@@ -6,12 +6,18 @@
 #include <string.h>
 
 static int parse_u64(const char* text, uint64_t* value) {
-    if (!text || !*text) return 0;
+    if (!text || !*text || text[0] == '-') return 0;
     char* end = NULL;
     errno = 0;
     unsigned long long parsed = strtoull(text, &end, 10);
     if (errno != 0 || end == text || *end != '\0') return 0;
     *value = (uint64_t)parsed;
+    return 1;
+}
+
+static int mul_u64(uint64_t left, uint64_t right, uint64_t* result) {
+    if (left != 0 && right > UINT64_MAX / left) return 0;
+    *result = left * right;
     return 1;
 }
 
@@ -167,14 +173,16 @@ int ai_config_parse(ai_config* config, int argc, char** argv, char* error, size_
 
         uint64_t parsed = 0;
         if (strcmp(key, "--period-us") == 0) {
-            if (!parse_u64(value, &parsed) || parsed == 0) return set_error(error, error_size, "invalid --period-us"), 0;
-            config->period_ns = parsed * 1000ULL;
+            if (!parse_u64(value, &parsed) || parsed == 0 || !mul_u64(parsed, 1000ULL, &config->period_ns)) {
+                return set_error(error, error_size, "invalid --period-us"), 0;
+            }
             ++i;
             continue;
         }
         if (strcmp(key, "--deadline-us") == 0) {
-            if (!parse_u64(value, &parsed)) return set_error(error, error_size, "invalid --deadline-us"), 0;
-            config->deadline_ns = parsed * 1000ULL;
+            if (!parse_u64(value, &parsed) || parsed == 0 || !mul_u64(parsed, 1000ULL, &config->deadline_ns)) {
+                return set_error(error, error_size, "invalid --deadline-us"), 0;
+            }
             ++i;
             continue;
         }
@@ -191,14 +199,16 @@ int ai_config_parse(ai_config* config, int argc, char** argv, char* error, size_
             continue;
         }
         if (strcmp(key, "--stall-ms") == 0) {
-            if (!parse_u64(value, &parsed) || parsed > 3600000ULL) return set_error(error, error_size, "invalid --stall-ms"), 0;
-            config->stall_ns = parsed * 1000ULL * 1000ULL;
+            if (!parse_u64(value, &parsed) || parsed > 3600000ULL || !mul_u64(parsed, 1000000ULL, &config->stall_ns)) {
+                return set_error(error, error_size, "invalid --stall-ms"), 0;
+            }
             ++i;
             continue;
         }
         if (strcmp(key, "--timeout-ms") == 0) {
-            if (!parse_u64(value, &parsed) || parsed == 0 || parsed > 3600000ULL) return set_error(error, error_size, "invalid --timeout-ms"), 0;
-            config->timeout_ns = parsed * 1000ULL * 1000ULL;
+            if (!parse_u64(value, &parsed) || parsed == 0 || parsed > 3600000ULL || !mul_u64(parsed, 1000000ULL, &config->timeout_ns)) {
+                return set_error(error, error_size, "invalid --timeout-ms"), 0;
+            }
             ++i;
             continue;
         }
@@ -209,20 +219,23 @@ int ai_config_parse(ai_config* config, int argc, char** argv, char* error, size_
             continue;
         }
         if (strcmp(key, "--work-us") == 0) {
-            if (!parse_u64(value, &parsed) || parsed == 0) return set_error(error, error_size, "invalid --work-us"), 0;
-            config->work_ns = parsed * 1000ULL;
+            if (!parse_u64(value, &parsed) || parsed == 0 || !mul_u64(parsed, 1000ULL, &config->work_ns)) {
+                return set_error(error, error_size, "invalid --work-us"), 0;
+            }
             ++i;
             continue;
         }
         if (strcmp(key, "--service-us") == 0) {
-            if (!parse_u64(value, &parsed) || parsed == 0) return set_error(error, error_size, "invalid --service-us"), 0;
-            config->service_ns = parsed * 1000ULL;
+            if (!parse_u64(value, &parsed) || parsed == 0 || !mul_u64(parsed, 1000ULL, &config->service_ns)) {
+                return set_error(error, error_size, "invalid --service-us"), 0;
+            }
             ++i;
             continue;
         }
         if (strcmp(key, "--handoff-us") == 0) {
-            if (!parse_u64(value, &parsed)) return set_error(error, error_size, "invalid --handoff-us"), 0;
-            config->handoff_ns = parsed * 1000ULL;
+            if (!parse_u64(value, &parsed) || !mul_u64(parsed, 1000ULL, &config->handoff_ns)) {
+                return set_error(error, error_size, "invalid --handoff-us"), 0;
+            }
             ++i;
             continue;
         }
@@ -233,7 +246,9 @@ int ai_config_parse(ai_config* config, int argc, char** argv, char* error, size_
             continue;
         }
         if (strcmp(key, "--seed") == 0) {
-            if (!parse_u64(value, &parsed)) return set_error(error, error_size, "invalid --seed"), 0;
+            if (!parse_u64(value, &parsed) || parsed > 9007199254740991ULL) {
+                return set_error(error, error_size, "invalid --seed"), 0;
+            }
             config->seed = parsed;
             ++i;
             continue;
@@ -277,13 +292,24 @@ int ai_config_parse(ai_config* config, int argc, char** argv, char* error, size_
         set_error(error, error_size, "timeout must be at least the deadline");
         return 0;
     }
-    if ((uint64_t)config->jobs * config->period_ns > 86400ULL * 1000ULL * 1000ULL * 1000ULL) {
+    if (config->warmup > config->jobs) {
+        set_error(error, error_size, "warmup must not exceed the job count");
+        return 0;
+    }
+    const uint64_t max_duration_ns = 86400ULL * 1000ULL * 1000ULL * 1000ULL;
+    if (config->period_ns > 0 && (uint64_t)config->jobs > max_duration_ns / config->period_ns) {
         set_error(error, error_size, "experiment duration exceeds 24 hours");
         return 0;
     }
     if (config->pair_id[0] == '\0') {
         set_error(error, error_size, "pair id must not be empty");
         return 0;
+    }
+    for (const unsigned char* p = (const unsigned char*)config->pair_id; *p; ++p) {
+        if (*p == '"' || *p == '\\' || *p < 0x20) {
+            set_error(error, error_size, "pair id must not contain quotes, backslashes or control characters");
+            return 0;
+        }
     }
     return 1;
 }

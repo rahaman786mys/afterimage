@@ -17,6 +17,8 @@
 - The queued architecture protects the worker deadline in this workload. That is not a universal result. A different deadline, capacity or drop policy can change it.
 - Deadline misses are counted against the job's relative deadline. The experiment does not model end-to-end chains beyond worker → preview.
 - Skipped releases are an explicit overrun policy, not a kernel guarantee.
+- QNX per-job `queue_depth` is sampled immediately before enqueue; the portable model records occupancy after enqueue. Summary max depth is cross-checked, so per-job depths can differ by one between the two backends.
+- The captured QNX workload did not exercise `MsgSend` timeout. QNX timeout/drop/preview accounting and timed-out request evidence remain unverified; the timeout fixture demonstrates the portable model only.
 
 ## Analysis boundaries
 

@@ -110,7 +110,7 @@ describe the same events.
 ## Reproduce
 
 1. Build the trace-enabled engine (same sources plus `TraceEvent` calls):
-   `qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -O2 -I native/include native/src/*.c native/qnx/qnx_engine.c -o afterimage-run-qnx-trace`
+   `qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -O2 -I native/include native/src/main.c native/src/config.c native/src/portable.c native/src/telemetry.c native/src/spsc.c native/qnx/qnx_engine.c -o afterimage-run-qnx-trace`
 2. Build the QEMU image, add `afterimage-run-qnx-trace`, `tracelogger` and `traceprinter`
    (plus `libtraceparser.so.1`), and run the block above.
 3. Copy the three text files and the NDJSON into `evidence/qnx/`.

@@ -6,7 +6,7 @@ import { computeMetrics, formatNs, formatPercent } from '../analysis/metrics';
 import { downloadFile } from '../analysis/report';
 import { simulatePair, traceToNdjson } from '../analysis/simulation';
 import { StrokePair } from '../visualization/StrokePair';
-import { FIXTURE_PAIRS, loadTraceText, readableError, type FixturePair } from '../services/traces';
+import { FIXTURE_PAIRS, assertPair, loadTraceText, readableError, type FixturePair } from '../services/traces';
 
 interface Props {
   pair: FixturePair;
@@ -94,16 +94,30 @@ function command(form: FormState, mode: 'sync' | 'queued', pairId: string, out: 
 }
 
 function validate(form: FormState): string | null {
-  if (form.periodUs <= 0) return 'Period must be positive.';
-  if (form.deadlineUs <= 0 || form.deadlineUs > form.periodUs) return 'Deadline must be positive and no greater than the period.';
-  if (form.jobs < 1 || form.jobs > 200000) return 'Jobs must be between 1 and 200,000.';
-  if (form.stallMs < 0 || form.stallMs > 3_600_000) return 'Stall must be between 0 and 3,600,000 ms.';
+  const integers: Array<[string, number, number]> = [
+    ['Period', form.periodUs, 1],
+    ['Deadline', form.deadlineUs, 1],
+    ['Jobs', form.jobs, 1],
+    ['Stall job', form.stallJob, 0],
+    ['Stall', form.stallMs, 0],
+    ['Timeout', form.timeoutMs, 1],
+    ['Queue capacity', form.queueCapacity, 1],
+    ['Work', form.workUs, 1],
+    ['Service', form.serviceUs, 1],
+    ['Handoff', form.handoffUs, 0],
+  ];
+  for (const [label, value, min] of integers) {
+    if (!Number.isSafeInteger(value) || value < min) return `${label} must be an integer ≥ ${min}.`;
+  }
+  if (form.deadlineUs > form.periodUs) return 'Deadline must be no greater than the period.';
+  if (form.jobs > 200000) return 'Jobs must be between 1 and 200,000.';
+  if (form.stallMs > 3_600_000) return 'Stall must be between 0 and 3,600,000 ms.';
   if (form.stallMs > 0 && form.stallJob >= form.jobs) return 'Stall job must be inside the scheduled range.';
   if (form.timeoutMs < form.deadlineUs / 1000) return 'Timeout must be at least the deadline.';
-  if (form.queueCapacity < 1 || form.queueCapacity > 1_000_000) return 'Queue capacity must be between 1 and 1,000,000.';
-  if (form.workUs <= 0 || form.workUs >= form.periodUs) return 'Work must be positive and shorter than the period.';
-  if (form.serviceUs <= 0 || form.serviceUs >= form.periodUs) return 'Service must be positive and shorter than the period.';
-  if (form.handoffUs < 0 || form.handoffUs >= form.periodUs) return 'Handoff must be non-negative and shorter than the period.';
+  if (form.queueCapacity > 1_000_000) return 'Queue capacity must be between 1 and 1,000,000.';
+  if (form.workUs >= form.periodUs) return 'Work must be shorter than the period.';
+  if (form.serviceUs >= form.periodUs) return 'Service must be shorter than the period.';
+  if (form.handoffUs >= form.periodUs) return 'Handoff must be shorter than the period.';
   return null;
 }
 
@@ -152,7 +166,7 @@ export function ExperimentLab({ pair, config, onLoadPair, onImported }: Props) {
       setSimulation(result);
       const syncFailure = result.sync.jobs.find((job) => job.status === 'late' || job.status === 'skipped');
       const queuedDrop = result.queued.jobs.find((job) => job.queue_status === 'dropped');
-      setSimSelected(syncFailure?.job_id ?? queuedDrop?.job_id ?? 160);
+      setSimSelected(syncFailure?.job_id ?? queuedDrop?.job_id ?? result.sync.jobs[0]?.job_id ?? null);
       setMessage('Interactive simulation complete. All results are SYNTHETIC and use the same model as the portable engine.');
     } catch (reason) {
       setError(readableError(reason));
@@ -163,7 +177,7 @@ export function ExperimentLab({ pair, config, onLoadPair, onImported }: Props) {
     if (!simulation) return;
     const syncFailure = simulation.sync.jobs.find((job) => job.status === 'late' || job.status === 'skipped');
     const queuedDrop = simulation.queued.jobs.find((job) => job.queue_status === 'dropped');
-    setSimSelected(syncFailure?.job_id ?? queuedDrop?.job_id ?? 160);
+    setSimSelected(syncFailure?.job_id ?? queuedDrop?.job_id ?? simulation.sync.jobs[0]?.job_id ?? null);
   };
 
   const importFiles = async () => {
@@ -184,14 +198,14 @@ export function ExperimentLab({ pair, config, onLoadPair, onImported }: Props) {
         loadTraceText(syncText, syncFile.name),
         loadTraceText(queuedText, queuedFile.name),
       ]);
-      if (sync.run.pair_id !== queued.run.pair_id) {
-        throw new Error(`Pair mismatch: ${sync.run.pair_id} versus ${queued.run.pair_id}.`);
-      }
-      if (sync.jobs.length !== queued.jobs.length) {
-        throw new Error('Pair mismatch: the runs have different job counts.');
-      }
+      assertPair(sync, queued);
       onImported(sync, queued);
-      setMessage(`Imported ${syncFile.name} and ${queuedFile.name}. Provenance preserved.`);
+      const warnings = [...sync.warnings, ...queued.warnings];
+      setMessage(
+        `Imported ${syncFile.name} and ${queuedFile.name}. Provenance preserved.${
+          warnings.length ? ` Warnings: ${warnings.join(' ')}` : ''
+        }`,
+      );
     } catch (reason) {
       setError(readableError(reason));
     } finally {

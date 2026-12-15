@@ -66,9 +66,14 @@ int ai_write_trace(const ai_config* config, const ai_job* jobs, size_t job_count
         return 0;
     }
 
-    fprintf(out, "{\"type\":\"run\",\"schema\":\"%s\",\"run_id\":\"%s-%s-%llu\",", AI_SCHEMA,
-            config->pair_id, ai_mode_name(config->mode),
-            (unsigned long long)config->seed);
+    char run_id[128];
+    snprintf(run_id, sizeof(run_id), "%s-%s-%llu", config->pair_id, ai_mode_name(config->mode),
+             (unsigned long long)config->seed);
+    fputs("{\"type\":\"run\",\"schema\":", out);
+    json_string(out, AI_SCHEMA);
+    fputs(",\"run_id\":", out);
+    json_string(out, run_id);
+    fputc(',', out);
     fputs("\"pair_id\":", out);
     json_string(out, config->pair_id);
     fprintf(out, ",\"mode\":\"%s\",\"source\":\"%s\",\"environment\":\"%s\",",

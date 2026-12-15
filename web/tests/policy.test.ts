@@ -36,6 +36,27 @@ describe('timing policy', () => {
     const report = evaluatePolicy(parseTrace(fixture('queued.ndjson')), parsePolicy({ requireSource: 'QNX' }));
     expect(report.result).toBe('INCONCLUSIVE');
     expect(report.checks[0]?.status).toBe('INCONCLUSIVE');
+
+    const syncTrace = parseTrace(fixture('sync.ndjson'));
+    const noPreviewEvidence = evaluatePolicy(syncTrace, parsePolicy({ maxPreviewDrops: 0 }));
+    expect(noPreviewEvidence.result).toBe('INCONCLUSIVE');
+    expect(noPreviewEvidence.checks.find((check) => check.id === 'drops')?.status).toBe('INCONCLUSIVE');
+
+    const unknown = {
+      ...syncTrace,
+      jobs: syncTrace.jobs.map((job) => ({
+        ...job,
+        status: 'unknown' as const,
+        measured: false,
+        finish_ns: 0,
+        ipc_status: 'not_applicable' as const,
+      })),
+      services: [],
+      summary: null,
+    } as typeof syncTrace;
+    const noObservations = evaluatePolicy(unknown, parsePolicy({ maxLateJobs: 0 }));
+    expect(noObservations.result).toBe('INCONCLUSIVE');
+    expect(noObservations.checks.find((check) => check.id === 'experiment')?.status).toBe('INCONCLUSIVE');
   });
 
   it('rejects unknown policy fields and empty policies', () => {

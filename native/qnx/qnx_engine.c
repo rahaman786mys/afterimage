@@ -57,7 +57,7 @@ typedef struct {
     ai_spsc queue;
     int chid;
     int coid;
-    uint64_t origin_ns;
+    _Atomic uint64_t origin_ns;
     atomic_uint ready;
     atomic_uint service_stop;
     atomic_uint producer_done;
@@ -115,19 +115,19 @@ static void *service_thread(void* argument) {
 
         ai_reply reply;
         memset(&reply, 0, sizeof(reply));
-        reply.received_ns = monotonic_ns() - engine->origin_ns;
+        reply.received_ns = monotonic_ns() - atomic_load_explicit(&engine->origin_ns, memory_order_acquire);
         reply.outcome = AI_IPC_OK;
 
         if (engine->config->stall_ns > 0 &&
             request.job_id == engine->config->stall_job) {
             reply.delay_start_ns = reply.received_ns;
             busy_work_ns(engine->config->stall_ns);
-            reply.delay_end_ns = monotonic_ns() - engine->origin_ns;
+            reply.delay_end_ns = monotonic_ns() - atomic_load_explicit(&engine->origin_ns, memory_order_acquire);
             atomic_store(&engine->stall_triggered, 1);
         }
 
         busy_work_ns(engine->config->service_ns);
-        reply.reply_ns = monotonic_ns() - engine->origin_ns;
+        reply.reply_ns = monotonic_ns() - atomic_load_explicit(&engine->origin_ns, memory_order_acquire);
         AI_TRACE_EVENT(4, request.job_id); /* service reply */
         MsgReply(rc, 0, &reply, sizeof(reply));
     }
@@ -143,7 +143,7 @@ static int timed_send(ai_engine* engine, uint32_t job_id, ai_service* service,
 
     service->job_id = job_id;
     service->request_id = (int32_t)job_id;
-    job->ipc_start_ns = monotonic_ns() - engine->origin_ns;
+    job->ipc_start_ns = monotonic_ns() - atomic_load_explicit(&engine->origin_ns, memory_order_acquire);
     AI_TRACE_EVENT(2, job_id); /* IPC send start */
 
     uint64_t timeout = engine->config->timeout_ns;
@@ -152,14 +152,14 @@ static int timed_send(ai_engine* engine, uint32_t job_id, ai_service* service,
         const int error = errno;
         job->error_code = error;
         job->ipc_status = AI_IPC_ERROR;
-        job->ipc_return_ns = monotonic_ns() - engine->origin_ns;
+        job->ipc_return_ns = monotonic_ns() - atomic_load_explicit(&engine->origin_ns, memory_order_acquire);
         service->outcome = AI_IPC_ERROR;
         return 0;
     }
 
     const int rc = MsgSend(engine->coid, &request, sizeof(request), &reply, sizeof(reply));
     const int send_error = rc == -1 ? errno : 0;
-    const uint64_t end_ns = monotonic_ns() - engine->origin_ns;
+    const uint64_t end_ns = monotonic_ns() - atomic_load_explicit(&engine->origin_ns, memory_order_acquire);
 
     job->ipc_return_ns = end_ns;
     AI_TRACE_EVENT(5, job_id); /* IPC send return */
@@ -212,7 +212,7 @@ static void *sync_worker(void* argument) {
                  "observed on the worker thread with SchedGet");
     }
 
-    engine->origin_ns = monotonic_ns();
+    atomic_store_explicit(&engine->origin_ns, monotonic_ns(), memory_order_release);
     uint64_t last_finish_ns = 0;
     for (uint32_t i = 0; i < engine->config->jobs; ++i) {
         const uint64_t planned = (uint64_t)i * engine->config->period_ns;
@@ -231,19 +231,19 @@ static void *sync_worker(void* argument) {
             continue;
         }
 
-        const uint64_t target = engine->origin_ns + planned;
+        const uint64_t target = atomic_load_explicit(&engine->origin_ns, memory_order_acquire) + planned;
         if (monotonic_ns() < target) sleep_until_ns(target);
         AI_TRACE_EVENT(1, i); /* release started */
-        const uint64_t start = monotonic_ns() - engine->origin_ns;
+        const uint64_t start = monotonic_ns() - atomic_load_explicit(&engine->origin_ns, memory_order_acquire);
         job->actual_start_ns = start;
         busy_work_ns(engine->config->work_ns);
-        job->ipc_start_ns = monotonic_ns() - engine->origin_ns;
+        job->ipc_start_ns = monotonic_ns() - atomic_load_explicit(&engine->origin_ns, memory_order_acquire);
 
         ai_service service;
         memset(&service, 0, sizeof(service));
         timed_send(engine, i, &service, job);
         engine->services[i] = service;
-        job->finish_ns = monotonic_ns() - engine->origin_ns;
+        job->finish_ns = monotonic_ns() - atomic_load_explicit(&engine->origin_ns, memory_order_acquire);
         record_job_status(engine, job);
         AI_TRACE_EVENT(6, i); /* release finished */
         last_finish_ns = job->finish_ns;
@@ -268,7 +268,7 @@ static void *queued_worker(void* argument) {
                  "observed on the worker thread with SchedGet");
     }
 
-    engine->origin_ns = monotonic_ns();
+    atomic_store_explicit(&engine->origin_ns, monotonic_ns(), memory_order_release);
     uint64_t last_finish_ns = 0;
     for (uint32_t i = 0; i < engine->config->jobs; ++i) {
         const uint64_t planned = (uint64_t)i * engine->config->period_ns;
@@ -287,16 +287,16 @@ static void *queued_worker(void* argument) {
             continue;
         }
 
-        const uint64_t target = engine->origin_ns + planned;
+        const uint64_t target = atomic_load_explicit(&engine->origin_ns, memory_order_acquire) + planned;
         if (monotonic_ns() < target) sleep_until_ns(target);
         AI_TRACE_EVENT(1, i); /* release started */
-        job->actual_start_ns = monotonic_ns() - engine->origin_ns;
+        job->actual_start_ns = monotonic_ns() - atomic_load_explicit(&engine->origin_ns, memory_order_acquire);
         busy_work_ns(engine->config->work_ns);
         job->queue_depth = (int32_t)ai_spsc_depth(&engine->queue);
         job->queue_status = ai_spsc_push(&engine->queue, i) ? AI_QUEUE_ACCEPTED
                                                             : AI_QUEUE_DROPPED;
         /* The worker's completion boundary includes the bounded handoff. */
-        job->finish_ns = monotonic_ns() - engine->origin_ns;
+        job->finish_ns = monotonic_ns() - atomic_load_explicit(&engine->origin_ns, memory_order_acquire);
         AI_TRACE_EVENT(6, i); /* release finished (handoff complete) */
         last_finish_ns = job->finish_ns;
         if (job->queue_status == AI_QUEUE_DROPPED) {
@@ -358,6 +358,7 @@ int ai_run_qnx(const ai_config* config, ai_job* jobs, size_t jobs_capacity,
     engine.summary = summary;
     engine.chid = -1;
     engine.coid = -1;
+    atomic_init(&engine.origin_ns, 0);
     atomic_init(&engine.ready, 0);
     atomic_init(&engine.service_stop, 0);
     atomic_init(&engine.producer_done, 0);
