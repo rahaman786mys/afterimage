@@ -18,6 +18,7 @@ describe('kernel evidence', () => {
   it('describes the captured QNX trace', () => {
     expect(kernelEvidence.source).toBe('QNX_QEMU');
     expect(kernelEvidence.runId).toBe('qnxqemu01-sync-1');
+    expect(kernelEvidence.syncSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(kernelEvidence.kernel.version).toBe('2.8.0');
     expect(kernelEvidence.kernel.release).toBe('8.0.0');
     expect(kernelEvidence.kernel.cpus).toBe(2);

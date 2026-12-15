@@ -244,6 +244,7 @@ const eventsNdjson =
 const studio = {
   source: summary.source,
   runId: summary.runId,
+  syncSha256: summary.files.run.sha256,
   kernel: summary.kernel,
   counts: summary.counts,
   correlation: summary.correlation,

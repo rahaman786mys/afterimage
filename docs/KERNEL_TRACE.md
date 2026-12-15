@@ -119,7 +119,9 @@ describe the same events.
 
 ## Studio
 
-The Studio imports `web/src/data/kernel-evidence.json`. When the loaded trace's source is
-`QNX_QEMU`, the inspector adds **Kernel IPC**, **Kernel states** and **Kernel residual**
-rows for the selected job, and the comparison card reports the captured kernel counts and
-median residual. Synthetic traces keep the "no verified kernel state" wording.
+The Studio imports `web/src/data/kernel-evidence.json`. When the loaded sync trace's SHA-256
+matches the captured run (`kernelEvidence.syncSha256`), the inspector adds **Kernel IPC**,
+**Kernel states** and **Kernel residual** rows for the selected job, and the comparison card
+reports the captured kernel counts and median residual. Any other QNX trace — including an
+imported QNX pair — does not inherit these rows. Synthetic traces keep the "no verified kernel
+state" wording.

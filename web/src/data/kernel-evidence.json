@@ -1,6 +1,7 @@
 {
   "source": "QNX_QEMU",
   "runId": "qnxqemu01-sync-1",
+  "syncSha256": "c4e6a0c16a4890957eb372e08b96802e7f02df8d8d7eb67a12ad81fa01c283f3",
   "kernel": {
     "version": "2.8.0",
     "release": "8.0.0",

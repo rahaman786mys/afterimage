@@ -18,8 +18,8 @@ type KernelJob = {
   service_at_reply: string | null;
 };
 
-function kernelFor(source: string, jobId: number | null): KernelJob | undefined {
-  if (source !== 'QNX_QEMU' || jobId === null) return undefined;
+function kernelFor(sync: Trace, jobId: number | null): KernelJob | undefined {
+  if (sync.run.source !== 'QNX_QEMU' || sync.hash !== kernelEvidence.syncSha256 || jobId === null) return undefined;
   return (kernelEvidence.jobs as Record<string, KernelJob>)[String(jobId)];
 }
 
@@ -69,7 +69,7 @@ export function JobInspector({ sync, queued, selectedJob, onSelect }: Props) {
   const queuedJob = selectedJob !== null ? queued.jobs[selectedJob] : undefined;
   const syncService = serviceFor(sync, selectedJob);
   const queuedService = serviceFor(queued, selectedJob);
-  const kernelJob = kernelFor(sync.run.source, selectedJob);
+  const kernelJob = kernelFor(sync, selectedJob);
   const failures = sync.jobs.filter((job) => job.status === 'late' || job.status === 'skipped').map((job) => job.job_id);
   const index = selectedJob !== null ? failures.indexOf(selectedJob) : -1;
 

@@ -524,6 +524,7 @@ function Comparison({
   const pct = (v: number | null) => formatPercent(v);
   const num = (v: number | null) => (v === null ? '—' : String(v));
   const ms = (v: number | null) => (v === null ? '—' : formatNs(v));
+  const hasCapturedKernel = sync.run.source === 'QNX_QEMU' && sync.hash === kernelEvidence.syncSha256;
   const rows: Array<{ label: string; a: number | null; b: number | null; format: (v: number | null) => string }> = [
     { label: 'Late jobs', a: a.late, b: b.late, format: num },
     { label: 'Skipped releases', a: a.skipped, b: b.skipped, format: num },
@@ -614,11 +615,13 @@ function Comparison({
           </div>
           <div className="tradeoff-card">
             <span className="eyebrow">What remains unknown</span>
-            <strong>{sync.run.source === 'QNX_QEMU' ? 'Kernel scheduling (captured)' : 'Kernel scheduling'}</strong>
+            <strong>{hasCapturedKernel ? 'Kernel scheduling (captured)' : 'Kernel scheduling'}</strong>
             <p>
-              {sync.run.source === 'QNX_QEMU'
+              {hasCapturedKernel
                 ? `The captured trace holds ${kernelEvidence.counts.thread} thread and ${kernelEvidence.counts.comm} IPC events; ${kernelEvidence.correlation.paired} requests paired with a median residual of ${formatNs(kernelEvidence.correlation.residual_ns.median)}.`
-                : 'Synthetic records do not contain verified QNX thread states. Run the native path to capture them.'}
+                : sync.run.source === 'QNX_QEMU'
+                  ? 'This QNX trace has no matching captured kernel state. Load the bundled qnxqemu01 capture or import the exact captured sync trace.'
+                  : 'Synthetic records do not contain verified QNX thread states. Run the native path to capture them.'}
             </p>
           </div>
         </section>
