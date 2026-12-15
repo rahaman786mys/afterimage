@@ -8,9 +8,12 @@ https://devpost.com/software/qnx-loom
 ## Done
 
 - **Video.** The corrected cut was uploaded to YouTube and set to public:
-  https://youtu.be/-ayKklpNadE (2:44, SHA-256 `13B364C59F029FC96EF89045CDD0F770D5934510E3A8F297B3E1744523D89F9E`).
-  The Devpost video field now points at it, so the stale source frame and the reversed
-  kernel-role narration are gone from the public page.
+  https://youtu.be/Wnlt-tMTRLs (2:44, SHA-256 `076F93B048DB81CE1A5C68C226398982206CEFB8C8DEBD14CC3EA0B7ED82A625`).
+  It was re-recorded from the current build, because the earlier copy had been captured
+  before the kernel-state fix and still showed the swapped attribution
+  (`worker RECEIVE→RUNNING · service REPLY`). The current cut shows
+  `worker RUNNING→REPLY · service RUNNING`, matching the Studio, the evidence and the page.
+  The Devpost video field points at it.
 - **Thumbnail.** Replaced with `assets/branding/devpost-thumbnail.png`.
 - **Gallery.** All twelve earlier screenshots were removed and replaced with the current
   assets, six at a time so the gallery never emptied during the swap:
@@ -33,10 +36,10 @@ https://devpost.com/software/qnx-loom
 
 ## Verified
 
-- Public page embeds `https://www.youtube.com/embed/-ayKklpNadE` (two iframes, desktop and
+- Public page embeds `https://www.youtube.com/embed/Wnlt-tMTRLs` (two iframes, desktop and
   the responsive copy).
 - Public page holds twelve gallery images, all in `006/192/*`.
-- Editor read-back after saving: 12 photos, video field `https://youtu.be/-ayKklpNadE`,
+- Editor read-back after saving: 12 photos, video field `https://youtu.be/Wnlt-tMTRLs`,
   thumbnail `software_thumbnail_photos/006/192/880`.
 - The `og:image` meta tag can lag behind the thumbnail change because Devpost caches it;
   the stored thumbnail is the new one.

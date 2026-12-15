@@ -1,7 +1,7 @@
 # Demonstration video — 164.7 seconds
 
 Final cut: **`afterimage-demo.mp4`**, 164.7 s, 1920×1080, 25 fps, H.264/AAC.  
-Public: https://youtu.be/-ayKklpNadE
+Public: https://youtu.be/Wnlt-tMTRLs
 
 No third-party music. No QNX hardware footage is fabricated. The demo shows the host Studio and a separately captured QNX 8.0 QEMU execution.
 

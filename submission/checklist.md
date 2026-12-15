@@ -32,7 +32,7 @@ Status: **PUBLIC RELEASE — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 - [x] Public GitHub repository `rahaman786mys/afterimage` at/after verified code `9ef2c5b` (submitted baseline `318ba87`).
 - [x] Confirm GitHub About shows Apache-2.0 (detected).
 - [x] Push the release candidate; Pages deployed; live tour/lab/policy/video verified.
-- [x] Public YouTube upload is the corrected cut: https://youtu.be/-ayKklpNadE
+- [x] Public YouTube upload is the corrected cut: https://youtu.be/Wnlt-tMTRLs
 - [x] Create the Devpost project, paste the submission copy, and select Developer Tooling & Host Tools.
 - [x] Codelab URL available: https://github.com/rahaman786mys/afterimage/blob/main/docs/CODELAB.md.
 - [x] Accept the official terms and submit: https://devpost.com/software/qnx-loom

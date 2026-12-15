@@ -50,4 +50,13 @@ describe('kernel evidence', () => {
       expect(['THRUNNING', 'THREADY', 'THRECEIVE', 'THREPLY', 'THNANOSLEEP']).toContain(job.service_at_reply);
     }
   });
+
+  it('attributes each recorded state to the right role', () => {
+    for (const job of Object.values(jobs)) {
+      // The periodic worker is the caller: after MsgSend it blocks awaiting the reply.
+      expect(job.worker_after).toBe('THREPLY');
+      // The service is the receiver: it never waits on a reply of its own.
+      expect(job.service_at_reply).not.toBe('THREPLY');
+    }
+  });
 });

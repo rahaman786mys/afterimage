@@ -52,7 +52,7 @@ At 2026-12-13 15:24 UTC, approximately **51.6 hours** remained.
 2. Project page: https://devpost.com/software/qnx-loom
 3. Edits remain available until 2026-12-15 14:00 ET / 19:00 UTC.
 
-The public YouTube demo is live: https://youtu.be/-ayKklpNadE
+The public YouTube demo is live: https://youtu.be/Wnlt-tMTRLs
 
 ### Optional
 

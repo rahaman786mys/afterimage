@@ -75,7 +75,7 @@ These are native QNX execution records, not relabelled synthetic traces. The ker
 
 - Studio/website: `web/` (build in `web/dist`)
 - Demo video: `afterimage-demo.mp4` (2:45, 1920×1080)
-- Public YouTube: https://youtu.be/-ayKklpNadE
+- Public YouTube: https://youtu.be/Wnlt-tMTRLs
 - Presentation: `presentation/afterimage-deck.pdf`
 - Submission copy: `submission/devpost.md`
 - Evidence map: `submission/evidence-map.md`
