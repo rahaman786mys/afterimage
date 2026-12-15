@@ -4,3 +4,4 @@ evidence/qnx/*.txt text eol=lf
 evidence/qnx/*.ndjson text eol=lf
 evidence/qnx/*.json text eol=lf
 evidence/qnx/*.log text eol=lf
+web/public/fixtures/*.ndjson text eol=lf
