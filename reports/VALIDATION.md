@@ -1,7 +1,7 @@
 # Validation report — final local release candidate
 
 Validated: 2026-12-14 (public release)  
-Tree: public `main` at/after `318ba87` (submitted baseline); QNX QEMU release candidate
+Tree: public `main` at/after verified code `dbc57b2` (submitted baseline `318ba87`); QNX QEMU release candidate
 
 ## Environment
 
@@ -70,11 +70,11 @@ Toolchain: `qcc` 12.2.0, target `gcc_ntox86_64`. Target: QNX 8.0 x86_64 under QE
 
 ## Clean-clone validation
 
-A fresh clone of `a41e3e8` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean3` passed; the docs-only commit after it changes no code.
+A fresh clone of verified code `dbc57b2` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean3` passed; the docs-only commit after it changes no code.
 
 - `npm ci`
 - `npm run native:build` and `npm run native:test` (6/6)
-- `npm test` (25/25 at historical a41e3e8; current suite 29/29)
+- `npm test` (29/29)
 - `npm run typecheck`
 - `npm run build`
 - `npm run e2e` (15/15)

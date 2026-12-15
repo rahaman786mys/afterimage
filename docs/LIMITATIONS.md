@@ -13,7 +13,7 @@
 
 ## Experiment boundaries
 
-- One workload (400 jobs, 10 ms period, 8 ms deadline), one service stall (80 ms), one queue capacity (4) in the main demo.
+- One workload shape (400 jobs, 10 ms period, 8 ms deadline), one service stall (80 ms); the main QNX pair uses queue capacity 4 and the pressure QNX workload uses capacity 2.
 - The queued architecture protects the worker deadline in this workload. That is not a universal result. A different deadline, capacity or drop policy can change it.
 - Deadline misses are counted against the job's relative deadline. The experiment does not model end-to-end chains beyond worker → preview.
 - Skipped releases are an explicit overrun policy, not a kernel guarantee.

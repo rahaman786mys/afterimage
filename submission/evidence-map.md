@@ -37,7 +37,7 @@ The judging requirement asks for identifiable QNX evidence. This map separates w
 | Browser tests | Verified |
 | QNX compile | **Verified** — QNX SDP 8.0.6, `qcc` 12.2.0, `gcc_ntox86_64` |
 | QNX target run | **Verified** — QNX 8.0 x86_64 under QEMU 11.1.0; hardware not tested |
-| QNX performance numbers | Recorded `QNX_QEMU`: untraced 4.77/3.86 ms; kernel-traced sync 4.45 ms; no hardware claim |
+| QNX performance numbers | Recorded `QNX_QEMU`: untraced 4.77/3.86 ms; kernel-traced sync 4.45 ms; pressure 5.07/3.42 ms; no hardware claim |
 
 ## Links
 

@@ -54,6 +54,14 @@ export const FIXTURE_PAIRS: FixturePair[] = [
     queuedFile: 'qnx-qemu-queued.ndjson',
     scale: '400 jobs · 10 ms period · 8 ms deadline · QEMU',
   },
+  {
+    id: 'qnxqemu02',
+    label: 'QNX 8.0 QEMU — queue pressure',
+    description: 'Native QNX 8.0 engine under QEMU on x86_64, queue capacity 2. NDJSON only: no kernel trace was captured for this workload.',
+    syncFile: 'qnx-qemu-pressure-sync.ndjson',
+    queuedFile: 'qnx-qemu-pressure-queued.ndjson',
+    scale: '400 jobs · 10 ms period · 8 ms deadline · QEMU · queue 2',
+  },
 ];
 
 function readableError(error: unknown): string {

@@ -24,6 +24,8 @@ for (const name of readdirSync(synthetic).filter((file) => file.endsWith('.ndjso
 const checks = [
   ['qnx-qemu-sync.ndjson', join(evidence, 'qemu-sync-trace.ndjson')],
   ['qnx-qemu-queued.ndjson', join(evidence, 'qemu-queued.ndjson')],
+  ['qnx-qemu-pressure-sync.ndjson', join(evidence, 'qnx-pressure-sync.ndjson')],
+  ['qnx-qemu-pressure-queued.ndjson', join(evidence, 'qnx-pressure-queued.ndjson')],
 ];
 for (const [fixture, source] of checks) {
   const copy = join(publicFixtures, fixture);

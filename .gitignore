@@ -6,6 +6,7 @@ playwright-report/
 *.log
 !evidence/qnx/build.log
 !evidence/qnx/qemu-serial.log
+!evidence/qnx/qnx-pressure-serial.log
 .DS_Store
 .env
 .env.*

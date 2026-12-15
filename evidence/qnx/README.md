@@ -43,8 +43,11 @@ Both runs use pair `qnxqemu01`, 400 jobs, 10 ms period, 8 ms deadline, 80 ms sta
 | `qemu-sync.ndjson` | `QNX_QEMU` | 1 | 8 | 0 | 4.77 ms | 5.59 ms | −77.89 ms |
 | `qemu-queued.ndjson` | `QNX_QEMU` | 0 | 0 | 4 | 3.86 ms | 4.69 ms | 2.49 ms |
 | `qemu-sync-trace.ndjson` | `QNX_QEMU` | 1 | 8 | 0 | 4.45 ms | 5.37 ms | −76.43 ms |
+| `qnx-pressure-sync.ndjson` | `QNX_QEMU` | 1 | 8 | 0 | 5.07 ms | 6.07 ms | −76.54 ms |
+| `qnx-pressure-queued.ndjson` | `QNX_QEMU` | 0 | 0 | 6 | 3.42 ms | 4.54 ms | 1.37 ms |
 
 `qemu-sync.ndjson` + `qemu-queued.ndjson` are the untraced same-boot control pair. `qemu-sync-trace.ndjson` is a separate kernel-traced replication used by the Studio so thread states are available; it is not the control pair.  
+`qnx-pressure-*` is a second QNX QEMU workload with queue capacity 2; it is NDJSON-only (no kernel trace for this run) and is selectable in the Studio as `qnxqemu02`.  
 Raw serial capture: `qemu-serial.log` (contains boot log and both NDJSON dumps).  
 Hashes: `SHA256SUMS.txt`.
 

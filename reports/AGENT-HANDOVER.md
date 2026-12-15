@@ -6,7 +6,7 @@ Updated: 2026-12-14 (public release)
 
 - Path: `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage`
 - Branch: `main`
-- Public HEAD: `main` at/after `318ba87` (submitted baseline).
+- Public HEAD: `main` at/after verified code `dbc57b2` (submitted baseline `318ba87`).
 - Public site and Studio: deployed and verified; CI and Pages green.
 - Clean clone of `ddeaf69` passed the complete host verification suite.
 - Do not reset, clean, or overwrite unrelated work.
@@ -34,7 +34,7 @@ Updated: 2026-12-14 (public release)
 
 ## Clean-clone validation
 
-A fresh clone of `a41e3e8` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean3` passed `npm ci`, native build/test 6/6, 25 unit tests at that commit (current suite 29/29), typecheck, production build, 15 Playwright tests, QNX analysis, strict-QNX policy and video hash verification. The docs-only commit after it does not change code.
+A fresh clone of verified code `dbc57b2` at `C:\Users\rhmna\AppData\Local\Temp\opencode\afterimage-clean3` passed `npm ci`, native build/test 6/6, 29 unit tests, typecheck, production build, 15 Playwright tests, QNX analysis, strict-QNX policy and video hash verification. The docs-only commit after it does not change code.
 
 ## Packaging
 

@@ -96,8 +96,10 @@ Evidence: `evidence/qnx/` — raw traces, QNX ELF header, build log, QEMU serial
 | `qemu-sync.ndjson` | `QNX_QEMU` | 1 | 8 | 0 | 4.77 ms | 5.59 ms | −77.89 ms |
 | `qemu-queued.ndjson` | `QNX_QEMU` | 0 | 0 | 4 | 3.86 ms | 4.69 ms | 2.49 ms |
 | `qemu-sync-trace.ndjson` | `QNX_QEMU` | 1 | 8 | 0 | 4.45 ms | 5.37 ms | −76.43 ms |
+| `qnx-pressure-sync.ndjson` | `QNX_QEMU` | 1 | 8 | 0 | 5.07 ms | 6.07 ms | −76.54 ms |
+| `qnx-pressure-queued.ndjson` | `QNX_QEMU` | 0 | 0 | 6 | 3.42 ms | 4.54 ms | 1.37 ms |
 
-The first two runs are the untraced same-boot control pair. The third is the separate kernel-traced replication used by the Studio for kernel-state evidence.
+The first two runs are the untraced same-boot control pair. The third is the separate kernel-traced replication used by the Studio for kernel-state evidence. The last two are a second QNX QEMU pressure workload with queue capacity 2 and NDJSON-only evidence.
 
 Commands:
 
@@ -157,13 +159,13 @@ Browser `simulate()` is compared exactly against the native portable fixtures fo
 
 ## Public state
 
-- Public `main`: submitted baseline `318ba87`; current evidence fix `ad4ed89`.
+- Public `main`: submitted baseline `318ba87`; verified code commit `dbc57b2`.
 - CI and Pages: **green**.
 - Public site, Studio, guided tour, Policy Builder, Interactive Failure Lab, `qnxqemu01` fixture and deployed video were verified live.
 - Live QNX checks: provenance `QNX · QEMU`, all seven independent checks PASS, queued strict-QNX policy PASS, zero console errors.
 - Public video SHA-256 matches local: `13B364C59F029FC96EF89045CDD0F770D5934510E3A8F297B3E1744523D89F9E`.
 - Public YouTube demo: https://youtu.be/xiMubXj2ttg (2:45).
-- A clean clone of `a41e3e8` (historical) passed `npm ci`, native 6/6, 25/25 unit tests at that commit, typecheck, production build, 15/15 Playwright tests, QNX analysis and strict-QNX policy; the built video hash matched.
+- A clean clone of verified code `dbc57b2` passed `npm ci`, native 6/6, 29/29 unit tests, typecheck, production build, 15/15 Playwright tests, evidence hashes and strict-QNX policy; the built video hash matched.
 - YouTube is public; the Devpost submission is live (owner monitoring).
 
 ## Not run

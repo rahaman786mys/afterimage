@@ -42,7 +42,7 @@ The queued architecture protects the worker deadline in this workload; it does n
 | P95 response | 5.59 ms | 4.69 ms |
 | Worst slack | −77.89 ms | 2.49 ms |
 
-These are native QNX execution records, not relabelled synthetic traces. The kernel-traced sync replication used by the Studio (`qemu-sync-trace.ndjson`) measured 4.45 ms median and −76.43 ms worst slack; the table above is the untraced same-boot control pair. See `evidence/qnx/`.
+These are native QNX execution records, not relabelled synthetic traces. The kernel-traced sync replication used by the Studio (`qemu-sync-trace.ndjson`) measured 4.45 ms median and −76.43 ms worst slack; the table above is the untraced same-boot control pair. A second QNX pressure workload (queue capacity 2, `qnx-pressure-*.ndjson`) measured 5.07 ms sync / 3.42 ms queued with 6 preview drops; it is NDJSON-only. See `evidence/qnx/`.
 
 ## Evidence
 

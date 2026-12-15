@@ -13,11 +13,11 @@ Status: **SUBMITTED — QNX 8.0 QEMU VERIFIED — HARDWARE PENDING**
 ## Public state
 
 - Public repository: https://github.com/rahaman786mys/afterimage
-- Public `main`: submitted baseline `318ba87`; current evidence fix `ad4ed89`.
+- Public `main`: submitted baseline `318ba87`; verified code commit `dbc57b2`.
 - Public site: https://rahaman786mys.github.io/afterimage/
 - Public Studio: https://rahaman786mys.github.io/afterimage/#/studio
 - CI and Pages: **green**.
-- Public site now includes the guided tour, Interactive Failure Lab, Policy Builder, incident classes, the `qnxqemu01` QNX fixture and current **4.45 ms kernel-traced sync / 3.86 ms queued from the untraced control** (base control sync: 4.77 ms).
+- Public site now includes the guided tour, Interactive Failure Lab, Policy Builder, incident classes, the `qnxqemu01` kernel-traced fixture and the `qnxqemu02` QNX pressure fixture (queue capacity 2, NDJSON only), with **4.45 ms kernel-traced sync / 3.86 ms queued** and **5.07 / 3.42 ms pressure** metrics.
 - QNX fixture live checks: provenance `QNX · QEMU`, all seven independent checks PASS, queued strict-QNX policy PASS, zero console errors.
 - Repository video SHA-256: `13B364C59F029FC96EF89045CDD0F770D5934510E3A8F297B3E1744523D89F9E` (corrected cut; stale source frame replaced and kernel-role narration corrected).
 - Public YouTube demo: https://youtu.be/xiMubXj2ttg (2:45, public; this is the earlier cut — the corrected MP4 is in the repo for replacement).

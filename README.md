@@ -102,6 +102,22 @@ Native engine, QNX SDP 8.0.6, `qcc` 12.2.0, QNX 8.0 x86_64 under QEMU 11.1.0.
 
 These are real QNX execution records (`"source": "QNX_QEMU"`), not relabelled synthetic traces. The table uses the kernel-traced sync replication (`qemu-sync-trace.ndjson`) so the Studio can show kernel thread states for the same run. The untraced, same-boot control pair in [`evidence/qnx/README.md`](evidence/qnx/README.md) measures **4.77 ms sync / 3.86 ms queued** (worst slack −77.89 ms); both are real QNX runs. The QNX fixture is selectable in the Studio as `qnxqemu01`. See [`evidence/qnx/`](evidence/qnx/).
 
+### QNX pressure workload (`qnxqemu02`)
+
+A second native QNX 8.0 QEMU workload with **queue capacity 2**, captured as NDJSON only (no kernel trace for this run).
+
+| Metric | Synchronous | Queued |
+|---|---:|---:|
+| Late jobs | 1 | 0 |
+| Skipped releases | 8 | 0 |
+| Preview drops | 0 | 6 |
+| Max queue depth | 0 | 2 |
+| Median response | 5.07 ms | 3.42 ms |
+| P95 / P99 | 6.07 / 6.32 ms | 4.54 / 4.91 ms |
+| Worst slack | −76.54 ms | +1.37 ms |
+
+This pair is selectable in the Studio as `qnxqemu02`; it does not inherit the qnxqemu01 kernel states.
+
 ### Kernel trace
 
 The same run was captured with the QNX kernel tracer: `tracelogger` recorded 5,322 THREAD and 1,518 COMM events for the engine pid, `traceprinter` decoded them, and the Studio shows the recorded thread states and IPC ordering for each completed request. 392/392 requests pair with kernel `SND`/`REC`/`REPLY` events; the fitted clock offset leaves a median residual of 0 ns and a p95 of 21 us. Method, files and limits: [`docs/KERNEL_TRACE.md`](docs/KERNEL_TRACE.md).

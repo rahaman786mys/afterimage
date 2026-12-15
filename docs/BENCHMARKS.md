@@ -51,8 +51,10 @@ Native engine cross-compiled with QNX SDP 8.0.6 (`qcc` 12.2.0, `gcc_ntox86_64`) 
 | `evidence/qnx/qemu-sync.ndjson` | 1 | 8 | 0 | 4.77 ms | 5.59 ms | 5.84 ms | −77.89 ms |
 | `evidence/qnx/qemu-queued.ndjson` | 0 | 0 | 4 | 3.86 ms | 4.69 ms | 4.96 ms | 2.49 ms |
 | `evidence/qnx/qemu-sync-trace.ndjson` | 1 | 8 | 0 | 4.45 ms | 5.37 ms | 5.67 ms | −76.43 ms |
+| `evidence/qnx/qnx-pressure-sync.ndjson` | 1 | 8 | 0 | 5.07 ms | 6.07 ms | 6.32 ms | −76.54 ms |
+| `evidence/qnx/qnx-pressure-queued.ndjson` | 0 | 0 | 6 | 3.42 ms | 4.54 ms | 4.91 ms | 1.37 ms |
 
-This is real QNX execution (`"source": "QNX_QEMU"`), but QEMU/TCG timing includes emulation. It is not a hardware performance claim. `qemu-sync.ndjson` and `qemu-queued.ndjson` are the untraced same-boot control pair; `qemu-sync-trace.ndjson` is the separate kernel-traced replication used by the Studio so kernel thread states are available. Raw traces, the ELF header, build log and serial capture are in `evidence/qnx/`.
+This is real QNX execution (`"source": "QNX_QEMU"`), but QEMU/TCG timing includes emulation. It is not a hardware performance claim. `qemu-sync.ndjson` and `qemu-queued.ndjson` are the untraced same-boot control pair; `qemu-sync-trace.ndjson` is the separate kernel-traced replication used by the Studio so kernel thread states are available. `qnx-pressure-*` is a second QNX QEMU workload with queue capacity 2 and NDJSON-only evidence. Raw traces, the ELF header, build log and serial capture are in `evidence/qnx/`.
 
 ## Analysis CLI
 
